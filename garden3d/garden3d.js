@@ -8,13 +8,13 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 // ---------- The fruit (edit names and links here) ----------
 // x / y = where the apple sits on the front of the big tree's crown.
 const FRUIT = [
-  { label: "Introduction", href: "../eden/essays/introduction.html", x: -3.9, y: 8.7 },
-  { label: "Build 3", href: "../eden/essays/build-3.html", x: -1.9, y: 10.9 },
-  { label: "Build 4", href: "../eden/essays/build-4.html", x: 1.9, y: 10.9 },
-  { label: "Build 5", href: "../eden/essays/build-5.html", x: 3.9, y: 8.7 },
-  { label: "Conclusion", href: "../eden/essays/conclusion.html", x: -3.9, y: 6.7 },
+  { label: "Introduction", href: "../eden/essays/introduction.html", x: -4.0, y: 10.0 },
+  { label: "Build 3", href: "../eden/essays/build-3.html", x: -1.9, y: 12.2 },
+  { label: "Build 4", href: "../eden/essays/build-4.html", x: 1.9, y: 12.2 },
+  { label: "Build 5", href: "../eden/essays/build-5.html", x: 4.0, y: 10.0 },
+  { label: "Conclusion", href: "../eden/essays/conclusion.html", x: -3.6, y: 8.3 },
 ];
-const FORBIDDEN = { label: "The Forbidden Fruit", x: 1.2, y: 7.5 };
+const FORBIDDEN = { label: "The Forbidden Fruit", x: 1.0, y: 8.7 };
 FRUIT.forEach((f) => (f.href = new URL(f.href, import.meta.url).href)); // links work from any page
 
 // ---------- Helpers ----------
@@ -62,8 +62,8 @@ function fitCamera() {
   const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const halfW = aspect < 1 ? 6.6 : 9.5;
   camDist = Math.max(24, halfW / (tanH * aspect));
-  TARGET.y = aspect < 1 ? 7 : 6.2;
-  if (controls) { controls.maxDistance = camDist * 1.7; controls.target.copy(TARGET); }
+  TARGET.y = aspect < 1 ? 7.8 : 7.0;
+  if (controls) { controls.maxDistance = camDist * 1.15; controls.minDistance = camDist * 0.6; controls.target.copy(TARGET); }
 }
 fitCamera();
 
@@ -234,13 +234,21 @@ function palm(x, z, s) {
 }
 function bush(x, z, s, flowerCol) {
   const y0 = height(x, z), g = new THREE.Group(); g.position.set(x, y0, z);
-  for (let k = 0; k < 4; k++) mesh(blob, pick(LEAF), { parent: g, pos: [(rand() - 0.5) * s * 1.6, s * 0.7, (rand() - 0.5) * s], scale: s * (0.6 + rand() * 0.4) });
-  if (flowerCol) {
-    const fg = new THREE.SphereGeometry(s * 0.13, 8, 6);
-    for (let k = 0; k < 26; k++) {
-      const a = rand() * Math.PI * 2, b = rand() * 1.2;
-      mesh(fg, mat(flowerCol, { roughness: 0.5, emissive: flowerCol, emissiveIntensity: 0.12 }),
-        { parent: g, pos: [Math.cos(a) * Math.sin(b) * s * 1.05, s * 0.75 + Math.cos(b) * s * 0.9, Math.sin(a) * Math.sin(b) * s * 0.9], shadow: false });
+  const parts = [];
+  for (let k = 0; k < 5; k++) {
+    const p = V((rand() - 0.5) * s * 2.4, s * (0.5 + rand() * 0.45), (rand() - 0.5) * s * 1.7), r = s * (0.55 + rand() * 0.35);
+    mesh(blob, pick(LEAF), { parent: g, pos: p.toArray(), scale: r });
+    parts.push([p, r]);
+  }
+  if (flowerCol) { // blossoms dotted evenly over the outside of the bush
+    const fg = new THREE.SphereGeometry(s * 0.1, 8, 6);
+    let placed = 0;
+    for (let tries = 0; tries < 200 && placed < 22; tries++) {
+      const [c, r] = pick(parts), dir = V(rand() - 0.5, rand() * 0.9, rand() - 0.5).normalize();
+      const p = c.clone().addScaledVector(dir, r * 0.97);
+      if (parts.some(([c2, r2]) => c2 !== c && p.distanceTo(c2) < r2 * 0.95)) continue; // hidden inside another clump
+      mesh(fg, mat(flowerCol, { roughness: 0.5, emissive: flowerCol, emissiveIntensity: 0.12 }), { parent: g, pos: p.toArray(), shadow: false });
+      placed++;
     }
   }
   scene.add(g);
@@ -309,25 +317,86 @@ for (const [x, z] of [[-11, 7], [-6, -9], [8, -7], [-17, 9], [7, 6]]) bush(x, z,
 }
 
 // ---------- The great tree ----------
-const CROWN_C = V(0, 8.6, 0);
+const CROWN_C = V(0, 9.9, 0); // raised so the branches show underneath
 const crown = [];
 {
-  const prof = [[2.1, 0], [1.2, 0.5], [0.95, 2], [0.85, 4], [0.75, 5.6], [0, 5.7]].map(([a, b]) => new THREE.Vector2(a, b));
-  mesh(new THREE.LatheGeometry(prof, 16), "#7a5636");
-  for (let k = 0; k < 6; k++) { // roots
-    const a = (k / 6) * Math.PI * 2 + 0.3;
-    const c = new THREE.CatmullRomCurve3([V(0, 1.2, 0), V(Math.cos(a) * 1.5, 0.35, Math.sin(a) * 1.5), V(Math.cos(a) * 3, -0.05, Math.sin(a) * 3)]);
-    mesh(new THREE.TubeGeometry(c, 12, 0.32, 8), "#7a5636");
+  // its own random numbers, so the rest of the garden stays the same
+  let bs = 77;
+  const rb = () => ((bs = (bs * 16807) % 2147483647) - 1) / 2147483646;
+  // bark: a painted texture of grooves and highlights
+  const barkTex = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 256;
+    const x = c.getContext("2d");
+    x.fillStyle = "#7a5636"; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 46; i++) {
+      const px = rb() * 256, w = 2 + rb() * 6, dark = rb() < 0.6;
+      x.strokeStyle = dark ? `rgba(50,30,15,${0.35 + rb() * 0.35})` : `rgba(190,150,100,${0.2 + rb() * 0.25})`;
+      x.lineWidth = w; x.beginPath(); x.moveTo(px, -10);
+      for (let y = 0; y <= 266; y += 16) x.lineTo(px + Math.sin(y * 0.05 + i) * 6, y);
+      x.stroke();
+    }
+    for (let i = 0; i < 120; i++) { x.fillStyle = `rgba(40,25,10,${0.2 + rb() * 0.3})`; x.fillRect(rb() * 256, rb() * 256, 2 + rb() * 5, 1 + rb() * 3); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  })();
+  const barkMat = new THREE.MeshStandardMaterial({ map: barkTex, roughness: 0.95 });
+  // a tube that gets thinner along its length
+  const taper = (curve, r0, r1, segs = 20, radial = 10) => {
+    const g = new THREE.TubeGeometry(curve, segs, 1, radial, false), p = g.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i <= segs; i++) {
+      const c = curve.getPointAt(i / segs), r = lerp(r0, r1, i / segs);
+      for (let j = 0; j <= radial; j++) { const k = i * (radial + 1) + j; v.fromBufferAttribute(p, k).sub(c).multiplyScalar(r).add(c); p.setXYZ(k, v.x, v.y, v.z); }
+    }
+    g.computeVertexNormals();
+    return g;
+  };
+  // trunk: flared at the base, with twisting ridges
+  const prof = [[2.3, 0], [1.6, 0.25], [1.15, 0.8], [0.98, 2], [0.88, 3.4], [0.8, 4.6], [0.7, 5.6], [0, 5.8]].map(([a2, b2]) => new THREE.Vector2(a2, b2));
+  const trunkGeo = new THREE.LatheGeometry(prof, 40);
+  {
+    const p = trunkGeo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ang = Math.atan2(z, x);
+      const k = 1 + 0.08 * Math.sin(ang * 7 + y * 0.55) + 0.04 * Math.sin(ang * 13 - y * 1.2);
+      p.setXYZ(i, x * k, y, z * k);
+    }
+    trunkGeo.computeVertexNormals();
   }
-  for (let k = 0; k < 6; k++) { // branches up into the crown
-    const a = (k / 6) * Math.PI * 2;
-    const c = new THREE.CatmullRomCurve3([V(0, 5, 0), V(Math.cos(a) * 1.8, 6.6, Math.sin(a) * 1.4), V(Math.cos(a) * 3.4, 8.2, Math.sin(a) * 2.6)]);
-    mesh(new THREE.TubeGeometry(c, 12, 0.3, 8), "#7a5636");
+  barkTex.repeat.set(3, 2);
+  mesh(trunkGeo, barkMat);
+  // roots spreading over the ground
+  for (let k = 0; k < 8; k++) {
+    const a2 = (k / 8) * Math.PI * 2 + rb() * 0.4, len = 2.6 + rb() * 1.6;
+    const c = new THREE.CatmullRomCurve3([V(Math.cos(a2) * 0.6, 1.3, Math.sin(a2) * 0.6), V(Math.cos(a2) * 1.7, 0.45, Math.sin(a2) * 1.7),
+      V(Math.cos(a2 + 0.15) * len, 0.05, Math.sin(a2 + 0.15) * len), V(Math.cos(a2 + 0.25) * (len + 1), -0.15, Math.sin(a2 + 0.25) * (len + 1))]);
+    mesh(taper(c, 0.55, 0.06), barkMat);
   }
+  // branching limbs: each splits into smaller branches, down to fine twigs
+  const grow = (start, dir, len, r, depth) => {
+    const d = dir.clone().normalize();
+    const side = V(rb() - 0.5, 0, rb() - 0.5).multiplyScalar(0.5);
+    const mid = start.clone().addScaledVector(d, len * 0.5).add(side).add(V(0, len * 0.08, 0));
+    const end = start.clone().addScaledVector(d, len).add(side.multiplyScalar(1.6)).add(V(0, len * 0.18, 0));
+    const curve = new THREE.CatmullRomCurve3([start, mid, end]);
+    mesh(taper(curve, r, r * 0.6, depth > 1 ? 16 : 8, depth > 1 ? 10 : 6), barkMat, { shadow: depth > 0 });
+    if (depth === 0) return;
+    const kids = depth === 3 ? 3 : 2 + (rb() < 0.5 ? 1 : 0);
+    for (let i = 0; i < kids; i++) {
+      const t = 0.45 + (i / kids) * 0.5 + rb() * 0.08;
+      const p = curve.getPointAt(Math.min(0.98, t)), tan = curve.getTangentAt(Math.min(0.98, t));
+      const out = V(tan.x + (rb() - 0.5) * 1.4, tan.y + 0.25 + rb() * 0.4, tan.z + (rb() - 0.5) * 1.4);
+      grow(p, out, len * (0.55 + rb() * 0.15), r * 0.6, depth - 1);
+    }
+  };
+  for (let k = 0; k < 7; k++) {
+    const a2 = (k / 7) * Math.PI * 2 + rb() * 0.4, h = 3.9 + rb() * 1.2;
+    grow(V(Math.cos(a2) * 0.4, h, Math.sin(a2) * 0.4), V(Math.cos(a2) * 1.1, 0.55 + rb() * 0.25, Math.sin(a2) * 0.9), 4.0 + rb() * 0.9, 0.45, 3);
+  }
+  grow(V(0, 5.4, 0), V(0.1, 1, -0.1), 2.6, 0.45, 3); // the leader, straight up the middle
   for (let i = 0; i < 30; i++) {
     const a = rand() * Math.PI * 2, d = Math.sqrt(rand());
-    const p = V(Math.cos(a) * d * 4.6, CROWN_C.y + (rand() - 0.45) * 4.2, Math.sin(a) * d * 3.6);
-    const r = 1.9 + rand() * 1.1;
+    const p = V(Math.cos(a) * d * 5.0, CROWN_C.y + (rand() - 0.25) * 3.4, Math.sin(a) * d * 3.6);
+    const r = 1.9 + rand() * 1.0;
     mesh(blobFine, pick(LEAF), { pos: p.toArray(), scale: r });
     crown.push([p, r]);
   }
@@ -372,6 +441,7 @@ function makeApple(f, golden) {
   let z = 10;
   const p = V(f.x, f.y, z);
   while (z > -2 && !crown.some(([c, rr]) => p.set(f.x, f.y, z).distanceTo(c) < rr * 0.95)) z -= 0.05;
+  if (z <= -2) z = 2.5;
   g.position.set(f.x, f.y, z + r * 0.55);
   scene.add(g);
   const hit = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 8), hitMat); g.add(hit);
@@ -423,7 +493,10 @@ function deer(x, z, rotY, s = 1) {
     mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.3, 5), "#8a6a48", { parent: head, pos: [0.02, 0.62, s2 * 0.24], rot: [0, 0, -0.7] });
   }
   for (const [lx, lz] of [[0.55, 0.2], [0.55, -0.2], [-0.6, 0.2], [-0.6, -0.2]]) mesh(new THREE.CylinderGeometry(0.07, 0.05, 1.3, 6), C, { parent: g, pos: [lx, 0.65, lz] });
-  for (let k = 0; k < 8; k++) mesh(new THREE.SphereGeometry(0.06, 6, 5), W, { parent: g, pos: [-0.5 + rand(), 1.75 + rand() * 0.15, (rand() < 0.5 ? -1 : 1) * 0.42], shadow: false });
+  for (let k = 0; k < 10; k++) { // flat white spots on the coat
+    const side = rand() < 0.5 ? -1 : 1, px = -0.7 + rand() * 1.3, py = 1.62 + rand() * 0.22;
+    mesh(new THREE.SphereGeometry(0.065, 10, 6), W, { parent: g, pos: [px, py, side * (Math.sqrt(Math.max(0, 0.45 * 0.45 - (py - 1.5) ** 2)) + 0.005)], scale: [1, 0.8, 0.12], shadow: false });
+  }
   g.position.set(x, height(x, z), z); g.rotation.y = rotY; g.scale.setScalar(s);
   scene.add(g);
   animals.push((t) => { neck.rotation.z = -0.15 - 0.55 * Math.max(0, Math.sin(t * 0.4 + x)); });
@@ -564,7 +637,7 @@ const animate = (ms, step) => new Promise((done) => {
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 async function pluck() {
   if (busy) return; busy = true;
-  controls.enabled = false; controls.autoRotate = false;
+  controls.enabled = false; idle = false;
   camStart = camera.position.clone();
   goldenApple.label.style.visibility = "hidden";
   falling = { v: 0, y: goldenApple.g.position.y, ground: height(goldenApple.g.position.x, goldenApple.g.position.z) + goldenApple.r * 0.8, bounces: 0 };
@@ -581,7 +654,7 @@ document.getElementById("return").addEventListener("click", async () => {
   const start = window.scrollY;
   falling = null; camPush = 0;
   if (camStart) camera.position.copy(camStart);
-  controls.enabled = true; controls.autoRotate = true;
+  controls.enabled = true; idle = true;
   goldenApple.g.position.copy(goldenApple.base); goldenApple.g.rotation.set(0, 0, 0);
   goldenApple.label.style.visibility = "";
   await animate(1400, (p) => window.scrollTo(0, start * (1 - ease(p))));
@@ -595,13 +668,15 @@ controls.target.copy(TARGET);
 controls.enableDamping = true; controls.dampingFactor = 0.06;
 controls.enablePan = false;
 controls.rotateSpeed = 0.55; controls.zoomSpeed = 0.7;
-controls.minDistance = 9; controls.maxDistance = camDist * 1.7;
-controls.minPolarAngle = 0.35; controls.maxPolarAngle = 1.47; // never below the ground
-controls.autoRotate = true; controls.autoRotateSpeed = 0.35;
+controls.minDistance = camDist * 0.6; controls.maxDistance = camDist * 1.15;
+controls.minAzimuthAngle = -0.45; controls.maxAzimuthAngle = 0.45; // about 25° either way, so you always face the garden
+controls.minPolarAngle = 1.05; controls.maxPolarAngle = 1.45; // a little up and down, never below the ground
+controls.autoRotate = false;
+let idle = true;
 controls.enabled = false; // switched on after the opening glide
 let idleTimer;
-controls.addEventListener("start", () => { controls.autoRotate = false; clearTimeout(idleTimer); document.getElementById("hint")?.classList.add("hide"); });
-controls.addEventListener("end", () => { clearTimeout(idleTimer); idleTimer = setTimeout(() => (controls.autoRotate = !busy), 8000); });
+controls.addEventListener("start", () => { idle = false; clearTimeout(idleTimer); document.getElementById("hint")?.classList.add("hide"); });
+controls.addEventListener("end", () => { clearTimeout(idleTimer); idleTimer = setTimeout(() => (idle = true), 8000); });
 
 // ---------- Resize ----------
 window.addEventListener("resize", () => {
@@ -629,6 +704,11 @@ function frame() {
     camera.lookAt(TARGET);
   } else {
     if (!controls.enabled && !busy) controls.enabled = true;
+    if (idle && !busy) { // drift gently from side to side when nobody is touching it
+      const sp = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+      sp.theta += (Math.sin(t * 0.12) * 0.3 - sp.theta) * 0.01;
+      camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(sp));
+    }
     controls.update(dt);
     // fade the title away when you zoom in close, so it never covers the tree
     const dist = camera.position.distanceTo(controls.target);
@@ -659,7 +739,7 @@ function frame() {
     if (!a.golden) a.material.emissive.set(a.hover > 0.01 ? "#ff6040" : "#000000");
     // label under each apple
     a.g.getWorldPosition(tmp);
-    const facing = tmp.clone().sub(CROWN_C).setY(0).normalize().dot(camera.position.clone().sub(tmp).setY(0).normalize());
+    const facing = tmp.clone().sub(V(0, 0, -4)).setY(0).normalize().dot(camera.position.clone().sub(tmp).setY(0).normalize());
     if (a.label.style.visibility !== "hidden" || !a.golden) a.label.style.opacity = Math.max(0, Math.min(1, (facing + 0.15) * 3));
     a.label.style.pointerEvents = facing > 0 ? "auto" : "none";
     tmp.y -= a.r * 1.15; tmp.project(camera);
