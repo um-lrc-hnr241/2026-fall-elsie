@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Garden of Eden | Paradise Lost</title>
+  <meta name="description" content="A 3D Garden of Eden. Pick a fruit from the tree to read an essay." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Cinzel:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="garden3d.css?v=2" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!--
+    HOW TO EDIT
+    - Apple names and links: the FRUIT list at the top of garden3d.js.
+    - Essays live in ../eden/essays/.
+    - The Earth page is <section id="earth"> below.
+  -->
+  <section class="garden" id="garden" aria-label="The Garden of Eden">
+    <div id="scene" aria-hidden="true"></div>
+    <div id="labels"></div>
+    <header class="title">
+      <p class="eyebrow">Paradise Lost</p>
+      <h1>The Garden of Eden</h1>
+      <p class="intro">Five fruits hang on the tree. Pick one to read it. The golden one is forbidden. It falls.</p>
+    </header>
+    <div class="loading" id="loading">The garden is growing…</div>
+    <div class="flash" id="flash" aria-hidden="true"></div>
+  </section>
+
+  <section class="earth" id="earth" aria-label="Earth">
+    <div class="earth-inner">
+      <p class="eyebrow">Beyond the Garden</p>
+      <h2>Earth</h2>
+      <p class="earth-text">This page is waiting for its design.</p>
+      <button class="return" id="return">Return to the Garden</button>
+    </div>
+  </section>
+
+  <script type="module" src="garden3d.js?v=4"></script>
+</body>
+</html>

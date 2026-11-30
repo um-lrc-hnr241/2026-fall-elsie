@@ -1,0 +1,634 @@
+// =============================================================
+//  The Garden of Eden in 3D: a bright, sunny garden with a river,
+//  fruit trees, flowers and animals. Only the fruit is clickable.
+// =============================================================
+import * as THREE from "three";
+
+// ---------- The fruit (edit names and links here) ----------
+// x / y = where the apple sits on the front of the big tree's crown.
+const FRUIT = [
+  { label: "Introduction", href: "../eden/essays/introduction.html", x: -3.9, y: 8.7 },
+  { label: "Build 3", href: "../eden/essays/build-3.html", x: -1.9, y: 10.9 },
+  { label: "Build 4", href: "../eden/essays/build-4.html", x: 1.9, y: 10.9 },
+  { label: "Build 5", href: "../eden/essays/build-5.html", x: 3.9, y: 8.7 },
+  { label: "Conclusion", href: "../eden/essays/conclusion.html", x: -3.9, y: 6.7 },
+];
+const FORBIDDEN = { label: "The Forbidden Fruit", x: 1.2, y: 7.5 };
+
+// ---------- Helpers ----------
+let seed = 2024;
+const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const pick = (a) => a[Math.floor(rand() * a.length)];
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+const mats = new Map();
+const mat = (color, opts = {}) => {
+  const key = color + JSON.stringify(opts);
+  if (!mats.has(key)) mats.set(key, new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...opts }));
+  return mats.get(key);
+};
+function mesh(geo, material, { pos, rot, scale, shadow = true, parent } = {}) {
+  const m = new THREE.Mesh(geo, typeof material === "string" ? mat(material) : material);
+  if (pos) m.position.set(...pos);
+  if (rot) m.rotation.set(...rot);
+  if (scale) Array.isArray(scale) ? m.scale.set(...scale) : m.scale.setScalar(scale);
+  m.castShadow = shadow; m.receiveShadow = true;
+  (parent || scene).add(m);
+  return m;
+}
+
+// ---------- Renderer, scene, camera ----------
+const holder = document.getElementById("scene");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+holder.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xcfe6f2, 110, 380);
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 600);
+const TARGET = V(0, 6.2, 0);
+let camDist = 24;
+function fitCamera() {
+  const aspect = window.innerWidth / window.innerHeight;
+  const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const halfW = aspect < 1 ? 6.6 : 9.5;
+  camDist = Math.max(24, halfW / (tanH * aspect));
+  TARGET.y = aspect < 1 ? 7 : 6.2;
+}
+fitCamera();
+
+// ---------- Light ----------
+const SUN_DIR = V(-0.45, 0.75, 0.5).normalize();
+scene.add(new THREE.HemisphereLight(0xcfeaff, 0x5a8a2a, 1.0));
+const sun = new THREE.DirectionalLight(0xfff1d6, 2.6);
+sun.position.copy(SUN_DIR).multiplyScalar(60);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 150 });
+sun.shadow.bias = -0.0006;
+scene.add(sun);
+
+// ---------- Sky dome with sun glow ----------
+scene.add(new THREE.Mesh(
+  new THREE.SphereGeometry(400, 32, 16),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { sunDir: { value: SUN_DIR } },
+    vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `
+      uniform vec3 sunDir; varying vec3 vD;
+      void main(){
+        float h = max(vD.y, 0.0);
+        vec3 col = mix(vec3(0.83,0.92,0.96), vec3(0.22,0.55,0.92), pow(h, 0.55));
+        float s = max(dot(normalize(vD), sunDir), 0.0);
+        col += vec3(1.0,0.95,0.8) * (pow(s, 900.0) * 3.0 + pow(s, 12.0) * 0.25);
+        gl_FragColor = vec4(col, 1.0);
+      }`,
+  })
+));
+
+// ---------- Terrain with a river ----------
+const riverX = (z) => 13 + 5 * Math.sin(z * 0.07) + z * 0.05;
+function height(x, z) {
+  let y = 0.5 * Math.sin(x * 0.09 + 1) * Math.cos(z * 0.08) + 0.3 * Math.sin(x * 0.21) * Math.sin(z * 0.17);
+  y *= Math.min(1, Math.hypot(x, z) / 12);                      // flat around the big tree
+  if (z < -50) y += (-(z + 50)) * 0.07 * (0.6 + 0.4 * Math.sin(x * 0.05)); // gentle hills far away
+  if (Math.abs(x) > 70) y += (Math.abs(x) - 70) * 0.08;
+  const d = Math.abs(x - riverX(z));
+  if (z < 60 && z > -130) y = lerp(-0.9, y, smooth(2.6, 5.2, d)); // the riverbed
+  return y;
+}
+{
+  const g = new THREE.PlaneGeometry(420, 420, 240, 240).rotateX(-Math.PI / 2);
+  const p = g.attributes.position, col = [];
+  const c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), y = height(x, z);
+    p.setY(i, y);
+    const d = Math.abs(x - riverX(z));
+    const n = 0.5 + 0.5 * Math.sin(x * 0.3 + Math.cos(z * 0.23) * 2) * Math.cos(z * 0.27);
+    c.setHSL(0.27 + n * 0.04, 0.7, 0.3 + n * 0.08 + Math.min(0.06, Math.max(0, y) * 0.008));
+    if (d < 4.6 && z > -130) c.lerp(new THREE.Color("#d8cf96"), 1 - smooth(3.4, 4.6, d)); // sandy banks
+    col.push(c.r, c.g, c.b);
+  }
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  const ground = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+  ground.receiveShadow = true;
+  scene.add(ground);
+}
+
+// river surface with flowing ripples
+const rippleTex = (() => {
+  const cv = document.createElement("canvas"); cv.width = 128; cv.height = 512;
+  const x = cv.getContext("2d");
+  x.fillStyle = "#3f9fe0"; x.fillRect(0, 0, 128, 512);
+  for (let i = 0; i < 70; i++) {
+    const px = Math.random() * 128, py = Math.random() * 512, w = 10 + Math.random() * 30;
+    x.strokeStyle = `rgba(255,255,255,${0.35 + Math.random() * 0.5})`; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + w / 2, py - 5, px + w, py); x.stroke();
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 6);
+  return t;
+})();
+{
+  const pts = [], uv = [], idx = [];
+  const N = 160;
+  for (let i = 0; i <= N; i++) {
+    const z = lerp(-150, 60, i / N), x = riverX(z), w = z < -60 ? 3.2 : 3.9;
+    pts.push(x - w, -0.3, z, x + w, -0.3, z);
+    uv.push(0, i / N, 1, i / N);
+    if (i < N) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  const river = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: rippleTex, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.94 }));
+  river.receiveShadow = true;
+  scene.add(river);
+}
+
+// ---------- Far mountains and clouds ----------
+const lumpy = (detail = 2, amt = 0.12) => {
+  const g = new THREE.SphereGeometry(1, 12 * detail, 9 * detail); // smooth, softly lumpy
+  const p = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const k = 1 + amt * Math.sin(v.x * 5.1 + v.y * 3.3) * Math.cos(v.z * 4.7 - v.y * 2.1);
+    p.setXYZ(i, v.x * k, v.y * k, v.z * k);
+  }
+  g.computeVertexNormals();
+  return g;
+};
+const blob = lumpy(2, 0.1), blobFine = lumpy(3, 0.07);
+for (let i = 0; i < 11; i++) {
+  const x = -190 + i * 38 + rand() * 20, r = 30 + rand() * 26;
+  mesh(blob, pick(["#5f9e62", "#6aa86a", "#578f5c"]), { pos: [x, -2, -175 - rand() * 30], scale: [r, r * (0.55 + rand() * 0.3), r * 0.7], shadow: false });
+}
+const clouds = [];
+for (let i = 0; i < 9; i++) {
+  const g = new THREE.Group();
+  for (let k = 0; k < 6; k++) {
+    mesh(blob, mat("#ffffff", { roughness: 1, emissive: "#ffffff", emissiveIntensity: 0.35 }),
+      { parent: g, pos: [k * 3.4 - 8 + rand() * 2, rand() * 2.5 - (k % 2) * 0.8, rand() * 3], scale: 3 + rand() * 2.5, shadow: false });
+  }
+  g.position.set(-160 + i * 42 + rand() * 20, 34 + rand() * 14, -130 + rand() * 40);
+  scene.add(g); clouds.push(g);
+}
+
+// ---------- Plants ----------
+const LEAF = ["#4f9a2f", "#5fb53a", "#76c84a", "#3f8a2a", "#68b240"];
+function fruitTree(x, z, s, fruitCols, crownCount = 9) {
+  const y0 = height(x, z), g = new THREE.Group();
+  g.position.set(x, y0, z);
+  const prof = [[0.7, 0], [0.42, 0.4], [0.32, 1.5], [0.28, 3], [0.22, 3.8], [0, 3.9]].map(([a, b]) => new THREE.Vector2(a * s * 0.5, b * s));
+  mesh(new THREE.LatheGeometry(prof, 12), "#7a5636", { parent: g });
+  const crown = [];
+  for (let i = 0; i < crownCount; i++) {
+    const a = rand() * Math.PI * 2, d = rand() * 0.9;
+    const p = V(Math.cos(a) * d * s * 0.8, s * (3.8 + rand() * 1.2), Math.sin(a) * d * s * 0.8);
+    const r = s * (0.75 + rand() * 0.45);
+    mesh(blobFine, pick(LEAF), { parent: g, pos: p.toArray(), scale: r });
+    crown.push([p, r]);
+  }
+  if (fruitCols) {
+    for (let i = 0; i < crownCount * 3; i++) {
+      const [c, r] = pick(crown), dir = V(rand() - 0.5, rand() - 0.2, rand() - 0.5).normalize();
+      mesh(new THREE.SphereGeometry(s * 0.09, 10, 8), mat(pick(fruitCols), { roughness: 0.4 }), { parent: g, pos: c.clone().addScaledVector(dir, r * 0.98).toArray(), shadow: false });
+    }
+  }
+  scene.add(g);
+  return g;
+}
+function palm(x, z, s) {
+  const y0 = height(x, z), g = new THREE.Group(); g.position.set(x, y0, z);
+  const lean = (rand() - 0.5) * 1.5;
+  const curve = new THREE.CatmullRomCurve3([V(0, 0, 0), V(lean * 0.3, s * 3, 0), V(lean, s * 6, 0.2)]);
+  mesh(new THREE.TubeGeometry(curve, 16, s * 0.22, 8), "#9a7a52", { parent: g });
+  const top = curve.getPoint(1);
+  const leaf = new THREE.Shape();
+  leaf.moveTo(0, 0); leaf.quadraticCurveTo(s * 0.5, s * 1.5, 0, s * 3.4); leaf.quadraticCurveTo(-s * 0.5, s * 1.5, 0, 0);
+  const lg = new THREE.ShapeGeometry(leaf, 6);
+  for (let k = 0; k < 9; k++) {
+    const f = mesh(lg, mat(pick(["#3f8a2a", "#4f9a2f", "#5fae3a"]), { side: THREE.DoubleSide }), { parent: g, pos: top.toArray() });
+    f.rotation.set(0, (k / 9) * Math.PI * 2, 0); f.rotateX(1.2 + rand() * 0.4);
+  }
+  scene.add(g);
+}
+function bush(x, z, s, flowerCol) {
+  const y0 = height(x, z), g = new THREE.Group(); g.position.set(x, y0, z);
+  for (let k = 0; k < 4; k++) mesh(blob, pick(LEAF), { parent: g, pos: [(rand() - 0.5) * s * 1.6, s * 0.7, (rand() - 0.5) * s], scale: s * (0.6 + rand() * 0.4) });
+  if (flowerCol) {
+    const fg = new THREE.SphereGeometry(s * 0.13, 8, 6);
+    for (let k = 0; k < 26; k++) {
+      const a = rand() * Math.PI * 2, b = rand() * 1.2;
+      mesh(fg, mat(flowerCol, { roughness: 0.5, emissive: flowerCol, emissiveIntensity: 0.12 }),
+        { parent: g, pos: [Math.cos(a) * Math.sin(b) * s * 1.05, s * 0.75 + Math.cos(b) * s * 0.9, Math.sin(a) * Math.sin(b) * s * 0.9], shadow: false });
+    }
+  }
+  scene.add(g);
+}
+const clearOf = (x, z, r) => Math.abs(x - riverX(z)) > 4.5 + r && Math.hypot(x, z) > 9 + r;
+
+fruitTree(-15, -1, 1.5, ["#e8632a", "#f0a030", "#d8402a"], 10);
+fruitTree(-24, -18, 1.3, ["#d8402a", "#f0c040"]);
+fruitTree(-9, -28, 1.2, ["#e8632a"]);
+fruitTree(26, -14, 1.3, ["#d8402a", "#f0a030"]);
+fruitTree(-30, 4, 1.1, ["#f0c040"]);
+for (const [x, z, s] of [[-19, -10, 0.9], [-27, -34, 1], [23, 2, 0.95], [31, -30, 1.05], [-38, -12, 0.9], [6, -42, 0.9]]) palm(x, z, s);
+const BUSH_COLS = ["#ff7aa8", "#ff9a3c", "#ffd23c", "#e85a9a", "#ffffff", "#b07ae8", null];
+for (let i = 0; i < 46; i++) {
+  const x = (rand() - 0.5) * 90, z = -55 + rand() * 50;
+  if (clearOf(x, z, 1.5)) bush(x, z, 0.9 + rand() * 0.9, pick(BUSH_COLS));
+}
+for (const [x, z] of [[-11, 7], [-6, -9], [8, -7], [-17, 9], [7, 6]]) bush(x, z, 1.2, pick(BUSH_COLS.slice(0, 6)));
+
+// grass and flowers (thousands, drawn efficiently)
+{
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+  const grass = new THREE.InstancedMesh(new THREE.ConeGeometry(0.06, 0.6, 3).translate(0, 0.3, 0), new THREE.MeshStandardMaterial({ roughness: 1 }), 9000);
+  let n = 0;
+  while (n < 9000) {
+    const x = (rand() - 0.5) * 80, z = -40 + rand() * 64;
+    if (!(Math.abs(x - riverX(z)) > 3.6)) continue;
+    const s = 0.6 + rand() * 0.9;
+    m.compose(V(x, height(x, z), z), q.setFromEuler(new THREE.Euler((rand() - 0.5) * 0.5, rand() * 3, (rand() - 0.5) * 0.5)), V(s, s, s));
+    grass.setMatrixAt(n, m); grass.setColorAt(n, c.setHSL(0.25 + rand() * 0.06, 0.65, 0.38 + rand() * 0.15)); n++;
+  }
+  scene.add(grass);
+
+  const FL = ["#ffffff", "#ff7aa8", "#ffd23c", "#b07ae8", "#ff5a4a", "#ff9a3c", "#7ab0ff"];
+  const fl = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 8, 5).scale(1, 0.55, 1), new THREE.MeshStandardMaterial({ roughness: 0.5 }), 2400);
+  n = 0;
+  while (n < 2400) {
+    const x = (rand() - 0.5) * 80, z = -40 + Math.pow(rand(), 0.6) * 64;
+    if (!(Math.abs(x - riverX(z)) > 4) || Math.hypot(x, z) < 3.5) continue;
+    m.compose(V(x, height(x, z) + 0.3 + rand() * 0.25, z), q.identity(), V(1, 1, 1).multiplyScalar(0.7 + rand() * 0.8));
+    fl.setMatrixAt(n, m); fl.setColorAt(n, c.set(pick(FL))); n++;
+  }
+  scene.add(fl);
+
+  // white lilies in the foreground
+  const petal = new THREE.Shape();
+  petal.moveTo(0, 0); petal.quadraticCurveTo(0.18, 0.35, 0, 0.75); petal.quadraticCurveTo(-0.18, 0.35, 0, 0);
+  const lilyGeo = new THREE.BufferGeometry();
+  {
+    const parts = [];
+    for (let k = 0; k < 6; k++) parts.push(new THREE.ShapeGeometry(petal, 4).rotateX(-1.0).rotateY((k / 6) * Math.PI * 2));
+    const pos = [], idx = []; let off = 0;
+    for (const p of parts) {
+      const a = p.attributes.position.array; pos.push(...a);
+      p.index.array.forEach((i) => idx.push(i + off)); off += a.length / 3;
+    }
+    lilyGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); lilyGeo.setIndex(idx); lilyGeo.computeVertexNormals();
+  }
+  const lilies = new THREE.InstancedMesh(lilyGeo, new THREE.MeshStandardMaterial({ color: "#ffffff", side: THREE.DoubleSide, roughness: 0.6, emissive: "#ffffff", emissiveIntensity: 0.12 }), 45);
+  for (let i = 0; i < 45; i++) {
+    const x = -16 + rand() * 18, z = 10 + rand() * 12;
+    m.compose(V(x, height(x, z) + 0.45 + rand() * 0.3, z), q.setFromEuler(new THREE.Euler(0, rand() * 3, 0)), V(1, 1, 1).multiplyScalar(0.55 + rand() * 0.35));
+    lilies.setMatrixAt(i, m);
+  }
+  scene.add(lilies);
+}
+
+// ---------- The great tree ----------
+const CROWN_C = V(0, 8.6, 0);
+const crown = [];
+{
+  const prof = [[2.1, 0], [1.2, 0.5], [0.95, 2], [0.85, 4], [0.75, 5.6], [0, 5.7]].map(([a, b]) => new THREE.Vector2(a, b));
+  mesh(new THREE.LatheGeometry(prof, 16), "#7a5636");
+  for (let k = 0; k < 6; k++) { // roots
+    const a = (k / 6) * Math.PI * 2 + 0.3;
+    const c = new THREE.CatmullRomCurve3([V(0, 1.2, 0), V(Math.cos(a) * 1.5, 0.35, Math.sin(a) * 1.5), V(Math.cos(a) * 3, -0.05, Math.sin(a) * 3)]);
+    mesh(new THREE.TubeGeometry(c, 12, 0.32, 8), "#7a5636");
+  }
+  for (let k = 0; k < 6; k++) { // branches up into the crown
+    const a = (k / 6) * Math.PI * 2;
+    const c = new THREE.CatmullRomCurve3([V(0, 5, 0), V(Math.cos(a) * 1.8, 6.6, Math.sin(a) * 1.4), V(Math.cos(a) * 3.4, 8.2, Math.sin(a) * 2.6)]);
+    mesh(new THREE.TubeGeometry(c, 12, 0.3, 8), "#7a5636");
+  }
+  for (let i = 0; i < 30; i++) {
+    const a = rand() * Math.PI * 2, d = Math.sqrt(rand());
+    const p = V(Math.cos(a) * d * 4.6, CROWN_C.y + (rand() - 0.45) * 4.2, Math.sin(a) * d * 3.6);
+    const r = 1.9 + rand() * 1.1;
+    mesh(blobFine, pick(LEAF), { pos: p.toArray(), scale: r });
+    crown.push([p, r]);
+  }
+  // little blossoms and fruit dotted over the crown
+  for (let i = 0; i < 90; i++) {
+    const [c, r] = pick(crown), dir = V(rand() - 0.5, rand() - 0.1, rand() - 0.5).normalize();
+    const p = c.clone().addScaledVector(dir, r * 0.97);
+    if (crown.some(([c2, r2]) => c2 !== c && p.distanceTo(c2) < r2 * 0.95)) continue;
+    const blossom = rand() < 0.5;
+    mesh(new THREE.SphereGeometry(blossom ? 0.14 : 0.2, 8, 6), mat(blossom ? pick(["#ffffff", "#ffc4dc"]) : "#d8402a", { roughness: 0.4 }), { pos: p.toArray(), shadow: false });
+  }
+}
+
+// ---------- Apples (clickable) ----------
+function appleGeometry() {
+  const g = new THREE.SphereGeometry(1, 40, 28), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const r2 = x * x + z * z;
+    if (y > 0) y -= 0.3 * Math.exp(-r2 / 0.04); else y += 0.15 * Math.exp(-r2 / 0.03);
+    const k = 1 + 0.07 * y; p.setXYZ(i, x * k, y * 0.9, z * k);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+const APPLE_GEO = appleGeometry();
+const labels = document.getElementById("labels");
+const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+const apples = [], clickable = [];
+function makeApple(f, golden) {
+  const r = golden ? 0.85 : 0.55;
+  const g = new THREE.Group();
+  const material = golden
+    ? new THREE.MeshStandardMaterial({ color: "#ffc93c", metalness: 0.6, roughness: 0.25, emissive: "#ff9a00", emissiveIntensity: 0.45 })
+    : new THREE.MeshStandardMaterial({ color: "#d42a22", roughness: 0.3, emissive: "#000000" });
+  const body = mesh(APPLE_GEO, material, { parent: g });
+  mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.4, 6), "#5a3a1c", { parent: body, pos: [0.04, 0.85, 0], rot: [0, 0, 0.2] });
+  const leaf = new THREE.Shape(); leaf.moveTo(0, 0); leaf.quadraticCurveTo(0.25, 0.25, 0, 0.6); leaf.quadraticCurveTo(-0.25, 0.25, 0, 0);
+  mesh(new THREE.ShapeGeometry(leaf), mat("#4fae3a", { side: THREE.DoubleSide }), { parent: body, pos: [0.08, 0.9, 0], rot: [0.4, 0, -1.1] });
+  g.scale.setScalar(r);
+  // nestle it into the front of the crown
+  let z = 10;
+  const p = V(f.x, f.y, z);
+  while (z > -2 && !crown.some(([c, rr]) => p.set(f.x, f.y, z).distanceTo(c) < rr * 0.95)) z -= 0.05;
+  g.position.set(f.x, f.y, z + r * 0.55);
+  scene.add(g);
+  const hit = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 8), hitMat); g.add(hit);
+  if (golden) {
+    const light = new THREE.PointLight(0xffc040, 6, 7); g.add(light);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffd060, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    glow.scale.setScalar(4.5); g.add(glow);
+  }
+  const label = document.createElement(golden ? "button" : "a");
+  label.className = "label" + (golden ? " golden" : "");
+  label.textContent = f.label;
+  if (!golden) label.href = f.href;
+  label.style.pointerEvents = "auto";
+  labels.appendChild(label);
+  const apple = { f, g, body, material, label, golden, r, base: g.position.clone(), hover: 0, phase: rand() * 6 };
+  hit.userData.apple = apple; clickable.push(hit); apples.push(apple);
+  label.addEventListener("mouseenter", () => (hovered = apple));
+  label.addEventListener("mouseleave", () => (hovered = null));
+  if (golden) label.addEventListener("click", () => pluck());
+  return apple;
+}
+function glowTex() {
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const x = c.getContext("2d"), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.3, "rgba(255,255,255,0.5)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+FRUIT.forEach((f) => makeApple(f, false));
+const goldenApple = makeApple(FORBIDDEN, true);
+
+// ---------- Animals ----------
+const animals = [];
+function deer(x, z, rotY, s = 1) {
+  const g = new THREE.Group(), C = "#c98a4b", W = "#f6ead6";
+  mesh(new THREE.CapsuleGeometry(0.45, 1.3, 6, 12), C, { parent: g, pos: [0, 1.5, 0], rot: [0, 0, Math.PI / 2] });
+  mesh(new THREE.SphereGeometry(0.3, 10, 8), W, { parent: g, pos: [-0.95, 1.65, 0] });
+  const neck = new THREE.Group(); neck.position.set(0.75, 1.75, 0); g.add(neck);
+  mesh(new THREE.CylinderGeometry(0.18, 0.28, 1.0, 10), C, { parent: neck, pos: [0.22, 0.4, 0], rot: [0, 0, -0.45] });
+  const head = new THREE.Group(); head.position.set(0.45, 0.95, 0); neck.add(head);
+  mesh(new THREE.SphereGeometry(0.28, 12, 10), C, { parent: head });
+  mesh(new THREE.ConeGeometry(0.15, 0.45, 10), C, { parent: head, pos: [0.33, -0.08, 0], rot: [0, 0, -Math.PI / 2] });
+  mesh(new THREE.SphereGeometry(0.06, 8, 6), "#222", { parent: head, pos: [0.56, -0.08, 0] });
+  for (const s2 of [-1, 1]) {
+    mesh(new THREE.ConeGeometry(0.09, 0.35, 8), C, { parent: head, pos: [-0.08, 0.28, s2 * 0.2], rot: [s2 * 0.6, 0, 0] });
+    mesh(new THREE.SphereGeometry(0.045, 6, 6), "#111", { parent: head, pos: [0.15, 0.08, s2 * 0.22] });
+    const ant = new THREE.CatmullRomCurve3([V(0, 0.2, s2 * 0.1), V(-0.05, 0.6, s2 * 0.25), V(-0.25, 0.95, s2 * 0.3)]);
+    mesh(new THREE.TubeGeometry(ant, 6, 0.035, 5), "#8a6a48", { parent: head });
+    mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.3, 5), "#8a6a48", { parent: head, pos: [0.02, 0.62, s2 * 0.24], rot: [0, 0, -0.7] });
+  }
+  for (const [lx, lz] of [[0.55, 0.2], [0.55, -0.2], [-0.6, 0.2], [-0.6, -0.2]]) mesh(new THREE.CylinderGeometry(0.07, 0.05, 1.3, 6), C, { parent: g, pos: [lx, 0.65, lz] });
+  for (let k = 0; k < 8; k++) mesh(new THREE.SphereGeometry(0.06, 6, 5), W, { parent: g, pos: [-0.5 + rand(), 1.75 + rand() * 0.15, (rand() < 0.5 ? -1 : 1) * 0.42], shadow: false });
+  g.position.set(x, height(x, z), z); g.rotation.y = rotY; g.scale.setScalar(s);
+  scene.add(g);
+  animals.push((t) => { neck.rotation.z = -0.15 - 0.55 * Math.max(0, Math.sin(t * 0.4 + x)); });
+}
+function horse(x, z, rotY) {
+  const g = new THREE.Group(), C = "#f7f5f0", M = "#e8e2d4";
+  mesh(new THREE.CapsuleGeometry(0.6, 1.6, 6, 12), C, { parent: g, pos: [0, 1.9, 0], rot: [0, 0, Math.PI / 2] });
+  mesh(new THREE.CylinderGeometry(0.28, 0.45, 1.3, 10), C, { parent: g, pos: [1.25, 2.6, 0], rot: [0, 0, -0.6] });
+  const head = new THREE.Group(); head.position.set(1.75, 3.15, 0); g.add(head);
+  mesh(new THREE.BoxGeometry(0.85, 0.38, 0.36, 2, 2, 2), C, { parent: head, pos: [0.25, -0.12, 0], rot: [0, 0, -0.5] });
+  for (const s2 of [-1, 1]) {
+    mesh(new THREE.ConeGeometry(0.08, 0.3, 6), C, { parent: head, pos: [-0.12, 0.25, s2 * 0.12] });
+    mesh(new THREE.SphereGeometry(0.05, 6, 5), "#222", { parent: head, pos: [0.1, 0.02, s2 * 0.19] });
+  }
+  for (let k = 0; k < 6; k++) mesh(new THREE.BoxGeometry(0.22, 0.12, 0.08), M, { parent: g, pos: [0.85 + k * 0.17, 2.35 + k * 0.17, 0], rot: [0, 0, 0.9] });
+  for (const [lx, lz] of [[0.75, 0.25], [0.75, -0.25], [-0.8, 0.25], [-0.8, -0.25]]) {
+    mesh(new THREE.CylinderGeometry(0.11, 0.08, 1.6, 8), C, { parent: g, pos: [lx, 0.8, lz] });
+    mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.12, 8), "#7a7064", { parent: g, pos: [lx, 0.06, lz] });
+  }
+  const tail = new THREE.Group(); tail.position.set(-1.2, 2.2, 0); g.add(tail);
+  mesh(new THREE.CapsuleGeometry(0.1, 0.9, 4, 8), M, { parent: tail, pos: [-0.2, -0.45, 0], rot: [0, 0, -0.35] });
+  g.position.set(x, height(x, z), z); g.rotation.y = rotY;
+  scene.add(g);
+  animals.push((t) => { tail.rotation.x = Math.sin(t * 2.2) * 0.35; head.rotation.z = Math.sin(t * 0.5) * 0.12; });
+}
+function swan(offset, speed) {
+  const g = new THREE.Group(), C = "#ffffff";
+  mesh(new THREE.SphereGeometry(0.6, 14, 10), C, { parent: g, scale: [1.3, 0.6, 0.8] });
+  for (const s2 of [-1, 1]) mesh(new THREE.SphereGeometry(0.5, 10, 8), C, { parent: g, pos: [-0.15, 0.25, s2 * 0.3], scale: [1.1, 0.45, 0.5], rot: [s2 * 0.4, 0, 0.3] });
+  const neck = new THREE.CatmullRomCurve3([V(0.55, 0.1, 0), V(0.85, 0.6, 0), V(0.6, 1.1, 0), V(0.8, 1.4, 0)]);
+  mesh(new THREE.TubeGeometry(neck, 16, 0.11, 8), C, { parent: g });
+  mesh(new THREE.SphereGeometry(0.15, 10, 8), C, { parent: g, pos: [0.85, 1.42, 0] });
+  mesh(new THREE.ConeGeometry(0.07, 0.3, 8), "#ff8a2a", { parent: g, pos: [1.07, 1.38, 0], rot: [0, 0, -Math.PI / 2 - 0.3] });
+  scene.add(g);
+  animals.push((t) => {
+    const z = ((offset + t * speed) % 70 + 70) % 70 - 40;
+    g.position.set(riverX(z) + Math.sin(z * 0.3) * 0.8, -0.2 + Math.sin(t * 1.5 + offset) * 0.04, z);
+    const dx = riverX(z + 0.5) - riverX(z);
+    g.rotation.y = Math.atan2(-0.5 * Math.sign(speed), dx * Math.sign(speed)) ;
+  });
+}
+function rabbit(x, z, rotY, col) {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  mesh(new THREE.SphereGeometry(0.35, 12, 10), col, { parent: body, pos: [0, 0.35, 0], scale: [1.2, 1, 1] });
+  mesh(new THREE.SphereGeometry(0.22, 10, 8), col, { parent: body, pos: [0.38, 0.6, 0] });
+  for (const s2 of [-1, 1]) mesh(new THREE.CapsuleGeometry(0.05, 0.35, 4, 6), col, { parent: body, pos: [0.32, 0.95, s2 * 0.08], rot: [s2 * 0.2, 0, 0.25] });
+  mesh(new THREE.SphereGeometry(0.1, 8, 6), "#ffffff", { parent: body, pos: [-0.42, 0.42, 0] });
+  mesh(new THREE.SphereGeometry(0.035, 6, 5), "#222", { parent: body, pos: [0.5, 0.66, 0.12] });
+  g.position.set(x, height(x, z), z); g.rotation.y = rotY;
+  scene.add(g);
+  animals.push((t) => { const k = Math.max(0, Math.sin(t * 3 + x)); body.position.y = k * k * 0.35 * (Math.sin(t * 0.5 + z) > 0.3 ? 1 : 0); });
+}
+function bird(i) {
+  const g = new THREE.Group(), C = "#ffffff";
+  mesh(new THREE.SphereGeometry(0.3, 10, 8), C, { parent: g, scale: [1.6, 0.6, 0.6], shadow: false });
+  mesh(new THREE.ConeGeometry(0.07, 0.25, 6), "#f0a030", { parent: g, pos: [0.55, 0, 0], rot: [0, 0, -Math.PI / 2], shadow: false });
+  const wings = [];
+  for (const s2 of [-1, 1]) {
+    const w = new THREE.Group(); g.add(w);
+    mesh(new THREE.BoxGeometry(0.4, 0.04, 1.2), C, { parent: w, pos: [0, 0, s2 * 0.6], shadow: false });
+    wings.push([w, s2]);
+  }
+  scene.add(g);
+  const R = 18 + i * 5, H = 17 + (i % 3) * 3, sp = 0.12 + i * 0.02, ph = i * 1.7;
+  animals.push((t) => {
+    const a = ph + t * sp;
+    g.position.set(Math.cos(a) * R, H + Math.sin(t + i) * 1.2, -12 + Math.sin(a) * R * 0.6);
+    g.rotation.y = -a - Math.PI / 2 + Math.PI;
+    for (const [w, s2] of wings) w.rotation.x = s2 * Math.sin(t * 7 + i) * 0.6;
+  });
+}
+function butterfly(i) {
+  const g = new THREE.Group(), col = pick(["#ffd23c", "#ff7aa8", "#7ab0ff", "#ff9a3c", "#b07ae8"]);
+  const wingShape = new THREE.Shape(); wingShape.moveTo(0, 0); wingShape.bezierCurveTo(0.3, 0.35, 0.4, -0.05, 0, -0.2);
+  const wg = new THREE.ShapeGeometry(wingShape, 6);
+  const wings = [];
+  for (const s2 of [-1, 1]) {
+    const w = mesh(wg, mat(col, { side: THREE.DoubleSide, emissive: col, emissiveIntensity: 0.2 }), { parent: g, shadow: false });
+    w.scale.x = s2; wings.push([w, s2]);
+  }
+  scene.add(g);
+  const cx = (rand() - 0.5) * 24, cz = 2 + rand() * 14;
+  animals.push((t) => {
+    const a = t * 0.4 + i * 2;
+    g.position.set(cx + Math.sin(a) * 3, 1.4 + Math.sin(a * 2.3) * 0.6, cz + Math.sin(a * 0.7) * 2.5);
+    g.rotation.y = a;
+    for (const [w, s2] of wings) w.rotation.y = s2 * Math.sin(t * 14 + i) * 0.9;
+  });
+}
+deer(-9, 6, -0.4, 1.05); deer(-13, -5, 0.6, 0.9);
+horse(5.5, -11, -2.6);
+swan(0, 1.2); swan(25, 1.2); swan(48, -0.9);
+rabbit(-4, 11, 0.5, "#c8a27a"); rabbit(3.5, 12, 2.4, "#e8e0d4"); rabbit(-1.5, 14, -0.3, "#a8825c");
+for (let i = 0; i < 6; i++) bird(i);
+for (let i = 0; i < 10; i++) butterfly(i);
+
+// floating pollen
+const pollen = (() => {
+  const n = 110, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) pos.set([(rand() - 0.5) * 50, rand() * 14, (rand() - 0.5) * 40], i * 3);
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTex(), color: 0xffe68a, size: 0.22, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  scene.add(pts);
+  return pts;
+})();
+
+// ---------- Mouse and clicks (only the fruit reacts) ----------
+const raycaster = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let hovered = null, mouse = [0, 0];
+function pickApple(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  raycaster.setFromCamera(ptr, camera);
+  const h = raycaster.intersectObjects(clickable, false)[0];
+  return h ? h.object.userData.apple : null;
+}
+renderer.domElement.addEventListener("pointermove", (e) => {
+  mouse = [e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5];
+  hovered = pickApple(e);
+  renderer.domElement.style.cursor = hovered ? "pointer" : "default";
+});
+renderer.domElement.addEventListener("click", (e) => {
+  const a = pickApple(e);
+  if (!a) return;
+  if (a.golden) pluck(); else window.location.href = a.f.href;
+});
+
+// ---------- The Forbidden Fruit falls, and carries you to Earth ----------
+const earth = document.getElementById("earth"), flash = document.getElementById("flash");
+let falling = null, busy = false, camPush = 0;
+const animate = (ms, step) => new Promise((done) => {
+  const t0 = performance.now();
+  const tick = (now) => { const p = Math.min(1, (now - t0) / ms); step(p); p < 1 ? requestAnimationFrame(tick) : done(); };
+  requestAnimationFrame(tick);
+});
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+async function pluck() {
+  if (busy) return; busy = true;
+  goldenApple.label.style.opacity = 0;
+  falling = { v: 0, y: goldenApple.g.position.y, ground: height(goldenApple.g.position.x, goldenApple.g.position.z) + goldenApple.r * 0.8, bounces: 0 };
+  await new Promise((r) => setTimeout(r, 1300));
+  await animate(1300, (p) => { camPush = ease(p); flash.style.opacity = Math.max(0, (p - 0.4) / 0.6); });
+  window.scrollTo(0, earth.offsetTop);
+  earth.classList.add("shown");
+  await animate(900, (p) => (flash.style.opacity = 1 - p));
+  busy = false;
+  document.getElementById("return").focus({ preventScroll: true });
+}
+document.getElementById("return").addEventListener("click", async () => {
+  if (busy) return; busy = true;
+  const start = window.scrollY;
+  falling = null; camPush = 0;
+  goldenApple.g.position.copy(goldenApple.base); goldenApple.g.rotation.set(0, 0, 0);
+  goldenApple.label.style.opacity = "";
+  await animate(1400, (p) => window.scrollTo(0, start * (1 - ease(p))));
+  earth.classList.remove("shown");
+  busy = false;
+});
+
+// ---------- Resize ----------
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  fitCamera();
+  if (earth.classList.contains("shown")) window.scrollTo(0, earth.offsetTop);
+});
+
+// ---------- Animation loop ----------
+const clock = new THREE.Clock(), tmp = new THREE.Vector3();
+let intro = 0, smx = 0, smy = 0;
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  intro = Math.min(1, intro + dt / 3);
+  smx += (mouse[0] - smx) * 0.03; smy += (mouse[1] - smy) * 0.03;
+  // the camera drifts slowly around the tree (and follows the mouse a little)
+  const az = Math.sin(t * 0.08) * 0.22 + smx * 0.25;
+  const d = camDist * (1.5 - 0.5 * ease(intro)) * (1 - camPush * 0.45);
+  const camY = TARGET.y + 1.2 + (1 - ease(intro)) * 6 - smy * 1.5 - camPush * 4.5;
+  camera.position.set(Math.sin(az) * d, camY, Math.cos(az) * d);
+  const look = TARGET.clone(); if (camPush) look.lerp(goldenApple.g.position, camPush);
+  camera.lookAt(look);
+
+  rippleTex.offset.y -= dt * 0.06;
+  for (const c of clouds) { c.position.x += dt * 1.2; if (c.position.x > 220) c.position.x = -220; }
+  for (const f of animals) f(t);
+  const pp = pollen.geometry.attributes.position;
+  for (let i = 0; i < pp.count; i++) {
+    let y = pp.getY(i) + dt * 0.25; if (y > 14) y = 0;
+    pp.setY(i, y); pp.setX(i, pp.getX(i) + Math.sin(t + i) * dt * 0.1);
+  }
+  pp.needsUpdate = true;
+
+  for (const a of apples) {
+    a.hover += ((a === hovered ? 1 : 0) - a.hover) * Math.min(1, dt * 10);
+    if (a.golden && falling) {
+      falling.v -= 22 * dt; falling.y += falling.v * dt;
+      if (falling.y < falling.ground) { falling.y = falling.ground; falling.v = falling.bounces++ < 2 ? -falling.v * 0.35 : 0; }
+      a.g.position.y = falling.y; a.g.rotation.z += dt * 2;
+    } else {
+      a.g.rotation.z = Math.sin(t * 1.2 + a.phase) * 0.08;
+      a.g.scale.setScalar(a.r * (1 + a.hover * 0.25));
+    }
+    a.material.emissiveIntensity = a.golden ? 0.4 + 0.25 * Math.sin(t * 2.5) + a.hover * 0.4 : a.hover * 0.6;
+    if (!a.golden) a.material.emissive.set(a.hover > 0.01 ? "#ff6040" : "#000000");
+    // label under each apple
+    a.g.getWorldPosition(tmp); tmp.y -= a.r * 1.15; tmp.project(camera);
+    a.label.style.left = (tmp.x * 0.5 + 0.5) * window.innerWidth + "px";
+    a.label.style.top = (-tmp.y * 0.5 + 0.5) * window.innerHeight + "px";
+    a.label.classList.toggle("hover", a === hovered);
+  }
+
+  renderer.render(scene, camera);
+  if (!window.__gardenReady) { window.__gardenReady = true; document.getElementById("loading").classList.add("done"); }
+  requestAnimationFrame(frame);
+}
+window.scrollTo(0, 0);
+frame();

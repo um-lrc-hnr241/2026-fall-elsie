@@ -1,0 +1,57 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { overflow: hidden; } /* the golden fruit carries you down to Earth */
+body { font-family: "Cormorant Garamond", Georgia, serif; background: #9fd3f5; color: #23401c; }
+
+.garden { position: relative; height: 100vh; height: 100dvh; overflow: hidden; }
+#scene, #scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.title { position: absolute; z-index: 3; top: 1.4rem; left: 0; right: 0; text-align: center; pointer-events: none; }
+.eyebrow { font-family: "Cinzel", serif; font-size: 0.85rem; letter-spacing: 0.4em; text-transform: uppercase; color: #fff6d0; text-shadow: 0 1px 3px rgba(40, 70, 30, 0.8); }
+h1 {
+  font-family: "Cinzel", serif; font-weight: 700; font-size: clamp(2rem, 5vw, 3.8rem); letter-spacing: 0.04em; line-height: 1.05;
+  color: #fff; text-shadow: 0 2px 0 rgba(60, 110, 40, 0.55), 0 4px 18px rgba(30, 70, 30, 0.45);
+}
+.intro {
+  display: inline-block; margin-top: 0.5rem; padding: 0.3rem 1rem; max-width: 34rem; font-size: 1.2rem; font-style: italic;
+  color: #fff; text-shadow: 0 1px 6px rgba(20, 60, 20, 0.8); text-wrap: balance;
+}
+
+#labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.label {
+  position: absolute; transform: translate(-50%, 0); white-space: nowrap; text-decoration: none; cursor: pointer;
+  font-family: "Cinzel", serif; font-size: 0.85rem; letter-spacing: 0.06em; padding: 0.2rem 0.75rem; border-radius: 999px;
+  background: rgba(255, 252, 240, 0.92); color: #2b4a22; border: 1.5px solid #d9b45a;
+  box-shadow: 0 3px 10px rgba(30, 60, 20, 0.3); transition: transform 0.2s, background 0.2s;
+}
+.label.hover { transform: translate(-50%, 0) scale(1.12); background: #c8322a; color: #fff; border-color: #fff; }
+.label.golden { font-size: 0.95rem; background: linear-gradient(#fff1b8, #e9b93c); color: #4a3000; border-color: #fff; box-shadow: 0 0 16px rgba(255, 210, 80, 0.9); }
+
+.loading {
+  position: absolute; z-index: 6; inset: 0; display: grid; place-items: center; background: #bfe4f7;
+  font-family: "Cinzel", serif; letter-spacing: 0.2em; color: #3f6f2f; transition: opacity 1s;
+}
+.loading.done { opacity: 0; pointer-events: none; }
+.flash {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, #fffbe6, #ffe28a 45%, rgba(255, 220, 120, 0.9));
+}
+
+.earth {
+  height: 100vh; height: 100dvh; display: grid; place-items: center; text-align: center;
+  background: linear-gradient(#7ec0ef, #d8efd6 55%, #8cc06a);
+}
+.earth-inner { opacity: 0; transform: translateY(20px); transition: opacity 1s, transform 1s; padding: 2rem; }
+.earth.shown .earth-inner { opacity: 1; transform: none; }
+.earth h2 { font-family: "Cinzel", serif; font-size: clamp(3rem, 9vw, 6rem); color: #fff; text-shadow: 0 3px 0 rgba(60, 110, 40, 0.6), 0 6px 20px rgba(0, 0, 0, 0.25); }
+.earth-text { font-size: 1.5rem; font-style: italic; margin: 0.4rem 0 1.6rem; }
+.return {
+  font-family: "Cinzel", serif; font-size: 0.95rem; letter-spacing: 0.12em; padding: 0.7rem 1.6rem; cursor: pointer;
+  background: #fffcf0; color: #2b4a22; border: 1.5px solid #d9b45a; border-radius: 999px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+.return:hover, .return:focus-visible { background: #2b4a22; color: #fff; outline: none; }
+
+@media (max-width: 700px) {
+  .eyebrow { font-size: 0.7rem; }
+  .intro { font-size: 1rem; }
+  .label { font-size: 0.72rem; padding: 0.15rem 0.55rem; }
+}
