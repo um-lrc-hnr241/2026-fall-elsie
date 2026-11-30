@@ -55,3 +55,9 @@ h1 {
   .intro { font-size: 1rem; }
   .label { font-size: 0.72rem; padding: 0.15rem 0.55rem; }
 }
+
+.hint {
+  position: absolute; z-index: 3; bottom: 1.2rem; left: 0; right: 0; text-align: center; pointer-events: none;
+  font-style: italic; font-size: 1.1rem; color: #fff; text-shadow: 0 1px 6px rgba(20, 60, 20, 0.9); transition: opacity 1s;
+}
+.hint.hide { opacity: 0; }

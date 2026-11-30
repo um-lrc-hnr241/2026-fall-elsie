@@ -3,6 +3,7 @@
 //  fruit trees, flowers and animals. Only the fruit is clickable.
 // =============================================================
 import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 // ---------- The fruit (edit names and links here) ----------
 // x / y = where the apple sits on the front of the big tree's crown.
@@ -14,6 +15,7 @@ const FRUIT = [
   { label: "Conclusion", href: "../eden/essays/conclusion.html", x: -3.9, y: 6.7 },
 ];
 const FORBIDDEN = { label: "The Forbidden Fruit", x: 1.2, y: 7.5 };
+FRUIT.forEach((f) => (f.href = new URL(f.href, import.meta.url).href)); // links work from any page
 
 // ---------- Helpers ----------
 let seed = 2024;
@@ -50,9 +52,10 @@ renderer.toneMappingExposure = 1.0;
 holder.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xcfe6f2, 110, 380);
+scene.fog = new THREE.Fog(0xcfe6f2, 100, 300);
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 600);
 const TARGET = V(0, 6.2, 0);
+let controls = null;
 let camDist = 24;
 function fitCamera() {
   const aspect = window.innerWidth / window.innerHeight;
@@ -60,6 +63,7 @@ function fitCamera() {
   const halfW = aspect < 1 ? 6.6 : 9.5;
   camDist = Math.max(24, halfW / (tanH * aspect));
   TARGET.y = aspect < 1 ? 7 : 6.2;
+  if (controls) { controls.maxDistance = camDist * 1.7; controls.target.copy(TARGET); }
 }
 fitCamera();
 
@@ -172,6 +176,11 @@ const blob = lumpy(2, 0.1), blobFine = lumpy(3, 0.07);
 for (let i = 0; i < 11; i++) {
   const x = -190 + i * 38 + rand() * 20, r = 30 + rand() * 26;
   mesh(blob, pick(["#5f9e62", "#6aa86a", "#578f5c"]), { pos: [x, -2, -175 - rand() * 30], scale: [r, r * (0.55 + rand() * 0.3), r * 0.7], shadow: false });
+}
+for (let i = 0; i < 16; i++) {
+  const a = (i / 16) * Math.PI * 2 + rand() * 0.2, R = 185 + rand() * 25, r = 30 + rand() * 24;
+  if (Math.sin(a) < -0.7) continue; // the back is already covered
+  mesh(blob, pick(["#5f9e62", "#6aa86a", "#578f5c"]), { pos: [Math.cos(a) * R, -2, Math.sin(a) * R], scale: [r, r * (0.5 + rand() * 0.3), r], shadow: false });
 }
 const clouds = [];
 for (let i = 0; i < 9; i++) {
@@ -523,7 +532,7 @@ const pollen = (() => {
 
 // ---------- Mouse and clicks (only the fruit reacts) ----------
 const raycaster = new THREE.Raycaster(), ptr = new THREE.Vector2();
-let hovered = null, mouse = [0, 0];
+let hovered = null;
 function pickApple(e) {
   const r = renderer.domElement.getBoundingClientRect();
   ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -532,11 +541,13 @@ function pickApple(e) {
   return h ? h.object.userData.apple : null;
 }
 renderer.domElement.addEventListener("pointermove", (e) => {
-  mouse = [e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5];
   hovered = pickApple(e);
   renderer.domElement.style.cursor = hovered ? "pointer" : "default";
 });
+let downAt = null;
+renderer.domElement.addEventListener("pointerdown", (e) => (downAt = [e.clientX, e.clientY]));
 renderer.domElement.addEventListener("click", (e) => {
+  if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return; // that was a drag
   const a = pickApple(e);
   if (!a) return;
   if (a.golden) pluck(); else window.location.href = a.f.href;
@@ -544,7 +555,7 @@ renderer.domElement.addEventListener("click", (e) => {
 
 // ---------- The Forbidden Fruit falls, and carries you to Earth ----------
 const earth = document.getElementById("earth"), flash = document.getElementById("flash");
-let falling = null, busy = false, camPush = 0;
+let falling = null, busy = false, camPush = 0, camStart = null;
 const animate = (ms, step) => new Promise((done) => {
   const t0 = performance.now();
   const tick = (now) => { const p = Math.min(1, (now - t0) / ms); step(p); p < 1 ? requestAnimationFrame(tick) : done(); };
@@ -553,7 +564,9 @@ const animate = (ms, step) => new Promise((done) => {
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 async function pluck() {
   if (busy) return; busy = true;
-  goldenApple.label.style.opacity = 0;
+  controls.enabled = false; controls.autoRotate = false;
+  camStart = camera.position.clone();
+  goldenApple.label.style.visibility = "hidden";
   falling = { v: 0, y: goldenApple.g.position.y, ground: height(goldenApple.g.position.x, goldenApple.g.position.z) + goldenApple.r * 0.8, bounces: 0 };
   await new Promise((r) => setTimeout(r, 1300));
   await animate(1300, (p) => { camPush = ease(p); flash.style.opacity = Math.max(0, (p - 0.4) / 0.6); });
@@ -567,12 +580,28 @@ document.getElementById("return").addEventListener("click", async () => {
   if (busy) return; busy = true;
   const start = window.scrollY;
   falling = null; camPush = 0;
+  if (camStart) camera.position.copy(camStart);
+  controls.enabled = true; controls.autoRotate = true;
   goldenApple.g.position.copy(goldenApple.base); goldenApple.g.rotation.set(0, 0, 0);
-  goldenApple.label.style.opacity = "";
+  goldenApple.label.style.visibility = "";
   await animate(1400, (p) => window.scrollTo(0, start * (1 - ease(p))));
   earth.classList.remove("shown");
   busy = false;
 });
+
+// ---------- Moving around: drag to orbit, scroll / pinch to zoom ----------
+controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(TARGET);
+controls.enableDamping = true; controls.dampingFactor = 0.06;
+controls.enablePan = false;
+controls.rotateSpeed = 0.55; controls.zoomSpeed = 0.7;
+controls.minDistance = 9; controls.maxDistance = camDist * 1.7;
+controls.minPolarAngle = 0.35; controls.maxPolarAngle = 1.47; // never below the ground
+controls.autoRotate = true; controls.autoRotateSpeed = 0.35;
+controls.enabled = false; // switched on after the opening glide
+let idleTimer;
+controls.addEventListener("start", () => { controls.autoRotate = false; clearTimeout(idleTimer); document.getElementById("hint")?.classList.add("hide"); });
+controls.addEventListener("end", () => { clearTimeout(idleTimer); idleTimer = setTimeout(() => (controls.autoRotate = !busy), 8000); });
 
 // ---------- Resize ----------
 window.addEventListener("resize", () => {
@@ -584,18 +613,27 @@ window.addEventListener("resize", () => {
 
 // ---------- Animation loop ----------
 const clock = new THREE.Clock(), tmp = new THREE.Vector3();
-let intro = 0, smx = 0, smy = 0;
+let intro = 0;
+const titleEl = document.querySelector(".title");
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
   intro = Math.min(1, intro + dt / 3);
-  smx += (mouse[0] - smx) * 0.03; smy += (mouse[1] - smy) * 0.03;
-  // the camera drifts slowly around the tree (and follows the mouse a little)
-  const az = Math.sin(t * 0.08) * 0.22 + smx * 0.25;
-  const d = camDist * (1.5 - 0.5 * ease(intro)) * (1 - camPush * 0.45);
-  const camY = TARGET.y + 1.2 + (1 - ease(intro)) * 6 - smy * 1.5 - camPush * 4.5;
-  camera.position.set(Math.sin(az) * d, camY, Math.cos(az) * d);
-  const look = TARGET.clone(); if (camPush) look.lerp(goldenApple.g.position, camPush);
-  camera.lookAt(look);
+  if (camPush && camStart) {            // diving toward the fallen fruit
+    const ap = goldenApple.g.position;
+    const end = ap.clone().add(camStart.clone().sub(ap).setY(0).normalize().multiplyScalar(4)).add(V(0, 1.2, 0));
+    camera.position.lerpVectors(camStart, end, camPush);
+    camera.lookAt(controls.target.clone().lerp(ap, camPush));
+  } else if (intro < 1) {               // opening glide
+    const d = camDist * (1.5 - 0.5 * ease(intro));
+    camera.position.set(0, TARGET.y + 1.2 + (1 - ease(intro)) * 6, d);
+    camera.lookAt(TARGET);
+  } else {
+    if (!controls.enabled && !busy) controls.enabled = true;
+    controls.update(dt);
+    // fade the title away when you zoom in close, so it never covers the tree
+    const dist = camera.position.distanceTo(controls.target);
+    titleEl.style.opacity = Math.max(0, Math.min(1, (dist - camDist * 0.72) / (camDist * 0.2)));
+  }
 
   rippleTex.offset.y -= dt * 0.06;
   for (const c of clouds) { c.position.x += dt * 1.2; if (c.position.x > 220) c.position.x = -220; }
@@ -620,7 +658,11 @@ function frame() {
     a.material.emissiveIntensity = a.golden ? 0.4 + 0.25 * Math.sin(t * 2.5) + a.hover * 0.4 : a.hover * 0.6;
     if (!a.golden) a.material.emissive.set(a.hover > 0.01 ? "#ff6040" : "#000000");
     // label under each apple
-    a.g.getWorldPosition(tmp); tmp.y -= a.r * 1.15; tmp.project(camera);
+    a.g.getWorldPosition(tmp);
+    const facing = tmp.clone().sub(CROWN_C).setY(0).normalize().dot(camera.position.clone().sub(tmp).setY(0).normalize());
+    if (a.label.style.visibility !== "hidden" || !a.golden) a.label.style.opacity = Math.max(0, Math.min(1, (facing + 0.15) * 3));
+    a.label.style.pointerEvents = facing > 0 ? "auto" : "none";
+    tmp.y -= a.r * 1.15; tmp.project(camera);
     a.label.style.left = (tmp.x * 0.5 + 0.5) * window.innerWidth + "px";
     a.label.style.top = (-tmp.y * 0.5 + 0.5) * window.innerHeight + "px";
     a.label.classList.toggle("hover", a === hovered);
