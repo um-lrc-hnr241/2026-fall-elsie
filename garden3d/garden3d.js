@@ -404,7 +404,7 @@ const crown = [];
   // individual leaves: scattered over the crown and in bunches at the branch tips
   {
     const shape = new THREE.Shape();
-    shape.moveTo(0, 0); shape.quadraticCurveTo(0.26, 0.4, 0, 1); shape.quadraticCurveTo(-0.26, 0.4, 0, 0);
+    shape.moveTo(0, 0); shape.bezierCurveTo(0.42, 0.15, 0.38, 0.75, 0, 1); shape.bezierCurveTo(-0.38, 0.75, -0.42, 0.15, 0, 0);
     const leafGeo = new THREE.ShapeGeometry(shape, 5);
     const spots = [];
     const nearApple = (p) => p.z > 0 && [...FRUIT, FORBIDDEN].some((f) => Math.hypot(p.x - f.x, p.y - f.y) < 1.1);
@@ -426,11 +426,16 @@ const crown = [];
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), spin = new THREE.Quaternion(), c = new THREE.Color();
     const LEAF_COLS = ["#2f7a24", "#3f8a2a", "#5fb53a", "#8ad458", "#a8e070", "#6cc040"];
     spots.forEach(([p, dir], i) => {
-      // each leaf points outward (tip away from the crown), twisted and tilted so they catch the light differently
-      const out = dir.clone().add(V(rb() - 0.5, rb() - 0.3, rb() - 0.5).multiplyScalar(0.9)).normalize();
-      q.setFromUnitVectors(V(0, 1, 0), out).multiply(spin.setFromAxisAngle(V(0, 1, 0), rb() * Math.PI * 2));
-      q.multiply(spin.setFromAxisAngle(V(1, 0, 0), (rb() - 0.5) * 0.8));
-      const sc = 0.55 + rb() * 0.35;
+      // each leaf lies flat-ish: its tip points sideways (horizontal or diagonal), its face turned up toward the light
+      let hx = dir.x + (rb() - 0.5) * 0.8, hz = dir.z + (rb() - 0.5) * 0.8;
+      if (Math.hypot(hx, hz) < 0.2) { const a = rb() * Math.PI * 2; hx = Math.cos(a); hz = Math.sin(a); }
+      const tip = V(hx, (rb() - 0.5) * 0.9, hz).normalize();                    // at most about 25° up or down
+      const want = V(0, 0.6, 0).add(dir).normalize();                              // half up, half outward, so you see the leaf
+      const face = want.addScaledVector(tip, -want.dot(tip)).normalize()
+        .applyAxisAngle(tip, (rb() - 0.5) * 0.9);                                 // rolled a little either way
+      const side = new THREE.Vector3().crossVectors(tip, face);
+      q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, tip, face));
+      const sc = 0.5 + rb() * 0.3;
       m.compose(p, q, V(sc, sc, sc));
       leaves.setMatrixAt(i, m);
       leaves.setColorAt(i, c.set(LEAF_COLS[Math.floor(rb() * LEAF_COLS.length)]));
