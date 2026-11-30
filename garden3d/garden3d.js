@@ -372,6 +372,7 @@ const crown = [];
     mesh(taper(c, 0.55, 0.06), barkMat);
   }
   // branching limbs: each splits into smaller branches, down to fine twigs
+  const twigEnds = [];
   const grow = (start, dir, len, r, depth) => {
     const d = dir.clone().normalize();
     const side = V(rb() - 0.5, 0, rb() - 0.5).multiplyScalar(0.5);
@@ -379,7 +380,7 @@ const crown = [];
     const end = start.clone().addScaledVector(d, len).add(side.multiplyScalar(1.6)).add(V(0, len * 0.18, 0));
     const curve = new THREE.CatmullRomCurve3([start, mid, end]);
     mesh(taper(curve, r, r * 0.6, depth > 1 ? 16 : 8, depth > 1 ? 10 : 6), barkMat, { shadow: depth > 0 });
-    if (depth === 0) return;
+    if (depth === 0) { twigEnds.push(end); return; }
     const kids = depth === 3 ? 3 : 2 + (rb() < 0.5 ? 1 : 0);
     for (let i = 0; i < kids; i++) {
       const t = 0.45 + (i / kids) * 0.5 + rb() * 0.08;
@@ -399,6 +400,43 @@ const crown = [];
     const r = 1.9 + rand() * 1.0;
     mesh(blobFine, pick(LEAF), { pos: p.toArray(), scale: r });
     crown.push([p, r]);
+  }
+  // individual leaves: scattered over the crown and in bunches at the branch tips
+  {
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0); shape.quadraticCurveTo(0.26, 0.4, 0, 1); shape.quadraticCurveTo(-0.26, 0.4, 0, 0);
+    const leafGeo = new THREE.ShapeGeometry(shape, 5);
+    const spots = [];
+    const nearApple = (p) => p.z > 0 && [...FRUIT, FORBIDDEN].some((f) => Math.hypot(p.x - f.x, p.y - f.y) < 1.1);
+    for (let i = 0; i < 2400; i++) {
+      const [c, r] = crown[Math.floor(rb() * crown.length)];
+      const dir = V(rb() - 0.5, rb() - 0.35, rb() - 0.5).normalize();
+      const p = c.clone().addScaledVector(dir, r * (0.95 + rb() * 0.06));
+      if (crown.some(([c2, r2]) => c2 !== c && p.distanceTo(c2) < r2 * 0.92) || nearApple(p)) continue;
+      spots.push([p, dir]);
+    }
+    for (const e of twigEnds) {
+      for (let k = 0; k < 16; k++) {
+        const dir = V(rb() - 0.5, rb() * 0.8 - 0.2, rb() - 0.5).normalize();
+        const p = e.clone().addScaledVector(dir, 0.15 + rb() * 0.35);
+        if (!nearApple(p)) spots.push([p, dir]);
+      }
+    }
+    const leaves = new THREE.InstancedMesh(leafGeo, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.7 }), spots.length);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), spin = new THREE.Quaternion(), c = new THREE.Color();
+    const LEAF_COLS = ["#2f7a24", "#3f8a2a", "#5fb53a", "#8ad458", "#a8e070", "#6cc040"];
+    spots.forEach(([p, dir], i) => {
+      // each leaf points outward (tip away from the crown), twisted and tilted so they catch the light differently
+      const out = dir.clone().add(V(rb() - 0.5, rb() - 0.3, rb() - 0.5).multiplyScalar(0.9)).normalize();
+      q.setFromUnitVectors(V(0, 1, 0), out).multiply(spin.setFromAxisAngle(V(0, 1, 0), rb() * Math.PI * 2));
+      q.multiply(spin.setFromAxisAngle(V(1, 0, 0), (rb() - 0.5) * 0.8));
+      const sc = 0.55 + rb() * 0.35;
+      m.compose(p, q, V(sc, sc, sc));
+      leaves.setMatrixAt(i, m);
+      leaves.setColorAt(i, c.set(LEAF_COLS[Math.floor(rb() * LEAF_COLS.length)]));
+    });
+    leaves.castShadow = true;
+    scene.add(leaves);
   }
   // little blossoms and fruit dotted over the crown
   for (let i = 0; i < 90; i++) {
