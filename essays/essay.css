@@ -77,3 +77,8 @@ main { flex: 1; padding-bottom: 3rem; }
 
 /* room for the navigation bar */
 body { padding-top: 4.4rem; }
+
+/* essay text in Times New Roman, with a black title */
+.sheet { font-family: "Times New Roman", Times, serif; font-size: 1.2rem; color: #111; }
+.sheet .essay-title { font-family: "Times New Roman", Times, serif; font-weight: 700; letter-spacing: 0; color: #000; font-size: 1.7rem; }
+.sheet h2 { font-family: "Times New Roman", Times, serif; color: #000; }
