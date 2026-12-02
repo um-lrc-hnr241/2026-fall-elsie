@@ -216,6 +216,17 @@ function fruitTree(x, z, s, fruitCols, crownCount = 9) {
       mesh(new THREE.SphereGeometry(s * 0.09, 10, 8), mat(pick(fruitCols), { roughness: 0.4 }), { parent: g, pos: c.clone().addScaledVector(dir, r * 0.98).toArray(), shadow: false });
     }
   }
+  if (fruitCols) {
+    let fsd = Math.abs(Math.round(x * 131 + z * 71)) + 7;
+    const rr = () => ((fsd = (fsd * 16807) % 2147483647) - 1) / 2147483646;
+    const fgeo = new THREE.SphereGeometry(s * 0.12, 10, 8);
+    for (let i = 0; i < 80; i++) {
+      const [c, r] = crown[Math.floor(rr() * crown.length)], dir = V(rr() - 0.5, (rr() - 0.5) * 1.2, rr() - 0.25).normalize(); // all around, a little more on the front
+      const p = c.clone().addScaledVector(dir, r * 0.98);
+      if (crown.some(([c2, r2]) => c2 !== c && p.distanceTo(c2) < r2 * 0.95)) continue; // would be hidden
+      mesh(fgeo, mat(fruitCols[Math.floor(rr() * fruitCols.length)], { roughness: 0.4 }), { parent: g, pos: p.toArray(), shadow: false });
+    }
+  }
   scene.add(g);
   return g;
 }
@@ -431,7 +442,7 @@ const crown = [];
     const leafGeo = new THREE.ShapeGeometry(shape, 5);
     const spots = [];
     const nearApple = (p) => p.z > 0 && [...FRUIT, FORBIDDEN].some((f) => Math.hypot(p.x - f.x, p.y - f.y) < 1.1);
-    for (let i = 0; i < 2400; i++) {
+    for (let i = 0; i < 4800; i++) {
       const [c, r] = crown[Math.floor(rb() * crown.length)];
       const dir = V(rb() - 0.5, rb() - 0.35, rb() - 0.5).normalize();
       const p = c.clone().addScaledVector(dir, r * (0.95 + rb() * 0.06));
@@ -439,7 +450,7 @@ const crown = [];
       spots.push([p, dir]);
     }
     for (const e of twigEnds) {
-      for (let k = 0; k < 16; k++) {
+      for (let k = 0; k < 26; k++) {
         const dir = V(rb() - 0.5, rb() * 0.8 - 0.2, rb() - 0.5).normalize();
         const p = e.clone().addScaledVector(dir, 0.15 + rb() * 0.35);
         if (!nearApple(p)) spots.push([p, dir]);
@@ -768,7 +779,7 @@ controls.enableDamping = true; controls.dampingFactor = 0.06;
 controls.enablePan = false;
 controls.rotateSpeed = 0.55; controls.zoomSpeed = 0.7;
 controls.minDistance = camDist * REST * 0.98; controls.maxDistance = camDist * REST * 1.06;
-controls.minAzimuthAngle = -0.17; controls.maxAzimuthAngle = 0.17; // about 10° either way, so the whole garden stays in view
+controls.minAzimuthAngle = -0.35; controls.maxAzimuthAngle = 0.35; // about 20° either way
 controls.minPolarAngle = 1.27; controls.maxPolarAngle = 1.4; // only a little up and down
 controls.autoRotate = false;
 let idle = true;
