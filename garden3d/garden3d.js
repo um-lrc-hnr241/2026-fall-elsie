@@ -293,6 +293,35 @@ for (const [x, z] of [[-11, 7], [-6, -9], [8, -7], [-17, 9], [7, 6]]) bush(x, z,
   }
   scene.add(fl);
 
+  // grass and flowers continuing out into the distance, thinning gradually so there's no hard edge
+  // (own random numbers, so the tree and everything else stay exactly where they are)
+  let fs = 4242;
+  const rf = () => ((fs = (fs * 16807) % 2147483647) - 1) / 2147483646;
+  const inNear = (x, z) => Math.abs(x) < 40 && z > -40;          // already covered above
+  const keep = (x, z) => {                                         // density fades with distance
+    const d = Math.max(-40 - z, Math.abs(x) - 40, 0);
+    return rf() < Math.max(0, 1 - d / 75);
+  };
+  const farGrass = new THREE.InstancedMesh(grass.geometry, grass.material, 14000);
+  n = 0;
+  while (n < 14000) {
+    const x = (rf() - 0.5) * 230, z = 24 - rf() * 140;
+    if (inNear(x, z) || Math.abs(x - riverX(z)) < 3.8 || !keep(x, z)) continue;
+    const sc = 0.7 + rf() * 1.1;
+    m.compose(V(x, height(x, z), z), q.setFromEuler(new THREE.Euler((rf() - 0.5) * 0.5, rf() * 3, (rf() - 0.5) * 0.5)), V(sc, sc, sc));
+    farGrass.setMatrixAt(n, m); farGrass.setColorAt(n, c.setHSL(0.25 + rf() * 0.06, 0.65, 0.38 + rf() * 0.15)); n++;
+  }
+  scene.add(farGrass);
+  const farFl = new THREE.InstancedMesh(fl.geometry, fl.material, 4500);
+  n = 0;
+  while (n < 4500) {
+    const x = (rf() - 0.5) * 230, z = 24 - rf() * 140;
+    if (inNear(x, z) || Math.abs(x - riverX(z)) < 4.2 || !keep(x, z)) continue;
+    m.compose(V(x, height(x, z) + 0.3 + rf() * 0.25, z), q.identity(), V(1, 1, 1).multiplyScalar(0.9 + rf()));
+    farFl.setMatrixAt(n, m); farFl.setColorAt(n, c.set(FL[Math.floor(rf() * FL.length)])); n++;
+  }
+  scene.add(farFl);
+
   // white lilies in the foreground
   const petal = new THREE.Shape();
   petal.moveTo(0, 0); petal.quadraticCurveTo(0.18, 0.35, 0, 0.75); petal.quadraticCurveTo(-0.18, 0.35, 0, 0);
@@ -626,8 +655,8 @@ horse(5.5, -11, -2.6);
 swan(0, 1.2); swan(25, 1.2); swan(48, -0.9);
 rabbit(-4, 11, 0.5, "#c8a27a"); rabbit(3.5, 12, 2.4, "#e8e0d4"); rabbit(-1.5, 14, -0.3, "#a8825c");
 // more bunnies out in the open meadow at the back left
-rabbit(-30, -68, 0.9, "#e8e0d4", 3); rabbit(-38, -72, -0.6, "#c8a27a", 3); rabbit(-22, -74, 2.0, "#a8825c", 3);
-rabbit(-46, -66, 1.6, "#d8c8b0", 3); rabbit(-34, -80, -1.2, "#c8a27a", 3);
+rabbit(-30, -68, 0.9, "#e8e0d4", 1.15); rabbit(-38, -72, -0.6, "#c8a27a", 1.15); rabbit(-22, -74, 2.0, "#a8825c", 1.15);
+rabbit(-46, -66, 1.6, "#d8c8b0", 1.15); rabbit(-34, -80, -1.2, "#c8a27a", 1.15);
 for (let i = 0; i < 6; i++) bird(i);
 for (let i = 0; i < 10; i++) butterfly(i);
 
