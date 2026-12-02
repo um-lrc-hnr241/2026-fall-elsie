@@ -104,3 +104,7 @@ h1 {
 }
 .sound:hover, .sound:focus-visible { background: #2b4a22; color: #fff; outline: none; }
 @media (max-width: 700px) { .sound { bottom: 3.2rem; font-size: 0.72rem; } }
+
+/* room for the navigation bar */
+.title { top: 3.9rem; }
+@media (max-width: 700px) { .title { top: 3.4rem; } }

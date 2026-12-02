@@ -74,3 +74,6 @@ main { flex: 1; padding-bottom: 3rem; }
 }
 .sheet .essay-title { text-align: center; font-size: 1.6rem; margin: 0 0 1.6rem; color: #3f6f2f; }
 .sheet p { text-indent: 1.6em; }
+
+/* room for the navigation bar */
+body { padding-top: 4.4rem; }
