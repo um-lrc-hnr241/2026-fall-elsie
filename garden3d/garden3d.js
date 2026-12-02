@@ -766,11 +766,7 @@ async function pluck() {
   falling = { v: 0, y: goldenApple.g.position.y, ground: height(goldenApple.g.position.x, goldenApple.g.position.z) + goldenApple.r * 0.8, bounces: 0 };
   await new Promise((r) => setTimeout(r, 1300));
   await animate(1300, (p) => { camPush = ease(p); flash.style.opacity = Math.max(0, (p - 0.4) / 0.6); });
-  window.scrollTo(0, earth.offsetTop);
-  earth.classList.add("shown");
-  await animate(900, (p) => (flash.style.opacity = 1 - p));
-  busy = false;
-  document.getElementById("return").focus({ preventScroll: true });
+  window.location.href = new URL("../earth.html", import.meta.url).href; // on to Earth
 }
 document.getElementById("return").addEventListener("click", async () => {
   if (busy) return; busy = true;

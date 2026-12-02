@@ -1,0 +1,36 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: "Cormorant Garamond", Georgia, serif; color: #fff;
+  background: radial-gradient(ellipse at 50% 55%, #1c3f6e 0%, #0d1f3c 45%, #050a18 100%);
+}
+#globe { position: fixed; inset: 0; }
+#globe canvas { display: block; }
+#labels { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+.tile-label {
+  position: absolute; transform: translate(-50%, 0); white-space: nowrap; text-decoration: none; pointer-events: auto;
+  font-family: "Cinzel", serif; font-size: 0.85rem; letter-spacing: 0.06em; padding: 0.2rem 0.75rem; border-radius: 999px;
+  background: rgba(255, 252, 240, 0.92); color: #2b4a22; border: 1.5px solid #d9b45a;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35); transition: transform 0.2s, background 0.2s;
+}
+.tile-label.hover { transform: translate(-50%, 0) scale(1.12); background: #c8322a; color: #fff; border-color: #fff; }
+.title { position: fixed; z-index: 4; top: 3.9rem; left: 0; right: 0; text-align: center; pointer-events: none; }
+.scroll { display: inline-flex; align-items: center; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45)); }
+.paper-band {
+  width: min(70vw, 22rem); height: clamp(3.4rem, 6vw, 4.6rem); display: grid; place-items: center;
+  background: linear-gradient(180deg, #d9c08a 0%, #f6e8c4 14%, #fbf1d6 50%, #f2e0b4 86%, #cdb07a 100%);
+}
+.paper-band h1 { font-family: "Cinzel", serif; font-weight: 700; font-size: clamp(1.4rem, 3.4vw, 2.4rem); letter-spacing: 0.12em; color: #4a2e12; }
+.rod { width: clamp(14px, 1.6vw, 20px); height: clamp(4.2rem, 7.5vw, 5.8rem); border-radius: 12px; background: linear-gradient(90deg, #5a3416, #a8703a 35%, #e0a860 50%, #a8703a 65%, #5a3416); }
+.hint {
+  position: fixed; z-index: 4; bottom: 1.2rem; left: 0; right: 0; text-align: center; pointer-events: none;
+  font-style: italic; font-size: 1.15rem; color: rgba(255, 255, 255, 0.85); transition: opacity 1s;
+}
+.hint.hide { opacity: 0; }
+.back-garden {
+  position: fixed; z-index: 4; left: 1rem; bottom: 1rem; text-decoration: none;
+  font-family: "Cinzel", serif; font-size: 0.8rem; letter-spacing: 0.06em; color: #2b4a22;
+  padding: 0.35rem 0.9rem; border-radius: 999px; background: rgba(255, 252, 240, 0.92); border: 1.5px solid #d9b45a;
+}
+.back-garden:hover { background: #2b4a22; color: #fff; }
+@media (max-width: 700px) { .title { top: 3.4rem; } .hint { bottom: 3.6rem; font-size: 1rem; } .tile-label { font-size: 0.72rem; } }

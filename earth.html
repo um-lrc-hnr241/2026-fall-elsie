@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Earth | Ascend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="nav.css?v=2" />
+  <link rel="stylesheet" href="earth/earth.css?v=1" />
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <!-- To change the six people (names, photos, pages), edit earth/people.js -->
+  <nav class="navbar" aria-label="Main">
+    <a class="brand" href="index.html">Ascend</a>
+    <ul>
+      <li><a class="link" href="essays/introduction.html">Introduction</a></li>
+      <li><a class="link" href="essays/build-3.html">Build 3</a></li>
+      <li><a class="link" href="essays/build-4.html">Build 4</a></li>
+      <li><a class="link" href="essays/build-5.html">Build 5</a></li>
+      <li><a class="link" href="essays/conclusion.html">Conclusion</a></li>
+      <li><a class="link" href="earth.html" aria-current="page">Earth</a></li>
+    </ul>
+  </nav>
+  <header class="title"><div class="scroll"><span class="rod"></span><div class="paper-band"><h1>Earth</h1></div><span class="rod"></span></div></header>
+  <div id="globe" aria-label="A spinning globe with six pictures; each opens a person's page"></div>
+  <div id="labels"></div>
+  <p class="hint" id="hint">Drag to spin the world · choose a picture</p>
+  <a class="back-garden" href="index.html">← Back to the Garden</a>
+  <script src="earth/people.js?v=1"></script>
+  <script type="module" src="earth/earth.js?v=3"></script>
+</body>
+</html>
