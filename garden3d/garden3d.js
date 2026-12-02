@@ -55,6 +55,7 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xcfe6f2, 100, 300);
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 600);
 const TARGET = V(0, 6.2, 0);
+const REST = 1.18; // how far back the camera rests (bigger = more of the garden in view)
 let controls = null;
 let camDist = 24;
 function fitCamera() {
@@ -63,7 +64,7 @@ function fitCamera() {
   const halfW = aspect < 1 ? 6.6 : 9.5;
   camDist = Math.max(24, halfW / (tanH * aspect));
   TARGET.y = aspect < 1 ? 7.8 : 7.0;
-  if (controls) { controls.maxDistance = camDist * 1.15; controls.minDistance = camDist * 0.6; controls.target.copy(TARGET); }
+  if (controls) { controls.maxDistance = camDist * REST * 1.06; controls.minDistance = camDist * REST * 0.98; controls.target.copy(TARGET); }
 }
 fitCamera();
 
@@ -183,9 +184,6 @@ for (let i = 0; i < 16; i++) {
   if (Math.sin(a) < -0.7) continue; // the back is already covered
   hills.push(mesh(blob, pick(["#5f9e62", "#6aa86a", "#578f5c"]), { pos: [Math.cos(a) * R, -2, Math.sin(a) * R], scale: [r, r * (0.5 + rand() * 0.3), r], shadow: false }));
 }
-// a nearer hill on the left, to fill the open space
-mesh(blob, "#8cc28e", { pos: [-95, -3, -112], scale: [46, 24, 30], shadow: false });
-mesh(blob, "#93c095", { pos: [-140, -3, -125], scale: [40, 28, 30], shadow: false });
 const clouds = [];
 for (let i = 0; i < 9; i++) {
   const g = new THREE.Group();
@@ -769,9 +767,9 @@ controls.target.copy(TARGET);
 controls.enableDamping = true; controls.dampingFactor = 0.06;
 controls.enablePan = false;
 controls.rotateSpeed = 0.55; controls.zoomSpeed = 0.7;
-controls.minDistance = camDist * 0.6; controls.maxDistance = camDist * 1.15;
-controls.minAzimuthAngle = -0.45; controls.maxAzimuthAngle = 0.45; // about 25° either way, so you always face the garden
-controls.minPolarAngle = 1.05; controls.maxPolarAngle = 1.45; // a little up and down, never below the ground
+controls.minDistance = camDist * REST * 0.98; controls.maxDistance = camDist * REST * 1.06;
+controls.minAzimuthAngle = -0.17; controls.maxAzimuthAngle = 0.17; // about 10° either way, so the whole garden stays in view
+controls.minPolarAngle = 1.27; controls.maxPolarAngle = 1.4; // only a little up and down
 controls.autoRotate = false;
 let idle = true;
 controls.enabled = false; // switched on after the opening glide
@@ -800,20 +798,20 @@ function frame() {
     camera.position.lerpVectors(camStart, end, camPush);
     camera.lookAt(controls.target.clone().lerp(ap, camPush));
   } else if (intro < 1) {               // opening glide
-    const d = camDist * (1.5 - 0.5 * ease(intro));
+    const d = camDist * REST * (1.3 - 0.3 * ease(intro));
     camera.position.set(0, TARGET.y + 1.2 + (1 - ease(intro)) * 6, d);
     camera.lookAt(TARGET);
   } else {
     if (!controls.enabled && !busy) controls.enabled = true;
     if (idle && !busy) { // drift gently from side to side when nobody is touching it
       const sp = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-      sp.theta += (Math.sin(t * 0.12) * 0.3 - sp.theta) * 0.01;
+      sp.theta += (Math.sin(t * 0.12) * 0.12 - sp.theta) * 0.01;
       camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(sp));
     }
     controls.update(dt);
     // fade the title away when you zoom in close, so it never covers the tree
     const dist = camera.position.distanceTo(controls.target);
-    titleEl.style.opacity = Math.max(0, Math.min(1, (dist - camDist * 0.72) / (camDist * 0.2)));
+    titleEl.style.opacity = 1;
   }
 
   rippleTex.offset.y -= dt * 0.06;
