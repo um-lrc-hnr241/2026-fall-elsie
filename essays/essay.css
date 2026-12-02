@@ -45,7 +45,7 @@ main, .top { position: relative; z-index: 1; }
 
 /* the sheet of paper */
 .sheet {
-  max-width: 46rem; margin: 0 auto; padding: 3.6rem clamp(1.4rem, 6vw, 4.2rem) 3.4rem;
+  max-width: 62rem; margin: 0 auto; padding: 3.6rem clamp(1.4rem, 6vw, 4.2rem) 3.4rem;
   background-color: #fffefa;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.38  0 0 0 0 0.28  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   border-radius: 3px;
@@ -82,3 +82,14 @@ body { padding-top: 4.4rem; }
 .sheet { font-family: "Times New Roman", Times, serif; font-size: 1.2rem; color: #111; }
 .sheet .essay-title { font-family: "Times New Roman", Times, serif; font-weight: 700; letter-spacing: 0; color: #000; font-size: 1.7rem; }
 .sheet h2 { font-family: "Times New Roman", Times, serif; color: #000; }
+
+/* swaying trees and flowers in the meadow behind the paper */
+.scenery { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.scenery svg { position: absolute; overflow: visible; transform: translateX(-50%); }
+.scenery .sway { transform-box: view-box; transform-origin: 50% 100%; animation: sway 6s ease-in-out infinite alternate; }
+.scenery .sway.fast { animation-name: sway-flower; }
+@keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+@keyframes sway-flower { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+.title, .sheet, .next, .navbar { position: relative; z-index: 2; }
+.navbar { position: fixed; }
+@media (prefers-reduced-motion: reduce) { .scenery .sway { animation: none; } }
