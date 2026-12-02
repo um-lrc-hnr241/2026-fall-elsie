@@ -308,7 +308,7 @@ for (const [x, z] of [[-11, 7], [-6, -9], [8, -7], [-17, 9], [7, 6]]) bush(x, z,
   while (n < 30000) {
     const x = (rf() - 0.5) * 360, z = 24 - Math.pow(rf(), 0.8) * 200;
     if (inNear(x, z) || Math.abs(x - riverX(z)) < 3.8 || !keep(x, z)) continue;
-    const sc = 0.7 + rf() * 1.0 + Math.max(0, -40 - z) * 0.008; // a bit bigger far away so it still reads
+    const sc = 0.45 + rf() * 0.35; // short grass in the back // a bit bigger far away so it still reads
     m.compose(V(x, height(x, z), z), q.setFromEuler(new THREE.Euler((rf() - 0.5) * 0.5, rf() * 3, (rf() - 0.5) * 0.5)), V(sc, sc, sc));
     farGrass.setMatrixAt(n, m); farGrass.setColorAt(n, c.setHSL(0.25 + rf() * 0.06, 0.65, 0.38 + rf() * 0.15)); n++;
   }
