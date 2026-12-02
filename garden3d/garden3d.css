@@ -94,3 +94,13 @@ h1 {
 @keyframes unroll { to { width: min(86vw, 44rem); } }
 @keyframes ink { to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .paper { animation-duration: 0.01s; } .scroll h1 { animation-delay: 0s; } }
+
+/* sound toggle */
+.sound {
+  position: absolute; z-index: 4; right: 1rem; bottom: 1rem; cursor: pointer;
+  font-family: "Cinzel", serif; font-size: 0.8rem; letter-spacing: 0.06em; color: #2b4a22;
+  padding: 0.35rem 0.9rem; border-radius: 999px; background: rgba(255, 252, 240, 0.92); border: 1.5px solid #d9b45a;
+  box-shadow: 0 3px 10px rgba(30, 60, 20, 0.25);
+}
+.sound:hover, .sound:focus-visible { background: #2b4a22; color: #fff; outline: none; }
+@media (max-width: 700px) { .sound { bottom: 3.2rem; font-size: 0.72rem; } }

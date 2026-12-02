@@ -1,0 +1,66 @@
+/* Essay pages: a sheet of paper laid over the garden's sky and meadow */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh; font-family: "Cormorant Garamond", Georgia, serif; color: #2e2418;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 250, 215, 0.7), transparent 45%),
+    linear-gradient(180deg, #8fc6ee 0%, #bfe2f2 28%, #d8efd2 52%, #9ccc78 78%, #6fae52 100%) fixed;
+  padding: 1.2rem 1rem 4rem;
+}
+main, .top { position: relative; z-index: 1; }
+
+/* back link, styled like the apple labels */
+.top { display: flex; justify-content: center; margin-bottom: 0.6rem; }
+.back {
+  font-family: "Cinzel", serif; font-size: 0.85rem; letter-spacing: 0.06em; text-decoration: none; color: #2b4a22;
+  padding: 0.3rem 0.95rem; border-radius: 999px; background: rgba(255, 252, 240, 0.92); border: 1.5px solid #d9b45a;
+  box-shadow: 0 3px 10px rgba(30, 60, 20, 0.25); transition: background 0.2s, color 0.2s;
+}
+.back:hover, .back:focus-visible { background: #c8322a; color: #fff; border-color: #fff; outline: none; }
+
+/* the same unrolling scroll as the home page */
+.title { text-align: center; margin-bottom: -1.2rem; position: relative; z-index: 2; }
+.scroll { position: relative; display: inline-flex; align-items: center; filter: drop-shadow(0 8px 14px rgba(40, 60, 20, 0.35)); }
+.paper-band {
+  position: relative; overflow: hidden; white-space: nowrap; width: 0; height: clamp(3.8rem, 7vw, 5.2rem);
+  display: grid; place-items: center;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(255, 250, 230, 0.9), rgba(255, 250, 230, 0) 70%),
+    linear-gradient(180deg, #d9c08a 0%, #f6e8c4 14%, #fbf1d6 50%, #f2e0b4 86%, #cdb07a 100%);
+  animation: unroll 1.4s cubic-bezier(.6, .05, .25, 1) 0.2s forwards;
+}
+.paper-band::before, .paper-band::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: rgba(150, 110, 50, 0.35); }
+.paper-band::before { top: 12%; } .paper-band::after { bottom: 12%; }
+.scroll h1 {
+  padding: 0 1.8rem; font-family: "Cinzel", serif; font-weight: 700; font-size: clamp(1.4rem, 3.6vw, 2.6rem);
+  color: #4a2e12; letter-spacing: 0.06em; opacity: 0; animation: ink 0.9s ease 1.4s forwards;
+}
+.rod {
+  position: relative; z-index: 1; width: clamp(14px, 1.8vw, 22px); height: clamp(4.8rem, 9vw, 6.6rem); border-radius: 12px;
+  background: linear-gradient(90deg, #5a3416, #a8703a 35%, #e0a860 50%, #a8703a 65%, #5a3416); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+.rod::before, .rod::after { content: ""; position: absolute; left: 50%; width: 140%; height: 11px; transform: translateX(-50%); border-radius: 6px; background: linear-gradient(90deg, #6a3e18, #f0c070 50%, #6a3e18); }
+.rod::before { top: -6px; } .rod::after { bottom: -6px; }
+@keyframes unroll { to { width: min(84vw, 36rem); } }
+@keyframes ink { to { opacity: 1; } }
+
+/* the sheet of paper */
+.sheet {
+  max-width: 46rem; margin: 0 auto; padding: 3.6rem clamp(1.4rem, 6vw, 4.2rem) 3.4rem;
+  background-color: #fffefa;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.38  0 0 0 0 0.28  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  border-radius: 3px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 10px 30px rgba(30, 60, 20, 0.25), 0 30px 60px rgba(30, 60, 20, 0.15);
+  font-size: 1.28rem; line-height: 1.75;
+}
+.sheet p { margin-bottom: 1.15rem; }
+.sheet h2 { font-family: "Cinzel", serif; font-size: 1.35rem; color: #3f6f2f; letter-spacing: 0.04em; margin: 2rem 0 0.7rem; }
+.sheet blockquote { margin: 1.4rem 0; padding: 0.2rem 0 0.2rem 1.2rem; border-left: 3px solid #d9b45a; font-style: italic; color: #4a3a28; }
+.sheet .drop::first-letter { float: left; font-family: "Cinzel", serif; font-weight: 700; font-size: 3.5rem; line-height: 0.9; padding: 0.35rem 0.55rem 0 0; color: #c8322a; }
+.sheet .placeholder { color: #7a6a58; font-style: italic; }
+.flourish { display: block; width: 160px; height: 18px; margin: 2.2rem auto 0; }
+.next { text-align: center; margin-top: 2rem; }
+.next a { font-family: "Cinzel", serif; letter-spacing: 0.06em; color: #2b4a22; text-decoration: none; border-bottom: 1.5px solid #d9b45a; }
+.next a:hover { color: #c8322a; }
+@media (max-width: 600px) { .sheet { font-size: 1.12rem; padding-top: 3rem; } }
+@media (prefers-reduced-motion: reduce) { .paper-band { animation-duration: 0.01s; } .scroll h1 { animation-delay: 0s; } }

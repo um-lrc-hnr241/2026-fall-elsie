@@ -8,11 +8,11 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 // ---------- The fruit (edit names and links here) ----------
 // x / y = where the apple sits on the front of the big tree's crown.
 const FRUIT = [
-  { label: "Introduction", href: "../eden/essays/introduction.html", x: -4.0, y: 10.0 },
-  { label: "Build 3", href: "../eden/essays/build-3.html", x: -1.9, y: 12.2 },
-  { label: "Build 4", href: "../eden/essays/build-4.html", x: 1.9, y: 12.2 },
-  { label: "Build 5", href: "../eden/essays/build-5.html", x: 4.0, y: 10.0 },
-  { label: "Conclusion", href: "../eden/essays/conclusion.html", x: -3.6, y: 8.3 },
+  { label: "Introduction", href: "../essays/introduction.html", x: -4.0, y: 10.0 },
+  { label: "Build 3", href: "../essays/build-3.html", x: -1.9, y: 12.2 },
+  { label: "Build 4", href: "../essays/build-4.html", x: 1.9, y: 12.2 },
+  { label: "Build 5", href: "../essays/build-5.html", x: 4.0, y: 10.0 },
+  { label: "Conclusion", href: "../essays/conclusion.html", x: -3.6, y: 8.3 },
 ];
 const FORBIDDEN = { label: "The Forbidden Fruit", x: 1.0, y: 8.7 };
 FRUIT.forEach((f) => (f.href = new URL(f.href, import.meta.url).href)); // links work from any page
@@ -441,7 +441,7 @@ const crown = [];
     shape.moveTo(0, 0); shape.bezierCurveTo(0.42, 0.15, 0.38, 0.75, 0, 1); shape.bezierCurveTo(-0.38, 0.75, -0.42, 0.15, 0, 0);
     const leafGeo = new THREE.ShapeGeometry(shape, 5);
     const spots = [];
-    const nearApple = (p) => p.z > 0 && [...FRUIT, FORBIDDEN].some((f) => Math.hypot(p.x - f.x, p.y - f.y) < 1.1);
+    const nearApple = (p) => p.z > 0 && [...FRUIT, FORBIDDEN].some((f) => Math.hypot(p.x - f.x, p.y - f.y) < (f === FORBIDDEN ? 1.8 : 1.4));
     for (let i = 0; i < 4800; i++) {
       const [c, r] = crown[Math.floor(rb() * crown.length)];
       const dir = V(rb() - 0.5, rb() - 0.35, rb() - 0.5).normalize();
@@ -519,7 +519,20 @@ function makeApple(f, golden) {
   const p = V(f.x, f.y, z);
   while (z > -2 && !crown.some(([c, rr]) => p.set(f.x, f.y, z).distanceTo(c) < rr * 0.95)) z -= 0.05;
   if (z <= -2) z = 2.5;
-  g.position.set(f.x, f.y, z + r * 0.55);
+  // push it forward until no part of the crown is between it and the viewer
+  let front = z + r * 1.25;
+  // check from every angle people can look from (the camera turns about 20° each way)
+  const eyes = [-0.35, -0.17, 0, 0.17, 0.35].map((az) => V(Math.sin(az) * 28, 8, Math.cos(az) * 28));
+  for (let k = 0; k < 60; k++) {
+    const pos = V(f.x, f.y, front);
+    const blocked = eyes.some((eye) => {
+      const dir = eye.clone().sub(pos).normalize();
+      return crown.some(([c, rr]) => { const tc = c.clone().sub(pos).dot(dir); return tc > 0 && c.distanceTo(pos.clone().addScaledVector(dir, tc)) < rr + r * 1.1; });
+    });
+    if (!blocked) break;
+    front += 0.1;
+  }
+  g.position.set(f.x, f.y, front); // sits in front of the foliage so it's always fully visible
   scene.add(g);
   const hit = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 8), hitMat); g.add(hit);
   if (golden) {
