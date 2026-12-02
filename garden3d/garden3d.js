@@ -183,6 +183,9 @@ for (let i = 0; i < 16; i++) {
   if (Math.sin(a) < -0.7) continue; // the back is already covered
   hills.push(mesh(blob, pick(["#5f9e62", "#6aa86a", "#578f5c"]), { pos: [Math.cos(a) * R, -2, Math.sin(a) * R], scale: [r, r * (0.5 + rand() * 0.3), r], shadow: false }));
 }
+// a nearer hill on the left, to fill the open space
+mesh(blob, "#8cc28e", { pos: [-95, -3, -112], scale: [46, 24, 30], shadow: false });
+mesh(blob, "#93c095", { pos: [-140, -3, -125], scale: [40, 28, 30], shadow: false });
 const clouds = [];
 for (let i = 0; i < 9; i++) {
   const g = new THREE.Group();
@@ -614,14 +617,15 @@ function rabbit(x, z, rotY, col, size = 1) {
   scene.add(g);
   animals.push((t) => { const k = Math.max(0, Math.sin(t * 3 + x)); body.position.y = k * k * 0.35 * (Math.sin(t * 0.5 + z) > 0.3 ? 1 : 0); });
 }
+const BIRD_COLS = [["#e8302a", "#ffb020"], ["#1f8fff", "#30e0d0"], ["#ffcc00", "#ff6a1a"], ["#9b3cff", "#ff4fb0"], ["#18c060", "#ffe040"], ["#ff4f8b", "#5ac8ff"]];
 function bird(i) {
-  const g = new THREE.Group(), C = "#ffffff";
-  mesh(new THREE.SphereGeometry(0.3, 10, 8), C, { parent: g, scale: [1.6, 0.6, 0.6], shadow: false });
+  const g = new THREE.Group(), [C, WC] = BIRD_COLS[i % BIRD_COLS.length];
+  mesh(new THREE.SphereGeometry(0.3, 10, 8), mat(C, { roughness: 0.5, emissive: C, emissiveIntensity: 0.25 }), { parent: g, scale: [1.6, 0.6, 0.6], shadow: false });
   mesh(new THREE.ConeGeometry(0.07, 0.25, 6), "#f0a030", { parent: g, pos: [0.55, 0, 0], rot: [0, 0, -Math.PI / 2], shadow: false });
   const wings = [];
   for (const s2 of [-1, 1]) {
     const w = new THREE.Group(); g.add(w);
-    mesh(new THREE.BoxGeometry(0.4, 0.04, 1.2), C, { parent: w, pos: [0, 0, s2 * 0.6], shadow: false });
+    mesh(new THREE.BoxGeometry(0.4, 0.04, 1.2), mat(WC, { roughness: 0.5, emissive: WC, emissiveIntensity: 0.25 }), { parent: w, pos: [0, 0, s2 * 0.6], shadow: false });
     wings.push([w, s2]);
   }
   scene.add(g);
@@ -667,28 +671,6 @@ for (let i = 0; i < 10; i++) butterfly(i);
   const re = () => ((es = (es * 16807) % 2147483647) - 1) / 2147483646;
   const pk = (arr) => arr[Math.floor(re() * arr.length)];
   const okSpot = (x, z) => Math.abs(x - riverX(z)) > 7;
-
-  // small round trees on the big hills along the horizon (on the side facing the garden)
-  const HILL_CANOPY = ["#3f8a3a", "#4f9a3f", "#2f7a34", "#5aa848", "#3f8a3a", "#f0a0c4", "#f0cf80", "#c0a8f0"];
-  const trunkGeo = new THREE.CylinderGeometry(0.18, 0.26, 1.6, 6);
-  for (const h of hills) {
-    const c = h.position, sc = h.scale;
-    for (let k = 0; k < 22; k++) {
-      // a point on the hill's surface: upper half, turned toward the garden
-      const toCenter = Math.atan2(-c.x, -c.z);
-      const az = toCenter + (re() - 0.5) * 1.8, el = 0.12 + re() * 0.9;
-      const dir = V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
-      const p = V(c.x + dir.x * sc.x * 0.97, c.y + dir.y * sc.y * 0.97, c.z + dir.z * sc.z * 0.97);
-      if (p.y < 1) continue;
-      const s2 = 0.8 + re() * 0.5, g = new THREE.Group(), col = pk(HILL_CANOPY);
-      g.position.copy(p);
-      mesh(trunkGeo, "#6a4a2e", { parent: g, pos: [0, 0.8 * s2, 0], scale: s2, shadow: false });
-      for (let j = 0; j < 3; j++) {
-        mesh(blob, mat(col, { emissive: col, emissiveIntensity: 0.08 }), { parent: g, pos: [(re() - 0.5) * s2, s2 * (2 + re() * 0.6), (re() - 0.5) * s2], scale: s2 * (0.8 + re() * 0.35), shadow: false });
-      }
-      scene.add(g);
-    }
-  }
 
   // small butterflies fluttering over the far meadow
   const wingShape = new THREE.Shape(); wingShape.moveTo(0, 0); wingShape.bezierCurveTo(0.3, 0.35, 0.4, -0.05, 0, -0.2);
