@@ -300,14 +300,14 @@ for (const [x, z] of [[-11, 7], [-6, -9], [8, -7], [-17, 9], [7, 6]]) bush(x, z,
   const inNear = (x, z) => Math.abs(x) < 40 && z > -40;          // already covered above
   const keep = (x, z) => {                                         // density fades with distance
     const d = Math.max(-40 - z, Math.abs(x) - 40, 0);
-    return rf() < Math.max(0, 1 - d / 75);
+    return rf() < Math.max(0.22, 1 - d / 75);
   };
-  const farGrass = new THREE.InstancedMesh(grass.geometry, grass.material, 14000);
+  const farGrass = new THREE.InstancedMesh(grass.geometry, grass.material, 30000);
   n = 0;
-  while (n < 14000) {
-    const x = (rf() - 0.5) * 230, z = 24 - rf() * 140;
+  while (n < 30000) {
+    const x = (rf() - 0.5) * 360, z = 24 - Math.pow(rf(), 0.8) * 200;
     if (inNear(x, z) || Math.abs(x - riverX(z)) < 3.8 || !keep(x, z)) continue;
-    const sc = 0.7 + rf() * 1.1;
+    const sc = 0.7 + rf() * 1.0 + Math.max(0, -40 - z) * 0.008; // a bit bigger far away so it still reads
     m.compose(V(x, height(x, z), z), q.setFromEuler(new THREE.Euler((rf() - 0.5) * 0.5, rf() * 3, (rf() - 0.5) * 0.5)), V(sc, sc, sc));
     farGrass.setMatrixAt(n, m); farGrass.setColorAt(n, c.setHSL(0.25 + rf() * 0.06, 0.65, 0.38 + rf() * 0.15)); n++;
   }
@@ -667,28 +667,18 @@ for (let i = 0; i < 10; i++) butterfly(i);
   const pk = (arr) => arr[Math.floor(re() * arr.length)];
   const okSpot = (x, z) => Math.abs(x - riverX(z)) > 7;
 
-  // colorful blocky trees: a trunk with stacked, slightly turned cube canopies
-  const box = new THREE.BoxGeometry(1, 1, 1);
-  const BLOCK_COLS = [
-    ["#ff8fb8", "#ffb3d0", "#f06a9a"], ["#ffb347", "#ffd27a", "#f08a2a"], ["#ffe066", "#fff0a0", "#e8c23a"],
-    ["#b58cff", "#d0b4ff", "#9468e0"], ["#ff6f5e", "#ff9a8a", "#e04a3a"], ["#7fd8a8", "#a8ecc4", "#4fb880"],
-  ];
-  let placed = 0;
-  for (let tries = 0; tries < 400 && placed < 34; tries++) {
-    const x = (re() - 0.5) * 170, z = -55 - re() * 45;
+  // small round trees dotting the far hills (same rounded style as the garden's trees)
+  const HILL_CANOPY = ["#4f9a2f", "#5fb53a", "#3f8a2a", "#68b240", "#4f9a2f", "#ff9ec4", "#ffd27a", "#ffb07a", "#c8a8ff"];
+  for (let i = 0; i < 170; i++) {
+    const x = (re() - 0.5) * 300, z = -95 - re() * 85;
     if (!okSpot(x, z)) continue;
-    const s = 1.2 + re() * 0.9, cols = pk(BLOCK_COLS), g = new THREE.Group();
-    g.position.set(x, height(x, z), z); g.rotation.y = re() * Math.PI;
-    mesh(box, "#8a6440", { parent: g, pos: [0, s * 0.8, 0], scale: [s * 0.3, s * 1.6, s * 0.3] });
-    const layers = 2 + Math.floor(re() * 2);
-    for (let k = 0; k < layers; k++) {
-      const w = s * (2.3 - k * 0.55);
-      const col = cols[k % 3];
-      const cube = mesh(box, mat(col, { roughness: 0.6, emissive: col, emissiveIntensity: 0.35 }), { parent: g, pos: [(re() - 0.5) * s * 0.3, s * (1.9 + k * 0.95), (re() - 0.5) * s * 0.3], scale: [w, s * 1.0, w] });
-      cube.rotation.y = re() * 0.8;
+    const s2 = 0.9 + re() * 0.9, g = new THREE.Group(), col = pk(HILL_CANOPY);
+    g.position.set(x, height(x, z), z);
+    mesh(new THREE.CylinderGeometry(0.18 * s2, 0.26 * s2, 1.6 * s2, 6), "#7a5636", { parent: g, pos: [0, 0.8 * s2, 0], shadow: false });
+    for (let k = 0; k < 3; k++) {
+      mesh(blob, mat(col, { emissive: col, emissiveIntensity: 0.12 }), { parent: g, pos: [(re() - 0.5) * s2, s2 * (2 + re() * 0.6), (re() - 0.5) * s2], scale: s2 * (0.8 + re() * 0.35), shadow: false });
     }
     scene.add(g);
-    placed++;
   }
 
   // small butterflies fluttering over the far meadow
