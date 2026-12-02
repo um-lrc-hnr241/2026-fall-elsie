@@ -17,23 +17,26 @@ function noiseBuffer(c, seconds = 4) {
 function loopNoise(c) { const s = c.createBufferSource(); s.buffer = noiseBuffer(c); s.loop = true; s.start(); return s; }
 
 function creek(c, out) {
-  // rushing water: noise through a few wandering band-pass filters
-  const gain = c.createGain(); gain.gain.value = 0.55; gain.connect(out);
-  for (const [f, q, rate, depth] of [[600, 0.8, 0.13, 300], [1400, 1.2, 0.21, 500], [2600, 2, 0.31, 700]]) {
+  // a soft, gentle creek: warm, low water sounds with no hiss
+  const soften = c.createBiquadFilter(); soften.type = "lowpass"; soften.frequency.value = 1500; soften.Q.value = 0.5;
+  const gain = c.createGain(); gain.gain.value = 0.35;
+  soften.connect(gain).connect(out);
+  for (const [f, q, rate, depth, vol] of [[380, 0.7, 0.09, 140, 0.4], [750, 1.0, 0.15, 220, 0.25]]) {
     const src = loopNoise(c), bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = q;
     const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = rate; lg.gain.value = depth;
     lfo.connect(lg).connect(bp.frequency); lfo.start();
-    const g = c.createGain(); g.gain.value = 0.35;
-    src.connect(bp).connect(g).connect(gain);
+    const g = c.createGain(); g.gain.value = vol;
+    src.connect(bp).connect(g).connect(soften);
   }
-  // babbling: quick little bubbles popping in the stream
+  // babbling: soft, rounded bubbles at an easy pace
   const bubble = () => {
     const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
-    const f = 500 + Math.random() * 900;
-    o.type = "sine"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * (1.6 + Math.random()), t + 0.06);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05 + Math.random() * 0.05, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-    o.connect(g).connect(gain); o.start(t); o.stop(t + 0.1);
-    setTimeout(bubble, 30 + Math.random() * 140);
+    const f = 280 + Math.random() * 420, dur = 0.08 + Math.random() * 0.07;
+    o.type = "sine"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * (1.25 + Math.random() * 0.35), t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.018 + Math.random() * 0.02, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.04);
+    o.connect(g).connect(soften); o.start(t); o.stop(t + dur + 0.06);
+    // bubbles come in little runs, then pause, like water over stones
+    setTimeout(bubble, Math.random() < 0.75 ? 70 + Math.random() * 120 : 350 + Math.random() * 500);
   };
   bubble();
 }
