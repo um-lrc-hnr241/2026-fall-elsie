@@ -660,6 +660,59 @@ rabbit(-46, -66, 1.6, "#d8c8b0", 1.15); rabbit(-34, -80, -1.2, "#c8a27a", 1.15);
 for (let i = 0; i < 6; i++) bird(i);
 for (let i = 0; i < 10; i++) butterfly(i);
 
+// ---------- Background extras (own random numbers so nothing else moves) ----------
+{
+  let es = 9090;
+  const re = () => ((es = (es * 16807) % 2147483647) - 1) / 2147483646;
+  const pk = (arr) => arr[Math.floor(re() * arr.length)];
+  const okSpot = (x, z) => Math.abs(x - riverX(z)) > 7;
+
+  // colorful blocky trees: a trunk with stacked, slightly turned cube canopies
+  const box = new THREE.BoxGeometry(1, 1, 1);
+  const BLOCK_COLS = [
+    ["#ff8fb8", "#ffb3d0", "#f06a9a"], ["#ffb347", "#ffd27a", "#f08a2a"], ["#ffe066", "#fff0a0", "#e8c23a"],
+    ["#b58cff", "#d0b4ff", "#9468e0"], ["#ff6f5e", "#ff9a8a", "#e04a3a"], ["#7fd8a8", "#a8ecc4", "#4fb880"],
+  ];
+  let placed = 0;
+  for (let tries = 0; tries < 400 && placed < 34; tries++) {
+    const x = (re() - 0.5) * 170, z = -55 - re() * 45;
+    if (!okSpot(x, z)) continue;
+    const s = 1.2 + re() * 0.9, cols = pk(BLOCK_COLS), g = new THREE.Group();
+    g.position.set(x, height(x, z), z); g.rotation.y = re() * Math.PI;
+    mesh(box, "#8a6440", { parent: g, pos: [0, s * 0.8, 0], scale: [s * 0.3, s * 1.6, s * 0.3] });
+    const layers = 2 + Math.floor(re() * 2);
+    for (let k = 0; k < layers; k++) {
+      const w = s * (2.3 - k * 0.55);
+      const col = cols[k % 3];
+      const cube = mesh(box, mat(col, { roughness: 0.6, emissive: col, emissiveIntensity: 0.35 }), { parent: g, pos: [(re() - 0.5) * s * 0.3, s * (1.9 + k * 0.95), (re() - 0.5) * s * 0.3], scale: [w, s * 1.0, w] });
+      cube.rotation.y = re() * 0.8;
+    }
+    scene.add(g);
+    placed++;
+  }
+
+  // small butterflies fluttering over the far meadow
+  const wingShape = new THREE.Shape(); wingShape.moveTo(0, 0); wingShape.bezierCurveTo(0.3, 0.35, 0.4, -0.05, 0, -0.2);
+  const wg = new THREE.ShapeGeometry(wingShape, 6);
+  for (let i = 0; i < 26; i++) {
+    const col = pk(["#ffd23c", "#ff7aa8", "#7ab0ff", "#ff9a3c", "#b07ae8", "#ffffff"]);
+    const g = new THREE.Group(), wings = [];
+    for (const s2 of [-1, 1]) {
+      const w = mesh(wg, mat(col, { side: THREE.DoubleSide, emissive: col, emissiveIntensity: 0.3 }), { parent: g, shadow: false });
+      w.scale.x = s2; wings.push([w, s2]);
+    }
+    g.scale.setScalar(0.8 + re() * 0.5);
+    scene.add(g);
+    const cx = (re() - 0.5) * 120, cz = -22 - re() * 50, ph = re() * 10, sp = 0.3 + re() * 0.3, h = 1.2 + re() * 2.5;
+    animals.push((t) => {
+      const a = t * sp + ph;
+      g.position.set(cx + Math.sin(a) * 5, height(cx, cz) + h + Math.sin(a * 2.3) * 0.8, cz + Math.sin(a * 0.7) * 4);
+      g.rotation.y = a;
+      for (const [w, s2] of wings) w.rotation.y = s2 * Math.sin(t * 14 + ph) * 0.9;
+    });
+  }
+}
+
 // floating pollen
 const pollen = (() => {
   const n = 110, pos = new Float32Array(n * 3);
