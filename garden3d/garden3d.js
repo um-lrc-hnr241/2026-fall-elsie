@@ -656,7 +656,7 @@ function butterfly(i) {
   });
 }
 deer(-9, 6, -0.4, 1.05); deer(-13, -5, 0.6, 0.9);
-horse(5.5, -11, -2.6);
+horse(18, -9, 3.0); // on the far side of the river
 swan(0, 1.2); swan(25, 1.2); swan(48, -0.9);
 rabbit(-4, 11, 0.5, "#c8a27a"); rabbit(3.5, 12, 2.4, "#e8e0d4"); rabbit(-1.5, 14, -0.3, "#a8825c");
 // more bunnies out in the open meadow at the back left
