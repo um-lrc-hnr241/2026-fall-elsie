@@ -22,18 +22,17 @@ main, .top { position: relative; z-index: 1; }
 .title { text-align: center; margin-bottom: -1.2rem; position: relative; z-index: 2; }
 .scroll { position: relative; display: inline-flex; align-items: center; filter: drop-shadow(0 8px 14px rgba(40, 60, 20, 0.35)); }
 .paper-band {
-  position: relative; overflow: hidden; white-space: nowrap; width: 0; height: clamp(3.8rem, 7vw, 5.2rem);
+  position: relative; overflow: hidden; white-space: nowrap; width: min(84vw, 36rem); height: clamp(3.8rem, 7vw, 5.2rem);
   display: grid; place-items: center;
   background:
     radial-gradient(ellipse at 50% 50%, rgba(255, 250, 230, 0.9), rgba(255, 250, 230, 0) 70%),
     linear-gradient(180deg, #d9c08a 0%, #f6e8c4 14%, #fbf1d6 50%, #f2e0b4 86%, #cdb07a 100%);
-  animation: unroll 1.4s cubic-bezier(.6, .05, .25, 1) 0.2s forwards;
 }
 .paper-band::before, .paper-band::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: rgba(150, 110, 50, 0.35); }
 .paper-band::before { top: 12%; } .paper-band::after { bottom: 12%; }
 .scroll h1 {
   padding: 0 1.8rem; font-family: "Cinzel", serif; font-weight: 700; font-size: clamp(1.4rem, 3.6vw, 2.6rem);
-  color: #4a2e12; letter-spacing: 0.06em; opacity: 0; animation: ink 0.9s ease 1.4s forwards;
+  color: #4a2e12; letter-spacing: 0.06em;
 }
 .rod {
   position: relative; z-index: 1; width: clamp(14px, 1.8vw, 22px); height: clamp(4.8rem, 9vw, 6.6rem); border-radius: 12px;
@@ -64,3 +63,12 @@ main, .top { position: relative; z-index: 1; }
 .next a:hover { color: #c8322a; }
 @media (max-width: 600px) { .sheet { font-size: 1.12rem; padding-top: 3rem; } }
 @media (prefers-reduced-motion: reduce) { .paper-band { animation-duration: 0.01s; } .scroll h1 { animation-delay: 0s; } }
+
+/* painted footer along the bottom of each essay */
+body { padding-bottom: 0; display: flex; flex-direction: column; }
+main { flex: 1; padding-bottom: 3rem; }
+.footer-art {
+  position: relative; z-index: 1; margin: 0 -1rem; height: clamp(150px, 24vw, 340px);
+  background: url("images/footer.jpg") center / cover no-repeat;
+  -webkit-mask: linear-gradient(transparent, #000 22%); mask: linear-gradient(transparent, #000 22%);
+}
