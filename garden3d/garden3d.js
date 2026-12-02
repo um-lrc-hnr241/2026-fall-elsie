@@ -8,11 +8,11 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 // ---------- The fruit (edit names and links here) ----------
 // x / y = where the apple sits on the front of the big tree's crown.
 const FRUIT = [
-  { label: "Introduction", href: "../essays/introduction.html", x: -4.0, y: 10.0 },
+  { label: "Introduction", href: "../essays/introduction.html", x: -3.6, y: 8.3 },
   { label: "Build 3", href: "../essays/build-3.html", x: -1.9, y: 12.2 },
   { label: "Build 4", href: "../essays/build-4.html", x: 1.9, y: 12.2 },
   { label: "Build 5", href: "../essays/build-5.html", x: 4.0, y: 10.0 },
-  { label: "Conclusion", href: "../essays/conclusion.html", x: -3.6, y: 8.3 },
+  { label: "Conclusion", href: "../essays/conclusion.html", x: -4.0, y: 10.0 },
 ];
 const FORBIDDEN = { label: "The Forbidden Fruit", x: 1.0, y: 8.7 };
 FRUIT.forEach((f) => (f.href = new URL(f.href, import.meta.url).href)); // links work from any page
