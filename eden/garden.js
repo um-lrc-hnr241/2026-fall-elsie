@@ -7,11 +7,11 @@
 // ---------- The fruit on the tree (edit names and links here) ----------
 // x / y are positions in the 1600 x 900 painting.
 const FRUIT = [
-  { label: "Introduction", href: "essays/introduction.html", x: 505, y: 335 },
-  { label: "Build 3", href: "essays/build-3.html", x: 618, y: 198 },
-  { label: "Build 4", href: "essays/build-4.html", x: 800, y: 128 },
-  { label: "Build 5", href: "essays/build-5.html", x: 982, y: 198 },
-  { label: "Conclusion", href: "essays/conclusion.html", x: 1095, y: 335 },
+  { label: "Introduction", href: "../essays/introduction.html", x: 505, y: 335 },
+  { label: "Build 3", href: "../essays/build-3.html", x: 618, y: 198 },
+  { label: "Build 4", href: "../essays/build-4.html", x: 800, y: 128 },
+  { label: "Build 5", href: "../essays/build-5.html", x: 982, y: 198 },
+  { label: "Conclusion", href: "../essays/conclusion.html", x: 1095, y: 335 },
 ];
 const FORBIDDEN = { label: "The Forbidden Fruit", x: 800, y: 345 };
 
