@@ -363,13 +363,6 @@ const crown = [];
     trunkGeo.computeVertexNormals();
   }
   mesh(trunkGeo, barkMat);
-  // roots spreading over the ground
-  for (let k = 0; k < 8; k++) {
-    const a2 = (k / 8) * Math.PI * 2 + rb() * 0.4, len = 2.6 + rb() * 1.6;
-    const c = new THREE.CatmullRomCurve3([V(Math.cos(a2) * 0.6, 1.3, Math.sin(a2) * 0.6), V(Math.cos(a2) * 1.7, 0.45, Math.sin(a2) * 1.7),
-      V(Math.cos(a2 + 0.15) * len, 0.05, Math.sin(a2 + 0.15) * len), V(Math.cos(a2 + 0.25) * (len + 1), -0.15, Math.sin(a2 + 0.25) * (len + 1))]);
-    mesh(taper(c, 0.55, 0.06), barkMat);
-  }
   // branching limbs: each splits into smaller branches, down to fine twigs
   const twigEnds = [];
   const grow = (start, dir, len, r, depth) => {
@@ -580,14 +573,14 @@ function swan(offset, speed) {
     g.rotation.y = Math.atan2(-0.5 * Math.sign(speed), dx * Math.sign(speed)) ;
   });
 }
-function rabbit(x, z, rotY, col) {
+function rabbit(x, z, rotY, col, size = 1) {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   mesh(new THREE.SphereGeometry(0.35, 12, 10), col, { parent: body, pos: [0, 0.35, 0], scale: [1.2, 1, 1] });
   mesh(new THREE.SphereGeometry(0.22, 10, 8), col, { parent: body, pos: [0.38, 0.6, 0] });
   for (const s2 of [-1, 1]) mesh(new THREE.CapsuleGeometry(0.05, 0.35, 4, 6), col, { parent: body, pos: [0.32, 0.95, s2 * 0.08], rot: [s2 * 0.2, 0, 0.25] });
   mesh(new THREE.SphereGeometry(0.1, 8, 6), "#ffffff", { parent: body, pos: [-0.42, 0.42, 0] });
   mesh(new THREE.SphereGeometry(0.035, 6, 5), "#222", { parent: body, pos: [0.5, 0.66, 0.12] });
-  g.position.set(x, height(x, z), z); g.rotation.y = rotY;
+  g.position.set(x, height(x, z), z); g.rotation.y = rotY; g.scale.setScalar(size);
   scene.add(g);
   animals.push((t) => { const k = Math.max(0, Math.sin(t * 3 + x)); body.position.y = k * k * 0.35 * (Math.sin(t * 0.5 + z) > 0.3 ? 1 : 0); });
 }
@@ -632,6 +625,9 @@ deer(-9, 6, -0.4, 1.05); deer(-13, -5, 0.6, 0.9);
 horse(5.5, -11, -2.6);
 swan(0, 1.2); swan(25, 1.2); swan(48, -0.9);
 rabbit(-4, 11, 0.5, "#c8a27a"); rabbit(3.5, 12, 2.4, "#e8e0d4"); rabbit(-1.5, 14, -0.3, "#a8825c");
+// more bunnies out in the open meadow at the back left
+rabbit(-30, -68, 0.9, "#e8e0d4", 3); rabbit(-38, -72, -0.6, "#c8a27a", 3); rabbit(-22, -74, 2.0, "#a8825c", 3);
+rabbit(-46, -66, 1.6, "#d8c8b0", 3); rabbit(-34, -80, -1.2, "#c8a27a", 3);
 for (let i = 0; i < 6; i++) bird(i);
 for (let i = 0; i < 10; i++) butterfly(i);
 
