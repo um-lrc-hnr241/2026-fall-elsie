@@ -78,7 +78,7 @@ function start() {
   if (!AC) { btn.hidden = true; return; }
   ctx = new AC();
   master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
-  creek(ctx, master); breeze(ctx, master); birds(ctx, master);
+  breeze(ctx, master); birds(ctx, master); // (creek sound removed)
   setOn(on);
 }
 function setOn(v) {
