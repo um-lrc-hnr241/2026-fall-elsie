@@ -339,7 +339,7 @@ const crown = [];
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
     return t;
   })();
-  const barkMat = new THREE.MeshStandardMaterial({ map: barkTex, roughness: 0.95 });
+  const barkMat = new THREE.MeshStandardMaterial({ color: "#7a5636", roughness: 0.9 }); // plain, smooth bark
   // a tube that gets thinner along its length
   const taper = (curve, r0, r1, segs = 20, radial = 10) => {
     const g = new THREE.TubeGeometry(curve, segs, 1, radial, false), p = g.attributes.position, v = new THREE.Vector3();
@@ -357,12 +357,11 @@ const crown = [];
     const p = trunkGeo.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ang = Math.atan2(z, x);
-      const k = 1 + 0.08 * Math.sin(ang * 7 + y * 0.55) + 0.04 * Math.sin(ang * 13 - y * 1.2);
+      const k = 1; // smooth trunk (no ridges)
       p.setXYZ(i, x * k, y, z * k);
     }
     trunkGeo.computeVertexNormals();
   }
-  barkTex.repeat.set(3, 2);
   mesh(trunkGeo, barkMat);
   // roots spreading over the ground
   for (let k = 0; k < 8; k++) {
