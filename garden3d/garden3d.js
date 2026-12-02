@@ -173,14 +173,15 @@ const lumpy = (detail = 2, amt = 0.12) => {
   return g;
 };
 const blob = lumpy(2, 0.1), blobFine = lumpy(3, 0.07);
+const hills = []; // the big hills on the horizon
 for (let i = 0; i < 11; i++) {
   const x = -190 + i * 38 + rand() * 20, r = 30 + rand() * 26;
-  mesh(blob, pick(["#5f9e62", "#6aa86a", "#578f5c"]), { pos: [x, -2, -175 - rand() * 30], scale: [r, r * (0.55 + rand() * 0.3), r * 0.7], shadow: false });
+  hills.push(mesh(blob, pick(["#5f9e62", "#6aa86a", "#578f5c"]), { pos: [x, -2, -175 - rand() * 30], scale: [r, r * (0.55 + rand() * 0.3), r * 0.7], shadow: false }));
 }
 for (let i = 0; i < 16; i++) {
   const a = (i / 16) * Math.PI * 2 + rand() * 0.2, R = 185 + rand() * 25, r = 30 + rand() * 24;
   if (Math.sin(a) < -0.7) continue; // the back is already covered
-  mesh(blob, pick(["#5f9e62", "#6aa86a", "#578f5c"]), { pos: [Math.cos(a) * R, -2, Math.sin(a) * R], scale: [r, r * (0.5 + rand() * 0.3), r], shadow: false });
+  hills.push(mesh(blob, pick(["#5f9e62", "#6aa86a", "#578f5c"]), { pos: [Math.cos(a) * R, -2, Math.sin(a) * R], scale: [r, r * (0.5 + rand() * 0.3), r], shadow: false }));
 }
 const clouds = [];
 for (let i = 0; i < 9; i++) {
@@ -667,18 +668,26 @@ for (let i = 0; i < 10; i++) butterfly(i);
   const pk = (arr) => arr[Math.floor(re() * arr.length)];
   const okSpot = (x, z) => Math.abs(x - riverX(z)) > 7;
 
-  // small round trees dotting the far hills (same rounded style as the garden's trees)
-  const HILL_CANOPY = ["#4f9a2f", "#5fb53a", "#3f8a2a", "#68b240", "#4f9a2f", "#ff9ec4", "#ffd27a", "#ffb07a", "#c8a8ff"];
-  for (let i = 0; i < 170; i++) {
-    const x = (re() - 0.5) * 300, z = -95 - re() * 85;
-    if (!okSpot(x, z)) continue;
-    const s2 = 0.9 + re() * 0.9, g = new THREE.Group(), col = pk(HILL_CANOPY);
-    g.position.set(x, height(x, z), z);
-    mesh(new THREE.CylinderGeometry(0.18 * s2, 0.26 * s2, 1.6 * s2, 6), "#7a5636", { parent: g, pos: [0, 0.8 * s2, 0], shadow: false });
-    for (let k = 0; k < 3; k++) {
-      mesh(blob, mat(col, { emissive: col, emissiveIntensity: 0.12 }), { parent: g, pos: [(re() - 0.5) * s2, s2 * (2 + re() * 0.6), (re() - 0.5) * s2], scale: s2 * (0.8 + re() * 0.35), shadow: false });
+  // small round trees on the big hills along the horizon (on the side facing the garden)
+  const HILL_CANOPY = ["#3f8a3a", "#4f9a3f", "#2f7a34", "#5aa848", "#3f8a3a", "#f0a0c4", "#f0cf80", "#c0a8f0"];
+  const trunkGeo = new THREE.CylinderGeometry(0.18, 0.26, 1.6, 6);
+  for (const h of hills) {
+    const c = h.position, sc = h.scale;
+    for (let k = 0; k < 22; k++) {
+      // a point on the hill's surface: upper half, turned toward the garden
+      const toCenter = Math.atan2(-c.x, -c.z);
+      const az = toCenter + (re() - 0.5) * 1.8, el = 0.12 + re() * 0.9;
+      const dir = V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+      const p = V(c.x + dir.x * sc.x * 0.97, c.y + dir.y * sc.y * 0.97, c.z + dir.z * sc.z * 0.97);
+      if (p.y < 1) continue;
+      const s2 = 0.8 + re() * 0.5, g = new THREE.Group(), col = pk(HILL_CANOPY);
+      g.position.copy(p);
+      mesh(trunkGeo, "#6a4a2e", { parent: g, pos: [0, 0.8 * s2, 0], scale: s2, shadow: false });
+      for (let j = 0; j < 3; j++) {
+        mesh(blob, mat(col, { emissive: col, emissiveIntensity: 0.08 }), { parent: g, pos: [(re() - 0.5) * s2, s2 * (2 + re() * 0.6), (re() - 0.5) * s2], scale: s2 * (0.8 + re() * 0.35), shadow: false });
+      }
+      scene.add(g);
     }
-    scene.add(g);
   }
 
   // small butterflies fluttering over the far meadow
