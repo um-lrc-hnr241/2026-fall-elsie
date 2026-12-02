@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Cinzel:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="garden3d.css?v=3" />
+  <link rel="stylesheet" href="garden3d.css?v=4" />
   <script type="importmap">
     {
       "imports": {
@@ -29,9 +29,12 @@
     <div id="scene" aria-hidden="true"></div>
     <div id="labels"></div>
     <header class="title">
-      <p class="eyebrow">Paradise Lost</p>
-      <h1>The Garden of Eden</h1>
-      <p class="intro">Five fruits hang on the tree. Pick one to read it. The golden one is forbidden. It falls.</p>
+      <!-- a parchment scroll that unrolls with the title -->
+      <div class="scroll" aria-hidden="false">
+        <span class="rod left"></span>
+        <div class="paper"><h1>The Garden of Eden</h1></div>
+        <span class="rod right"></span>
+      </div>
     </header>
     <p class="hint" id="hint">Drag to look around · scroll or pinch to zoom a little</p>
     <div class="loading" id="loading">The garden is growing…</div>

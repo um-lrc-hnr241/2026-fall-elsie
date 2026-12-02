@@ -61,3 +61,36 @@ h1 {
   font-style: italic; font-size: 1.1rem; color: #fff; text-shadow: 0 1px 6px rgba(20, 60, 20, 0.9); transition: opacity 1s;
 }
 .hint.hide { opacity: 0; }
+
+/* ---------- Unrolling scroll title ---------- */
+.scroll { position: relative; display: inline-flex; align-items: center; margin-top: 0.2rem; filter: drop-shadow(0 8px 14px rgba(40, 60, 20, 0.35)); }
+.paper {
+  position: relative; overflow: hidden; white-space: nowrap;
+  width: 0; height: clamp(4.2rem, 8vw, 6rem); display: grid; place-items: center;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(255, 250, 230, 0.9), rgba(255, 250, 230, 0) 70%),
+    linear-gradient(180deg, #d9c08a 0%, #f6e8c4 14%, #fbf1d6 50%, #f2e0b4 86%, #cdb07a 100%);
+  animation: unroll 1.8s cubic-bezier(.6, .05, .25, 1) 0.4s forwards;
+}
+.paper::before, .paper::after { /* faint ruled edges */
+  content: ""; position: absolute; left: 0; right: 0; height: 2px; background: rgba(150, 110, 50, 0.35);
+}
+.paper::before { top: 12%; } .paper::after { bottom: 12%; }
+.scroll h1 {
+  padding: 0 2rem; font-family: "Cinzel", serif; font-weight: 700; font-size: clamp(1.5rem, 4.2vw, 3.2rem);
+  color: #4a2e12; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); letter-spacing: 0.06em;
+  opacity: 0; animation: ink 1s ease 1.8s forwards;
+}
+.rod {
+  position: relative; z-index: 1; width: clamp(16px, 2vw, 24px); height: clamp(5.4rem, 10vw, 7.6rem); border-radius: 12px;
+  background: linear-gradient(90deg, #5a3416, #a8703a 35%, #e0a860 50%, #a8703a 65%, #5a3416);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+.rod::before, .rod::after { /* knobs at each end */
+  content: ""; position: absolute; left: 50%; width: 140%; height: 12px; transform: translateX(-50%); border-radius: 6px;
+  background: linear-gradient(90deg, #6a3e18, #f0c070 50%, #6a3e18);
+}
+.rod::before { top: -6px; } .rod::after { bottom: -6px; }
+@keyframes unroll { to { width: min(86vw, 44rem); } }
+@keyframes ink { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .paper { animation-duration: 0.01s; } .scroll h1 { animation-delay: 0s; } }
