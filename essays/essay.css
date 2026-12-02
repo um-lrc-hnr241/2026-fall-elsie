@@ -72,3 +72,5 @@ main { flex: 1; padding-bottom: 3rem; }
   background: url("images/footer.jpg") center / cover no-repeat;
   -webkit-mask: linear-gradient(transparent, #000 22%); mask: linear-gradient(transparent, #000 22%);
 }
+.sheet .essay-title { text-align: center; font-size: 1.6rem; margin: 0 0 1.6rem; color: #3f6f2f; }
+.sheet p { text-indent: 1.6em; }
