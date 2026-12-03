@@ -26,26 +26,29 @@ function fit() {
 }
 camera.position.set(0, 1.2, 9.4);
 
-scene.add(new THREE.HemisphereLight(0xeaf6ff, 0x5a7a4a, 1.2));
-const sun = new THREE.DirectionalLight(0xfff2d8, 2.4);
+scene.add(new THREE.HemisphereLight(0xcfeaff, 0x5a8a2a, 1.3));
+const sun = new THREE.DirectionalLight(0xfff1d6, 2.2);
 sun.position.set(-5, 4, 6);
 scene.add(sun);
 
-// ---------- The planet (drawn in code: oceans, continents, ice) ----------
+// ---------- The planet, in the same soft, bright style as the garden ----------
+// smooth 3D noise, so continents wrap around the sphere without seams
+const hash = (x, y, z) => { const v = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return v - Math.floor(v); };
+const noise = (x, y, z) => {
+  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), fx = x - X, fy = y - Y, fz = z - Z;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), w = fz * fz * (3 - 2 * fz);
+  const L = (a, b, t) => a + (b - a) * t;
+  return L(L(L(hash(X, Y, Z), hash(X + 1, Y, Z), u), L(hash(X, Y + 1, Z), hash(X + 1, Y + 1, Z), u), v),
+           L(L(hash(X, Y, Z + 1), hash(X + 1, Y, Z + 1), u), L(hash(X, Y + 1, Z + 1), hash(X + 1, Y + 1, Z + 1), u), v), w);
+};
+const fbm = (x, y, z) => { let s2 = 0, a = 0.5, f = 1.4; for (let i = 0; i < 4; i++) { s2 += a * noise(x * f + 9, y * f + 3, z * f + 5); a *= 0.5; f *= 2; } return s2; };
+const LAND = 0.5;
+const isLand = (d) => fbm(d.x, d.y, d.z) > LAND + 0.025 && Math.abs(d.y) < 0.9;
+
 function earthTexture() {
   const W = 1024, H = 512, c = document.createElement("canvas");
   c.width = W; c.height = H;
   const g = c.getContext("2d"), img = g.createImageData(W, H);
-  // smooth 3D noise, so the map wraps around the sphere without seams
-  const hash = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
-  const noise = (x, y, z) => {
-    const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), fx = x - X, fy = y - Y, fz = z - Z;
-    const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), w = fz * fz * (3 - 2 * fz);
-    const L = (a, b, t) => a + (b - a) * t;
-    return L(L(L(hash(X, Y, Z), hash(X + 1, Y, Z), u), L(hash(X, Y + 1, Z), hash(X + 1, Y + 1, Z), u), v),
-             L(L(hash(X, Y, Z + 1), hash(X + 1, Y, Z + 1), u), L(hash(X, Y + 1, Z + 1), hash(X + 1, Y + 1, Z + 1), u), v), w);
-  };
-  const fbm = (x, y, z) => { let s = 0, a = 0.5, f = 1.6; for (let i = 0; i < 5; i++) { s += a * noise(x * f + 9, y * f + 3, z * f + 5); a *= 0.5; f *= 2; } return s; };
   for (let j = 0; j < H; j++) {
     const lat = (0.5 - j / H) * Math.PI;
     for (let i = 0; i < W; i++) {
@@ -53,12 +56,13 @@ function earthTexture() {
       const x = Math.cos(lat) * Math.cos(lon), y = Math.sin(lat), z = Math.cos(lat) * Math.sin(lon);
       const n = fbm(x, y, z), k = (j * W + i) * 4;
       let col;
-      if (Math.abs(lat) > 1.3 - n * 0.15) col = [242, 248, 252];                  // ice caps
-      else if (n > 0.52) {                                                        // land
-        const t = Math.min(1, (n - 0.52) / 0.2), dry = Math.abs(lat) < 0.45 ? 0.35 : 0;
-        col = [70 + t * 60 + dry * 120, 150 - t * 20 + dry * 20, 60 + t * 10];
-      } else if (n > 0.49) col = [110, 200, 210];                                 // shallow water
-      else { const t = n / 0.49; col = [30 + t * 30, 90 + t * 70, 170 + t * 40]; } // ocean
+      if (Math.abs(lat) > 1.32 - n * 0.12) col = [250, 252, 255];                   // snowy poles
+      else if (n > LAND + 0.02) {                                                     // meadow greens, lighter in patches
+        const t = Math.min(1, (n - LAND) / 0.18), p = noise(x * 9, y * 9, z * 9);
+        col = [70 + p * 40 - t * 15, 160 + p * 35 - t * 10, 60 + p * 20];
+      } else if (n > LAND) col = [222, 210, 150];                                     // sandy shores
+      else if (n > LAND - 0.035) col = [120, 205, 235];                               // bright shallows
+      else col = [55, 150, 225];                                                      // ocean
       img.data[k] = col[0]; img.data[k + 1] = col[1]; img.data[k + 2] = col[2]; img.data[k + 3] = 255;
     }
   }
@@ -69,24 +73,94 @@ function earthTexture() {
 const R = 2.3;
 const world = new THREE.Group();
 scene.add(world);
-world.add(new THREE.Mesh(new THREE.SphereGeometry(R, 96, 64), new THREE.MeshStandardMaterial({ map: earthTexture(), roughness: 0.85 })));
-// soft clouds and a glowing atmosphere
-const cloudTex = (() => {
-  const c = document.createElement("canvas"); c.width = 1024; c.height = 512;
-  const g = c.getContext("2d");
-  for (let i = 0; i < 140; i++) {
-    const x = Math.random() * 1024, y = 60 + Math.random() * 390, r = 10 + Math.random() * 40;
-    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(255,255,255,0.75)"); gr.addColorStop(1, "rgba(255,255,255,0)");
-    g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, r * 2.2, r, 0, 0, Math.PI * 2); g.fill();
+world.add(new THREE.Mesh(new THREE.SphereGeometry(R, 96, 64), new THREE.MeshStandardMaterial({ map: earthTexture(), roughness: 0.75 })));
+
+// soft, lumpy shapes (the same as the garden's trees and bushes)
+const lumpy = (amt = 0.08) => {
+  const g = new THREE.SphereGeometry(1, 24, 18), p = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const k = 1 + amt * Math.sin(v.x * 5.1 + v.y * 3.3) * Math.cos(v.z * 4.7 - v.y * 2.1);
+    p.setXYZ(i, v.x * k, v.y * k, v.z * k);
   }
-  return new THREE.CanvasTexture(c);
-})();
-const clouds = new THREE.Mesh(new THREE.SphereGeometry(R * 1.015, 64, 48), new THREE.MeshStandardMaterial({ map: cloudTex, transparent: true, depthWrite: false }));
+  g.computeVertexNormals();
+  return g;
+};
+const BLOB = lumpy();
+const mats = new Map();
+const mat = (c, o = {}) => { const k = c + JSON.stringify(o); if (!mats.has(k)) mats.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, ...o })); return mats.get(k); };
+let seed = 31;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const choose = (a) => a[Math.floor(rnd() * a.length)];
+const UP = new THREE.Vector3(0, 1, 0);
+// stand something on the planet's surface at direction d
+function plant(obj, d, lift = 0) {
+  obj.position.copy(d).multiplyScalar(R + lift);
+  obj.quaternion.setFromUnitVectors(UP, d);
+  obj.rotateY(rnd() * Math.PI * 2);
+  world.add(obj);
+}
+const LEAF = ["#4f9a2f", "#5fb53a", "#76c84a", "#3f8a2a", "#68b240"];
+const FRUIT = ["#e0443a", "#f0a030", "#ffd23c"];
+const BLOOM = ["#ff7aa8", "#ffd23c", "#ffffff", "#b07ae8", "#ff9a3c"];
+const trunkGeo = new THREE.CylinderGeometry(0.018, 0.026, 0.13, 6).translate(0, 0.065, 0);
+const fruitGeo = new THREE.SphereGeometry(0.012, 6, 5);
+let trees = 0, bushes = 0, hills = 0;
+for (let tries = 0; tries < 6000 && (trees < 170 || bushes < 120 || hills < 18); tries++) {
+  const d = new THREE.Vector3().randomDirection();
+  if (!isLand(d)) continue;
+  const g = new THREE.Group();
+  if (hills < 18 && rnd() < 0.08) {                                // soft rolling hills
+    const r = 0.12 + rnd() * 0.12;
+    const h = new THREE.Mesh(BLOB, mat(choose(["#5fae3a", "#4f9a2f", "#6ab846"])));
+    h.position.y = -r * 0.35; h.scale.set(r * 1.4, r * 0.7, r * 1.2);
+    g.add(h);
+    plant(g, d); hills++;
+  } else if (trees < 170 && rnd() < 0.6) {                          // rounded fruit trees
+    g.add(new THREE.Mesh(trunkGeo, mat("#7a5636")));
+    const cols = choose([LEAF, LEAF, ["#ff9ec4", "#ffb3d0"]]);
+    for (let k = 0; k < 3; k++) {
+      const b = new THREE.Mesh(BLOB, mat(choose(cols)));
+      b.position.set((rnd() - 0.5) * 0.05, 0.15 + rnd() * 0.04, (rnd() - 0.5) * 0.05); b.scale.setScalar(0.045 + rnd() * 0.02);
+      g.add(b);
+    }
+    if (rnd() < 0.6) for (let k = 0; k < 4; k++) {
+      const f = new THREE.Mesh(fruitGeo, mat(choose(FRUIT), { roughness: 0.4 }));
+      const a = rnd() * Math.PI * 2; f.position.set(Math.cos(a) * 0.055, 0.14 + rnd() * 0.05, Math.sin(a) * 0.055); g.add(f);
+    }
+    g.scale.setScalar(0.7 + rnd() * 0.35);
+    plant(g, d); trees++;
+  } else if (bushes < 120) {                                         // flowering bushes
+    const b = new THREE.Mesh(BLOB, mat(choose(LEAF))); b.scale.set(0.04, 0.03, 0.04); b.position.y = 0.012; g.add(b);
+    const col = choose(BLOOM);
+    for (let k = 0; k < 5; k++) {
+      const f = new THREE.Mesh(fruitGeo, mat(col, { emissive: col, emissiveIntensity: 0.15 }));
+      const a = rnd() * Math.PI * 2; f.position.set(Math.cos(a) * 0.03, 0.03 + rnd() * 0.012, Math.sin(a) * 0.03); g.add(f);
+    }
+    plant(g, d); bushes++;
+  }
+}
+
+// puffy clouds drifting around the planet
+const clouds = new THREE.Group();
 world.add(clouds);
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.12, 64, 48), new THREE.ShaderMaterial({
+for (let i = 0; i < 11; i++) {
+  const c = new THREE.Group();
+  for (let k = 0; k < 5; k++) {
+    const b = new THREE.Mesh(BLOB, mat("#ffffff", { roughness: 1, emissive: "#ffffff", emissiveIntensity: 0.3 }));
+    b.position.set((k - 2) * 0.09 + (rnd() - 0.5) * 0.04, rnd() * 0.04, (rnd() - 0.5) * 0.06); b.scale.setScalar(0.06 + rnd() * 0.04);
+    c.add(b);
+  }
+  const d = new THREE.Vector3().randomDirection(); d.y *= 0.7; d.normalize();
+  c.position.copy(d).multiplyScalar(R * 1.13);
+  c.quaternion.setFromUnitVectors(UP, d);
+  clouds.add(c);
+}
+// a soft, bright halo
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.1, 64, 48), new THREE.ShaderMaterial({
   transparent: true, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: "varying vec3 n; void main(){ n = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-  fragmentShader: "varying vec3 n; void main(){ float k = pow(0.72 - dot(n, vec3(0.0,0.0,1.0)), 3.0); gl_FragColor = vec4(0.55,0.85,1.0,1.0) * k * 1.6; }",
+  fragmentShader: "varying vec3 n; void main(){ float k = pow(0.7 - dot(n, vec3(0.0,0.0,1.0)), 3.0); gl_FragColor = vec4(1.0,1.0,0.95,1.0) * k * 0.9; }",
 })));
 
 // ---------- Six picture squares around the globe ----------
@@ -137,13 +211,19 @@ PEOPLE.forEach((p, i) => {
   label.addEventListener("mouseleave", () => (hovered = null));
 });
 
-// ---------- Stars ----------
-{
-  const n = 700, pos = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(30 + Math.random() * 20); pos.set([v.x, v.y, v.z], i * 3); }
+// ---------- Floating pollen, as in the garden ----------
+const pollen = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const x = c.getContext("2d"), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.3, "rgba(255,255,255,0.5)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+  const n = 90, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) pos.set([(Math.random() - 0.5) * 16, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 8], i * 3);
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.09, transparent: true, opacity: 0.85 })));
-}
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), color: 0xf2c040, size: 0.09, transparent: true, opacity: 0.9, depthWrite: false }));
+  scene.add(pts);
+  return pts;
+})();
 
 // ---------- Controls: drag to spin, no zoom ----------
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -179,7 +259,10 @@ const tmp = new THREE.Vector3(), camDir = new THREE.Vector3();
 const clock = new THREE.Clock();
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-  clouds.rotation.y += dt * 0.02;
+  clouds.rotation.y += dt * 0.03;
+  const pp = pollen.geometry.attributes.position;
+  for (let i = 0; i < pp.count; i++) { let y = pp.getY(i) + dt * 0.15; if (y > 5) y = -5; pp.setY(i, y); }
+  pp.needsUpdate = true;
   controls.update();
   camDir.copy(camera.position).normalize();
   const w = holder.clientWidth, h = holder.clientHeight;
