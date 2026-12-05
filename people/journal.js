@@ -5,7 +5,7 @@
   const pageHTML = (e) => e ? `<div class="jp-date">${esc(e.date)}</div><h3 class="jp-title">${esc(e.title)}</h3>` +
     String(e.text).trim().split(/\n\s*\n/).map((p) => `<p>${esc(p.trim())}</p>`).join("") : `<div class="jp-blank" aria-hidden="true">${ARCH}</div>`;
 
-  document.querySelectorAll(".journal[data-person]").forEach((box) => {
+  const init = (box, openNow) => {
     const j = (window.JOURNALS || {})[box.dataset.person];
     if (!j) return;
     box.classList.add("p-" + ["blue", "purple", "yellow", "red", "green", "pink"][(+box.dataset.person - 1) % 6]); // the same shade as their build card
@@ -47,5 +47,8 @@
     next.onclick = () => { at = Math.min(entries.length - 1, at + per()); render(1); };
     addEventListener("resize", () => { if (!book.hidden) render(); });
     box.addEventListener("keydown", (e) => { if (book.hidden) return; if (e.key === "ArrowRight" && !next.disabled) next.click(); if (e.key === "ArrowLeft" && !prev.disabled) prev.click(); });
-  });
+    if (openNow) cover.click();
+  };
+  window.initJournal = init;
+  document.querySelectorAll(".journal[data-person]").forEach((box) => init(box));
 })();
