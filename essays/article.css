@@ -305,3 +305,17 @@ body { background: var(--cream); color: var(--ink); }
 }
 @media (prefers-reduced-motion: reduce) { .j-spread.turn-r, .j-spread.turn-l { animation: none; } .j-cover { transition: none; } }
 .journal [hidden] { display: none !important; }
+
+/* ---------- Each person's color (1 Haneen blue · 2 Fiona purple · 3 Elainie yellow · 4 Grace red · 5 Saanvi green · 6 Surya pink) ---------- */
+.p-blue   { --pc: #3E6A8A; --pt: #E8EFF5; }
+.p-purple { --pc: #6B5A8E; --pt: #EFEBF5; }
+.p-yellow { --pc: #A88214; --pt: #FAF3DA; }
+.p-red    { --pc: #A33B3B; --pt: #F7E5E3; }
+.p-green  { --pc: #2F6B45; --pt: #E5EEE7; }
+.p-pink   { --pc: #B4567A; --pt: #F8E7EE; }
+.build-card[class*="p-"] { background: var(--pt); border-color: color-mix(in srgb, var(--pc) 35%, transparent); border-top: 4px solid var(--pc); }
+.build-card[class*="p-"] .num, .build-card[class*="p-"] .go { color: var(--pc); }
+.build-card[class*="p-"] .by { color: color-mix(in srgb, var(--pc) 75%, #222); }
+.build-card[class*="p-"]:hover, .build-card[class*="p-"]:focus-visible { border-color: var(--pc); box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--pc) 55%, transparent); }
+.build-card[class*="p-"]::after { background: var(--pc); -webkit-mask: var(--arch) center / contain no-repeat; mask: var(--arch) center / contain no-repeat; opacity: 0.9; }
+.build-card { --arch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 26' fill='none' stroke='%232F4A3A' stroke-width='0.9' stroke-linecap='round'%3E%3Cpath d='M3 25V11a8 8 0 0 1 16 0v14M2 25h18'/%3E%3Ccircle cx='11' cy='15' r='3.4' fill='%23A8B5A0' stroke='none'/%3E%3Cpath d='M11 25v-7'/%3E%3C/svg%3E"); }
