@@ -142,3 +142,19 @@ body { background: var(--cream); color: var(--ink); font-family: var(--sans); -w
   .profile { grid-template-columns: 1fr; justify-items: center; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) { .scenery .sway { animation: none; } html { scroll-behavior: auto; } }
+
+/* ---------- Plain cream page (no paper card, no sky header) ---------- */
+body { background: #f8f3e6; }
+.hero { background: none; min-height: 0; padding: calc(64px + 5rem) 1.5rem 2.6rem; }
+.hero::after { display: none; }
+.hero .scenery { display: none; }
+.hero h1 { text-shadow: none; }
+.hero-inner::after { content: ""; display: block; width: 64px; height: 1px; margin: 2.4rem auto 0; background: var(--gold); }
+.article { margin-top: 0; }
+.paper { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 1.5rem 0 0; }
+.pager a { background: transparent; }
+.pager a:hover, .pager a:focus-visible { background: rgba(255, 255, 255, 0.5); }
+.advisors li { background: transparent; }
+.portrait { box-shadow: 0 0 0 6px #f8f3e6, 0 0 0 7px rgba(201, 162, 74, 0.7); }
+.footer-art { -webkit-mask: linear-gradient(transparent, #000 35%); mask: linear-gradient(transparent, #000 35%); }
+@media (max-width: 640px) { .hero { padding-top: calc(56px + 3rem); } }
