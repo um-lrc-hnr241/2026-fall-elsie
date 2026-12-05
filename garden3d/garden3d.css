@@ -216,3 +216,15 @@ h1 {
 }
 .parch-rod::before { top: -5px; } .parch-rod::after { bottom: -5px; }
 @media (prefers-reduced-motion: reduce) { .parch { animation: none; opacity: 1; transform: none; } }
+
+/* ---------- Title style 6: framed parchment card with gold hairlines ---------- */
+.parch { filter: none; }
+.parch-rod { display: none; }
+.parch .gold-title {
+  position: relative; background: #fbf6ea; border: 1px solid #c9a24a;
+  box-shadow: 0 6px 18px rgba(40, 50, 20, 0.25);
+  padding: clamp(0.8rem, 1.8vw, 1.2rem) clamp(1.6rem, 4vw, 3rem);
+}
+.parch .gold-title::before {
+  content: ""; position: absolute; inset: 6px; border: 0.5px solid rgba(201, 162, 74, 0.65); pointer-events: none;
+}
