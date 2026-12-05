@@ -364,12 +364,10 @@ body { background: var(--cream); color: var(--ink); }
   .m-phone { display: inline; }
 }
 
-/* map of ideas in shades of green */
-.m-quality .m-ring { fill: #DCE8DE; stroke: #2F4A3A; }
-.m-figure .m-ring  { fill: #C5D8C3; stroke: #3F6B4A; }
-.m-text .m-ring    { fill: #F1F5EE; stroke: #4E6B57; stroke-dasharray: 3 3; }
-.m-thinker .m-ring { fill: #E9EFE3; stroke: #7E9A72; }
-.m-theme .m-ring   { fill: #A8C4A2; stroke: #2F5A3A; }
-.k-quality { background: #DCE8DE; border-color: #2F4A3A; } .k-figure { background: #C5D8C3; border-color: #3F6B4A; }
-.k-text { background: #F1F5EE; border-color: #4E6B57; } .k-thinker { background: #E9EFE3; border-color: #7E9A72; } .k-theme { background: #A8C4A2; border-color: #2F5A3A; }
-.map-panel { border-top-color: #2F4A3A; }
+/* each person's card in a shade of green (1 Haneen · 2 Fiona · 3 Elainie · 4 Grace · 5 Saanvi · 6 Surya) */
+.p-blue   { --pc: #1F3A2A; --pt: #E2EAE3; }
+.p-purple { --pc: #2F5A3F; --pt: #E6EFE7; }
+.p-yellow { --pc: #4E7A4E; --pt: #EBF2E7; }
+.p-red    { --pc: #3F7A6A; --pt: #E3EFEB; }
+.p-green  { --pc: #6B8F5A; --pt: #EEF3E6; }
+.p-pink   { --pc: #7E9A72; --pt: #F1F5EC; }
