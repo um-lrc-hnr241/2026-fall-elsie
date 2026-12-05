@@ -11,7 +11,7 @@
     (sub ? `<span class="j-sub">Honors 241 · Fall 2026</span><span class="j-open">Open the journal</span>` : "");
 
   // ---------- the open book, in a full-screen view ----------
-  function openJournal(id, fromEl) {
+  function openJournal(id, fromEl, inlineBox) {
     const j = (window.JOURNALS || {})[id]; if (!j) return;
     const entries = j.entries || [], first = j.name.split(" ")[0], color = "p-" + C[(id - 1) % 6];
     const here = location.pathname.endsWith(`person-${id}.html`);
@@ -26,7 +26,10 @@
         <div class="jz-list-wrap"><p class="jz-list-k">All entries</p><ol class="jz-list">${entries.map((e, i) =>
           `<li><button type="button" data-i="${i}"><span class="jl-n">${String(i + 1).padStart(2, "0")}</span><span class="jl-d">${esc(e.date)}</span><span class="jl-t">${esc(e.title)}</span></button></li>`).join("")}</ol></div>
       </div>`;
-    document.body.appendChild(ov); document.documentElement.classList.add("jz-lock");
+    if (inlineBox) { // open right where it is (on a person's page)
+      ov.className = `jz-inline journal ${color}`; ov.removeAttribute("aria-modal"); ov.setAttribute("role", "region");
+      inlineBox.querySelector(".j-cover").hidden = true; inlineBox.appendChild(ov);
+    } else { document.body.appendChild(ov); document.documentElement.classList.add("jz-lock"); }
     const panel = ov.querySelector(".jz-panel"), spread = ov.querySelector(".j-spread");
     const left = ov.querySelector(".left"), right = ov.querySelector(".right"), count = ov.querySelector(".j-count");
     const prev = ov.querySelector(".j-prev"), next = ov.querySelector(".j-next"), items = [...ov.querySelectorAll(".jz-list button")];
@@ -50,7 +53,8 @@
     // zoom the cover from where it was pressed, then swing it open
     const target = spread.getBoundingClientRect();
     let fly = null;
-    if (fromEl && !reduce) {
+    if (inlineBox && !reduce) spread.animate([{ opacity: 0, transform: "scale(0.97)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: "ease-out" });
+    if (fromEl && !reduce && !inlineBox) {
       const r = fromEl.getBoundingClientRect();
       fly = document.createElement("div"); fly.className = `jz-fly journal ${color}`;
       fly.innerHTML = `<div class="j-cover">${coverHTML(first, false)}</div>`;
@@ -73,11 +77,14 @@
       };
     }
     const close = () => {
-      document.removeEventListener("keydown", onKey); document.documentElement.classList.remove("jz-lock");
+      document.removeEventListener("keydown", onKey);
+      if (inlineBox) { ov.remove(); const c = inlineBox.querySelector(".j-cover"); c.hidden = false; c.focus({ preventScroll: true }); return; }
+      document.documentElement.classList.remove("jz-lock");
       const a = ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce ? 1 : 260 }); a.onfinish = () => ov.remove();
       if (fly) fly.remove(); if (fromEl) fromEl.focus({ preventScroll: true });
     };
     const onKey = (e) => {
+      if (inlineBox && !ov.contains(document.activeElement)) return;
       if (e.key === "Escape") close();
       if (e.key === "ArrowRight" && !next.disabled) next.click();
       if (e.key === "ArrowLeft" && !prev.disabled) prev.click();
@@ -85,7 +92,7 @@
     document.addEventListener("keydown", onKey);
     ov.querySelector(".jz-x").onclick = close;
     ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
-    ov.querySelector(".jz-x").focus({ preventScroll: true });
+    if (!inlineBox) ov.querySelector(".jz-x").focus({ preventScroll: true });
   }
   window.openJournal = openJournal;
 
@@ -95,6 +102,6 @@
     box.classList.add("p-" + C[(id - 1) % 6]);
     box.innerHTML = `<button class="j-cover" type="button" aria-label="Open ${esc(j.name.split(" ")[0])}'s journal">${coverHTML(j.name.split(" ")[0])}</button>`;
     const cover = box.querySelector(".j-cover");
-    cover.onclick = () => openJournal(id, cover);
+    cover.onclick = () => openJournal(id, cover, box);
   });
 })();

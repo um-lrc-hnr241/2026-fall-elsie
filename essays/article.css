@@ -438,3 +438,10 @@ html.jz-lock, html.jz-lock body { overflow: hidden; }
   .jz-list button { grid-template-columns: 2rem 1fr; } .jl-d { display: none; }
   .jz-name { font-size: 1.3rem; } .jz-link { order: 5; margin-left: 0; width: 100%; }
 }
+
+/* a journal opened in place on a person's page */
+.jz-inline { width: 100%; }
+.jz-inline .jz-panel { padding: 0; max-width: none; }
+.jz-inline .jz-head { margin-bottom: 1rem; }
+.jz-inline .jz-name { font-size: 1.35rem; }
+.jz-inline .jz-k { display: none; }
