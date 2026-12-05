@@ -239,3 +239,12 @@ h1 {
 .egg-q { font-family: "Lora", Georgia, serif; font-style: italic; font-size: 1.05rem; line-height: 1.55; color: #2b2e29; }
 .egg-s { font-family: "Libre Caslon Text", Georgia, serif; font-size: 0.82rem; color: #6a5a3a; }
 .egg-s em { font-style: italic; }
+
+/* easter-egg quotes as plain white text (no card) */
+.egg { background: none; border: 0; box-shadow: none; padding: 0.4rem 0.6rem; }
+.egg::before { display: none; }
+.egg-k { color: rgba(255, 255, 255, 0.85); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+.egg-q { color: #fff; font-size: 1.25rem; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 2px 12px rgba(0, 0, 0, 0.6); }
+.egg-s { color: rgba(255, 255, 255, 0.9); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); }
+.egg { width: min(460px, calc(100vw - 24px)); }
+.egg-q { font-size: 1.15rem; }

@@ -7,13 +7,13 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 // ---------- The fruit (edit names and links here) ----------
 // x / y = where the apple sits on the front of the big tree's crown.
-const FRUIT = [
+const FRUIT = [ // in reading order, sweeping clockwise up and over the tree
   { label: "Introduction", href: "../essays/introduction.html", x: -3.6, y: 8.3 },
-  { label: "Build 1", href: "../essays/build-1.html", x: 0.0, y: 13.9 },
+  { label: "Build 1", href: "../essays/build-1.html", x: -4.0, y: 10.0 },
   { label: "Build 3", href: "../essays/build-3.html", x: -1.9, y: 12.2 },
-  { label: "Build 4", href: "../essays/build-4.html", x: 1.9, y: 12.2 },
-  { label: "Build 5", href: "../essays/build-5.html", x: 4.0, y: 10.0 },
-  { label: "Conclusion", href: "../essays/conclusion.html", x: -4.0, y: 10.0 },
+  { label: "Build 4", href: "../essays/build-4.html", x: 0.0, y: 13.9 },
+  { label: "Build 5", href: "../essays/build-5.html", x: 1.9, y: 12.2 },
+  { label: "Conclusion", href: "../essays/conclusion.html", x: 4.0, y: 10.0 },
 ];
 const FORBIDDEN = { label: "The Forbidden Fruit", x: 1.0, y: 8.7 };
 FRUIT.forEach((f) => (f.href = new URL(f.href, import.meta.url).href)); // links work from any page
@@ -750,6 +750,22 @@ renderer.domElement.addEventListener("click", (e) => {
   if (a.golden) pluck(); else window.location.href = a.f.href;
 });
 
+// ---------- A faint glowing outline on everything you can interact with ----------
+const glowMat = new THREE.MeshBasicMaterial({ color: "#fff4cf", side: THREE.BackSide, transparent: true, opacity: 0.4, depthWrite: false });
+function addGlow(root, grow = 1.08) {
+  const parts = [];
+  root.traverse((o) => { if (o.isMesh && !o.userData.glow) parts.push(o); });
+  for (const o of parts) {
+    const geo = o.geometry; geo.computeBoundingSphere();
+    if (!geo.boundingSphere || geo.boundingSphere.center.length() > geo.boundingSphere.radius * 0.25) continue; // only parts centred on themselves
+    const h = new THREE.Mesh(geo, glowMat); h.userData.glow = true; h.scale.setScalar(grow); h.castShadow = h.receiveShadow = false; h.renderOrder = -1;
+    h.raycast = () => {}; // the outline never catches clicks
+    o.add(h);
+  }
+}
+for (const a of apples) addGlow(a.body, 1.09);
+for (const g of critters) addGlow(g, 1.07);
+
 // ---------- Easter eggs: click a deer, rabbit, swan or the horse for a line from the texts ----------
 const QUOTES = {
   deer: [
@@ -789,7 +805,7 @@ function showEgg(g, x, y) {
   const cite = src.replace("Paradise Lost", "<em>Paradise Lost</em>");
   egg.innerHTML = `<span class="egg-k">${NAMES[kind]}</span><span class="egg-q">“${lines}”</span><span class="egg-s">${cite}</span>`;
   egg.hidden = false; egg.classList.remove("show");
-  const w = Math.min(340, innerWidth - 24);
+  const w = Math.min(460, innerWidth - 24);
   egg.style.left = Math.max(12, Math.min(innerWidth - w - 12, x - w / 2)) + "px";
   egg.style.top = Math.max(76, Math.min(innerHeight - 190, y - 170)) + "px";
   void egg.offsetWidth; egg.classList.add("show");
@@ -892,6 +908,7 @@ function frame() {
   rippleTex.offset.y -= dt * 0.06;
   for (const c of clouds) { c.position.x += dt * 1.2; if (c.position.x > 220) c.position.x = -220; }
   for (const f of animals) f(t);
+  glowMat.opacity = 0.28 + 0.14 * Math.sin(t * 2.2); // the outline breathes gently
   const pp = pollen.geometry.attributes.position;
   for (let i = 0; i < pp.count; i++) {
     let y = pp.getY(i) + dt * 0.25; if (y > 14) y = 0;
