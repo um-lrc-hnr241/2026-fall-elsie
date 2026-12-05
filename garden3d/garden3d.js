@@ -564,7 +564,7 @@ FRUIT.forEach((f) => makeApple(f, false));
 const goldenApple = makeApple(FORBIDDEN, true);
 
 // ---------- Animals ----------
-const animals = [];
+const animals = [], critters = [];
 function deer(x, z, rotY, s = 1) {
   const g = new THREE.Group(), C = "#c98a4b", W = "#f6ead6";
   mesh(new THREE.CapsuleGeometry(0.45, 1.3, 6, 12), C, { parent: g, pos: [0, 1.5, 0], rot: [0, 0, Math.PI / 2] });
@@ -588,7 +588,7 @@ function deer(x, z, rotY, s = 1) {
     mesh(new THREE.SphereGeometry(0.065, 10, 6), W, { parent: g, pos: [px, py, side * (Math.sqrt(Math.max(0, 0.45 * 0.45 - (py - 1.5) ** 2)) + 0.005)], scale: [1, 0.8, 0.12], shadow: false });
   }
   g.position.set(x, height(x, z), z); g.rotation.y = rotY; g.scale.setScalar(s);
-  scene.add(g);
+  scene.add(g); g.userData.critter = "deer"; critters.push(g);
   animals.push((t) => { neck.rotation.z = -0.15 - 0.55 * Math.max(0, Math.sin(t * 0.4 + x)); });
 }
 function horse(x, z, rotY) {
@@ -609,7 +609,7 @@ function horse(x, z, rotY) {
   const tail = new THREE.Group(); tail.position.set(-1.2, 2.2, 0); g.add(tail);
   mesh(new THREE.CapsuleGeometry(0.1, 0.9, 4, 8), M, { parent: tail, pos: [-0.2, -0.45, 0], rot: [0, 0, -0.35] });
   g.position.set(x, height(x, z), z); g.rotation.y = rotY;
-  scene.add(g);
+  scene.add(g); g.userData.critter = "horse"; critters.push(g);
   animals.push((t) => { tail.rotation.x = Math.sin(t * 2.2) * 0.35; head.rotation.z = Math.sin(t * 0.5) * 0.12; });
 }
 function swan(offset, speed) {
@@ -620,7 +620,7 @@ function swan(offset, speed) {
   mesh(new THREE.TubeGeometry(neck, 16, 0.11, 8), C, { parent: g });
   mesh(new THREE.SphereGeometry(0.15, 10, 8), C, { parent: g, pos: [0.85, 1.42, 0] });
   mesh(new THREE.ConeGeometry(0.07, 0.3, 8), "#ff8a2a", { parent: g, pos: [1.07, 1.38, 0], rot: [0, 0, -Math.PI / 2 - 0.3] });
-  scene.add(g);
+  scene.add(g); g.userData.critter = "swan"; critters.push(g);
   animals.push((t) => {
     const z = ((offset + t * speed) % 70 + 70) % 70 - 40;
     g.position.set(riverX(z) + Math.sin(z * 0.3) * 0.8, -0.2 + Math.sin(t * 1.5 + offset) * 0.04, z);
@@ -636,7 +636,7 @@ function rabbit(x, z, rotY, col, size = 1) {
   mesh(new THREE.SphereGeometry(0.1, 8, 6), "#ffffff", { parent: body, pos: [-0.42, 0.42, 0] });
   mesh(new THREE.SphereGeometry(0.035, 6, 5), "#222", { parent: body, pos: [0.5, 0.66, 0.12] });
   g.position.set(x, height(x, z), z); g.rotation.y = rotY; g.scale.setScalar(size);
-  scene.add(g);
+  scene.add(g); g.userData.critter = "rabbit"; critters.push(g);
   animals.push((t) => { const k = Math.max(0, Math.sin(t * 3 + x)); body.position.y = k * k * 0.35 * (Math.sin(t * 0.5 + z) > 0.3 ? 1 : 0); });
 }
 const BIRD_COLS = [["#e8302a", "#ffb020"], ["#1f8fff", "#30e0d0"], ["#ffcc00", "#ff6a1a"], ["#9b3cff", "#ff4fb0"], ["#18c060", "#ffe040"], ["#ff4f8b", "#5ac8ff"]];
@@ -747,6 +747,63 @@ renderer.domElement.addEventListener("click", (e) => {
   const a = pickApple(e);
   if (!a) return;
   if (a.golden) pluck(); else window.location.href = a.f.href;
+});
+
+// ---------- Easter eggs: click a deer, rabbit, swan or the horse for a line from the texts ----------
+const QUOTES = {
+  deer: [
+    ["The mind is its own place, and in itself / Can make a Heaven of Hell, a Hell of Heaven.", "Paradise Lost, Book I"],
+    ["For solitude sometimes is best society.", "Paradise Lost, Book IX"],
+  ],
+  rabbit: [
+    ["Sufficient to have stood, though free to fall.", "Paradise Lost, Book III"],
+    ["Awake, arise, or be for ever fallen.", "Paradise Lost, Book I"],
+    ["Better to reign in Hell, than serve in Heaven.", "Paradise Lost, Book I"],
+  ],
+  swan: [
+    ["The world was all before them, where to choose / Their place of rest, and Providence their guide.", "Paradise Lost, Book XII"],
+    ["They hand in hand with wandering steps and slow, / Through Eden took their solitary way.", "Paradise Lost, Book XII"],
+  ],
+  horse: [
+    ["Long is the way / And hard, that out of Hell leads up to light.", "Paradise Lost, Book II"],
+    ["And the Lord God took the man, and put him into the garden of Eden to dress it and to keep it.", "Genesis 2:15"],
+  ],
+};
+const NAMES = { deer: "A deer in Eden", rabbit: "A rabbit in the grass", swan: "A swan on the river", horse: "The white horse" };
+const seen = { deer: 0, rabbit: 0, swan: 0, horse: 0 };
+const egg = document.createElement("div"); egg.className = "egg"; egg.setAttribute("role", "status"); egg.hidden = true;
+document.body.appendChild(egg);
+let eggTimer;
+function pickCritter(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  raycaster.setFromCamera(ptr, camera);
+  let o = raycaster.intersectObjects(critters, true)[0]?.object;
+  while (o && !o.userData.critter) o = o.parent;
+  return o || null;
+}
+function showEgg(g, x, y) {
+  const kind = g.userData.critter, list = QUOTES[kind], [q, src] = list[seen[kind]++ % list.length];
+  const lines = q.split(" / ").map((l) => l.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]))).join("<br>");
+  const cite = src.replace("Paradise Lost", "<em>Paradise Lost</em>");
+  egg.innerHTML = `<span class="egg-k">${NAMES[kind]}</span><span class="egg-q">“${lines}”</span><span class="egg-s">${cite}</span>`;
+  egg.hidden = false; egg.classList.remove("show");
+  const w = Math.min(340, innerWidth - 24);
+  egg.style.left = Math.max(12, Math.min(innerWidth - w - 12, x - w / 2)) + "px";
+  egg.style.top = Math.max(76, Math.min(innerHeight - 190, y - 170)) + "px";
+  void egg.offsetWidth; egg.classList.add("show");
+  clearTimeout(eggTimer); eggTimer = setTimeout(() => egg.classList.remove("show"), 7000);
+  // a little hop of surprise
+  const y0 = g.userData.y0 ?? (g.userData.y0 = g.position.y), t0 = performance.now();
+  const hop = (now) => { const p = Math.min(1, (now - t0) / 500); g.position.y = (kind === "swan" ? g.position.y : y0) + Math.sin(p * Math.PI) * (kind === "horse" ? 0.5 : 0.6); if (p < 1) requestAnimationFrame(hop); else if (kind !== "swan") g.position.y = y0; };
+  requestAnimationFrame(hop);
+}
+renderer.domElement.addEventListener("pointermove", (e) => { if (!hovered && pickCritter(e)) renderer.domElement.style.cursor = "pointer"; });
+renderer.domElement.addEventListener("click", (e) => {
+  if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  if (pickApple(e)) return;
+  const g = pickCritter(e);
+  if (g) showEgg(g, e.clientX, e.clientY); else egg.classList.remove("show");
 });
 
 // ---------- The Forbidden Fruit falls, and carries you to Earth ----------
