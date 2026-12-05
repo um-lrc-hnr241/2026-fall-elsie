@@ -885,7 +885,7 @@ function frame() {
     controls.update(dt);
     // fade the title away when you zoom in close, so it never covers the tree
     const dist = camera.position.distanceTo(controls.target);
-    titleEl.style.opacity = 1;
+    if (titleEl) titleEl.style.opacity = 1;
   }
 
   rippleTex.offset.y -= dt * 0.06;

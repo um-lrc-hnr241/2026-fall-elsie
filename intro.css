@@ -42,3 +42,5 @@ body {
 .step:hover, .step:focus-visible { background: #2F4A3A; color: #F7F6F2; outline: none; }
 body.welcome-page { background: radial-gradient(ellipse at 50% 42%, #FBFAF6 0%, #F2F1EA 60%, #E6E9DF 100%); }
 @media (prefers-reduced-motion: reduce) { .fade-up, .welcome span { animation-duration: 0.01s; animation-delay: 0s !important; } .going .vision, .going .flash { animation-duration: 0.6s; } }
+
+body.leaving .stage { transition: opacity 0.9s ease, filter 0.9s ease; opacity: 0; filter: blur(4px); }
