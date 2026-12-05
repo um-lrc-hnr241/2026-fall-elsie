@@ -178,3 +178,9 @@ h1 {
 .label, .tile-label, .sound { font-family: "Libre Caslon Text", Georgia, serif !important; font-weight: 700 !important; }
 .hint { font-family: "Libre Caslon Text", Georgia, serif !important; }
 .label.golden { color: #F7F6F2 !important; text-decoration: underline; text-decoration-color: rgba(247, 246, 242, 0.6); text-underline-offset: 6px; }
+
+/* cursive title */
+.gold-title {
+  font-family: "Pinyon Script", "Snell Roundhand", cursive; font-weight: 400; letter-spacing: 0;
+  font-size: clamp(3.4rem, 8.6vw, 6.6rem); line-height: 1.15; padding: 0 0.3em;
+}
