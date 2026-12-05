@@ -363,3 +363,13 @@ body { background: var(--cream); color: var(--ink); }
   .map-scroll #map { width: 680px; max-width: none; }
   .m-phone { display: inline; }
 }
+
+/* map of ideas in shades of green */
+.m-quality .m-ring { fill: #DCE8DE; stroke: #2F4A3A; }
+.m-figure .m-ring  { fill: #C5D8C3; stroke: #3F6B4A; }
+.m-text .m-ring    { fill: #F1F5EE; stroke: #4E6B57; stroke-dasharray: 3 3; }
+.m-thinker .m-ring { fill: #E9EFE3; stroke: #7E9A72; }
+.m-theme .m-ring   { fill: #A8C4A2; stroke: #2F5A3A; }
+.k-quality { background: #DCE8DE; border-color: #2F4A3A; } .k-figure { background: #C5D8C3; border-color: #3F6B4A; }
+.k-text { background: #F1F5EE; border-color: #4E6B57; } .k-thinker { background: #E9EFE3; border-color: #7E9A72; } .k-theme { background: #A8C4A2; border-color: #2F5A3A; }
+.map-panel { border-top-color: #2F4A3A; }
