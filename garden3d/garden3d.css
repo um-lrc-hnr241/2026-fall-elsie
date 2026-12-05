@@ -226,27 +226,5 @@ h1 {
   content: ""; position: absolute; inset: 6px; border: 0.5px solid rgba(201, 162, 74, 0.65); pointer-events: none;
 }
 
-/* ---------- Easter-egg quote cards ---------- */
-.egg {
-  position: fixed; z-index: 40; width: min(340px, calc(100vw - 24px)); padding: 1rem 1.2rem 1.05rem; pointer-events: none;
-  display: flex; flex-direction: column; gap: 0.45rem; text-align: center;
-  background: #fbf6ea; border: 1px solid #c9a24a; box-shadow: 0 12px 28px rgba(30, 45, 25, 0.3);
-  opacity: 0; transform: translateY(8px) scale(0.97); transition: opacity 0.35s ease, transform 0.35s ease;
-}
-.egg::before { content: ""; position: absolute; inset: 5px; border: 0.5px solid rgba(201, 162, 74, 0.6); pointer-events: none; }
-.egg.show { opacity: 1; transform: none; }
-.egg-k { font-family: "Inter", system-ui, sans-serif; font-size: 0.62rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: #2F4A3A; }
-.egg-q { font-family: "Lora", Georgia, serif; font-style: italic; font-size: 1.05rem; line-height: 1.55; color: #2b2e29; }
-.egg-s { font-family: "Libre Caslon Text", Georgia, serif; font-size: 0.82rem; color: #6a5a3a; }
-.egg-s em { font-style: italic; }
-
-/* easter-egg quotes as plain white text (no card) */
-.egg { background: none; border: 0; box-shadow: none; padding: 0.4rem 0.6rem; }
-.egg::before { display: none; }
-.egg-k { color: rgba(255, 255, 255, 0.85); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
-.egg-q { color: #fff; font-size: 1.25rem; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 2px 12px rgba(0, 0, 0, 0.6); }
-.egg-s { color: rgba(255, 255, 255, 0.9); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); }
-.egg { width: min(460px, calc(100vw - 24px)); }
-.egg-q { font-size: 1.15rem; }
 
 #scene canvas.hot { cursor: pointer; }
