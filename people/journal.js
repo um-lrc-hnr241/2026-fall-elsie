@@ -8,6 +8,7 @@
   document.querySelectorAll(".journal[data-person]").forEach((box) => {
     const j = (window.JOURNALS || {})[box.dataset.person];
     if (!j) return;
+    box.classList.add("p-" + ["blue", "purple", "yellow", "red", "green", "pink"][(+box.dataset.person - 1) % 6]); // the same shade as their build card
     const entries = j.entries || [], first = j.name.split(" ")[0];
     box.innerHTML = `
       <button class="j-cover" type="button" aria-label="Open ${esc(first)}'s journal">

@@ -371,3 +371,14 @@ body { background: var(--cream); color: var(--ink); }
 .p-red    { --pc: #3F7A6A; --pt: #E3EFEB; }
 .p-green  { --pc: #6B8F5A; --pt: #EEF3E6; }
 .p-pink   { --pc: #7E9A72; --pt: #F1F5EC; }
+
+/* each person's journal in their shade of green */
+.journal[class*="p-"] .j-cover {
+  background:
+    linear-gradient(90deg, rgba(0,0,0,0.28) 0, rgba(0,0,0,0.08) 7%, rgba(255,255,255,0.06) 8%, transparent 12%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 4px),
+    var(--pc);
+}
+.journal[class*="p-"] .j-spread { background: color-mix(in srgb, var(--pt) 55%, #FFFDF7); }
+.journal[class*="p-"] .jp-date, .journal[class*="p-"] .j-controls button, .journal[class*="p-"] .j-close { color: var(--pc); }
+.journal[class*="p-"] .j-controls button:hover:not(:disabled) { border-color: var(--pc); }
