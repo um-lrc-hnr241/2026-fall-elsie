@@ -445,3 +445,34 @@ html.jz-lock, html.jz-lock body { overflow: hidden; }
 .jz-inline .jz-head { margin-bottom: 1rem; }
 .jz-inline .jz-name { font-size: 1.35rem; }
 .jz-inline .jz-k { display: none; }
+
+/* ---------- Pressed-leaf bookmark ---------- */
+.progress { display: none; }
+.leaf-mark { --lm-h: min(52vh, 420px); position: fixed; z-index: 25; right: clamp(10px, 2vw, 26px); top: calc(50vh - var(--lm-h) / 2 + 20px); height: var(--lm-h); width: 20px; pointer-events: none; opacity: 0; transition: opacity 0.5s; }
+.leaf-mark.show { opacity: 1; }
+.lm-track, .lm-fill { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; margin-left: -0.5px; background: #D8DDD2; }
+.lm-fill { background: #6B8F5A; transform-origin: top; transform: scaleY(0); }
+.lm-leaf { position: absolute; left: 50%; top: 0; width: 17px; height: 24px; filter: drop-shadow(0 2px 3px rgba(30, 50, 35, 0.25)); transition: transform 0.15s linear; }
+.lm-leaf svg { width: 100%; height: 100%; display: block; }
+@media (max-width: 700px) { .leaf-mark { right: 6px; --lm-h: 40vh; transform: scale(0.85); } }
+
+/* ---------- Arch emblem draws itself in ---------- */
+.hero-inner::before { display: none; }
+.hero-arch { display: block; width: 40px; height: 48px; margin: 0 auto 1.1rem; }
+.hero-arch svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.hero-arch .crown { fill: rgba(168, 181, 160, 0); }
+.hero-arch.drawing path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s cubic-bezier(.55,.1,.25,1) forwards; }
+.hero-arch.drawing path:nth-child(2) { animation-delay: 0.25s; } .hero-arch.drawing path:nth-child(3) { animation-delay: 0.6s; }
+.hero-arch.drawing path:nth-child(4) { animation-delay: 0.85s; } .hero-arch.drawing path:nth-child(5) { animation-delay: 1.05s; }
+.hero-arch .crown { animation: draw 1.4s cubic-bezier(.55,.1,.25,1) 1.05s forwards, crown-fill 0.8s ease 2s forwards !important; }
+.hero-arch:not(.drawing) .crown { fill: #A8B5A0; animation: none !important; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes crown-fill { to { fill: #A8B5A0; } }
+
+/* ---------- Hover vines ---------- */
+.build-card::before, .pager a::before {
+  content: ""; position: absolute; left: 1.2rem; right: 1.2rem; bottom: 0.55rem; height: 8px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8'%3E%3Cpath d='M0 4c3-2.6 6-2.6 9 0s6 2.6 9 0 4.5-2 6 0' stroke='%232F4A3A' stroke-width='0.9' fill='none'/%3E%3Cpath d='M9 4c.6-2.3 2.3-3.4 4.2-3.2-.5 2-2.1 3-4.2 3.2z' fill='%236B8F5A'/%3E%3Cpath d='M18 4c-.6 2.3-2.3 3.4-4.2 3.2.5-2 2.1-3 4.2-3.2z' fill='%23A8B5A0'/%3E%3C/svg%3E") left center / 24px 8px repeat-x; clip-path: inset(0 100% 0 0); transition: clip-path 0.7s cubic-bezier(.3,.7,.3,1);
+}
+.pager a { position: relative; }
+.build-card:hover::before, .build-card:focus-visible::before, .pager a:hover::before, .pager a:focus-visible::before { clip-path: inset(0 0 0 0); }

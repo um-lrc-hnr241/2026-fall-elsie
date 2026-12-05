@@ -44,3 +44,12 @@ body.welcome-page { background: radial-gradient(ellipse at 50% 42%, #FBFAF6 0%, 
 @media (prefers-reduced-motion: reduce) { .fade-up, .welcome span { animation-duration: 0.01s; animation-delay: 0s !important; } .going .vision, .going .flash { animation-duration: 0.6s; } }
 
 body.leaving .stage { transition: opacity 0.9s ease, filter 0.9s ease; opacity: 0; filter: blur(4px); }
+
+/* the arch draws itself in */
+.arch path[pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s cubic-bezier(.55,.1,.25,1) forwards; }
+.arch path:nth-of-type(2) { animation-delay: 0.9s; } .arch path:nth-of-type(3) { animation-delay: 1.2s; }
+.arch path:nth-of-type(4) { animation-delay: 1.45s; } .arch path:nth-of-type(1) { animation-delay: 0.6s; }
+.arch .crown { fill: rgba(168, 181, 160, 0); animation: draw 1.4s cubic-bezier(.55,.1,.25,1) 1.7s forwards, crown 0.9s ease 2.8s forwards !important; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes crown { to { fill: #A8B5A0; } }
+@media (prefers-reduced-motion: reduce) { .arch path[pathLength] { animation: none; stroke-dashoffset: 0; } .arch .crown { fill: #A8B5A0; } }
