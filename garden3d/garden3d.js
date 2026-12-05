@@ -9,6 +9,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 // x / y = where the apple sits on the front of the big tree's crown.
 const FRUIT = [
   { label: "Introduction", href: "../essays/introduction.html", x: -3.6, y: 8.3 },
+  { label: "Build 1", href: "../essays/build-1.html", x: 0.0, y: 13.9 },
   { label: "Build 3", href: "../essays/build-3.html", x: -1.9, y: 12.2 },
   { label: "Build 4", href: "../essays/build-4.html", x: 1.9, y: 12.2 },
   { label: "Build 5", href: "../essays/build-5.html", x: 4.0, y: 10.0 },
