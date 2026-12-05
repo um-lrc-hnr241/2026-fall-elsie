@@ -175,9 +175,6 @@ h1 {
   font-family: "Libre Caslon Text", Georgia, serif; font-weight: 400; letter-spacing: 0.01em; color: #F7F6F2;
   text-shadow: 0 1px 2px rgba(20, 35, 25, 0.75), 0 2px 12px rgba(20, 35, 25, 0.45); animation: title-in 1.4s ease-out 0.3s forwards;
 }
-.label, .tile-label, .sound { font-family: "Libre Caslon Text", Georgia, serif !important; font-weight: 700 !important; }
-.hint { font-family: "Libre Caslon Text", Georgia, serif !important; }
-.label.golden { color: #F7F6F2 !important; text-decoration: underline; text-decoration-color: rgba(247, 246, 242, 0.6); text-underline-offset: 6px; }
 
 /* cursive title */
 .gold-title {
