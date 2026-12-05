@@ -1,0 +1,69 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #050a18; }
+body {
+  min-height: 100vh; color: #fff; font-family: "Cormorant Garamond", Georgia, serif;
+  background: radial-gradient(ellipse at 50% 55%, #1c3f6e 0%, #0d1f3c 45%, #050a18 100%) fixed;
+}
+#stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+/* ---- title ---- */
+.title { position: relative; z-index: 2; text-align: center; padding-top: calc(64px + 1.6rem); }
+.gold-title {
+  display: inline-block; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 700;
+  font-size: clamp(2.8rem, 7.4vw, 5.6rem); line-height: 1.05; letter-spacing: 0.04em; color: #f8dc8c;
+  text-shadow: 0 1px 0 #9a6c16, 0 2px 4px rgba(50, 30, 0, 0.75), 0 4px 14px rgba(50, 30, 0, 0.45), 0 0 22px rgba(255, 214, 120, 0.75);
+}
+.subtitle { margin-top: 0.4rem; font-style: italic; font-size: 1.25rem; color: rgba(255, 255, 255, 0.8); }
+
+/* ---- stage: three portraits, the globe, three portraits ---- */
+.stage {
+  position: relative; z-index: 2; max-width: 1200px; margin: 1.5rem auto 0; padding: 0 1.5rem 2rem;
+  display: grid; grid-template-columns: 1fr minmax(260px, 440px) 1fr; align-items: center; gap: 2rem;
+}
+.column { display: flex; flex-direction: column; gap: 1.1rem; align-items: center; }
+.column.left .portrait-frame:nth-child(2) { transform: translateX(-2.2rem); }
+.column.right .portrait-frame:nth-child(2) { transform: translateX(2.2rem); }
+
+.globe { width: 100%; aspect-ratio: 1; filter: drop-shadow(0 0 40px rgba(120, 190, 255, 0.35)); }
+.globe svg { width: 100%; height: 100%; display: block; }
+
+.portrait-frame { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; text-decoration: none; color: #fff; transition: transform 0.25s; }
+.frame {
+  display: block; width: clamp(96px, 8.6vw, 124px); aspect-ratio: 4 / 5; padding: 9px;
+  background: linear-gradient(135deg, #f6dc8e 0%, #b8862a 30%, #f3d27a 55%, #8f6418 80%, #e6c46e 100%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 240, 200, 0.6);
+  transition: box-shadow 0.25s;
+}
+.photo {
+  display: grid; place-items: end center; width: 100%; height: 100%; overflow: hidden;
+  background: linear-gradient(180deg, #a9c6d8, #6c8ea6) center / cover; box-shadow: inset 0 0 0 2px rgba(60, 40, 5, 0.6);
+}
+.photo[style] { background-size: cover; background-position: center; }
+.photo svg { width: 92%; }
+.name {
+  font-weight: 700; font-size: 1.35rem; letter-spacing: 0.01em;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+.portrait-frame:hover, .portrait-frame:focus-visible { outline: none; }
+.portrait-frame:hover .frame, .portrait-frame:focus-visible .frame { box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 26px rgba(255, 214, 120, 0.7), inset 0 0 0 1px rgba(255, 240, 200, 0.6); }
+.portrait-frame:hover .name, .portrait-frame:focus-visible .name { color: #f8dc8c; }
+.column .portrait-frame:hover { transform: translateY(-4px); }
+.column.left .portrait-frame:nth-child(2):hover { transform: translate(-2.2rem, -4px); }
+.column.right .portrait-frame:nth-child(2):hover { transform: translate(2.2rem, -4px); }
+
+.back-garden {
+  position: relative; z-index: 5; display: table; margin: 0 auto 2.4rem; text-decoration: none; color: #fffdf4;
+  font-weight: 700; font-size: 1.3rem; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+.back-garden:hover, .back-garden:focus-visible { color: #f8dc8c; outline: none; }
+
+@media (max-width: 860px) {
+  .stage { grid-template-columns: 1fr 1fr; gap: 1.6rem 1rem; padding-bottom: 2rem; }
+  .globe { grid-column: 1 / -1; grid-row: 1; max-width: 340px; justify-self: center; }
+  .column { gap: 1.6rem; }
+  .column.left .portrait-frame:nth-child(2), .column.right .portrait-frame:nth-child(2),
+  .column.left .portrait-frame:nth-child(2):hover, .column.right .portrait-frame:nth-child(2):hover { transform: none; }
+  .frame { width: min(38vw, 150px); }
+  .name { font-size: 1.15rem; }
+  .back-garden { font-size: 1.05rem; }
+}
