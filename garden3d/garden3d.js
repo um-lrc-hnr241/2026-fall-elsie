@@ -821,45 +821,45 @@ const snake = (() => {
     pts.push(V(x, y, surfaceZ(x, y) - 0.5 + Math.sin(u * Math.PI) * 1.25)); // hidden at both ends, out in the open in the middle
   }
   const path = new THREE.CatmullRomCurve3(pts), L = path.getLength();
-  const N = 40, GAP = 0.13, SPEED = 1.1, EVERY = 35, FIRST = 9;
-  const body = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.05 }), N);
-  const c1 = new THREE.Color("#173a1a"), c2 = new THREE.Color("#1f4a22"), c3 = new THREE.Color("#0f2a12");
-  for (let i = 0; i < N; i++) body.setColorAt(i, i % 4 === 0 ? c2 : i % 4 === 2 ? c3 : c1); // subtle dark-green scales
-  body.instanceColor.needsUpdate = true; body.castShadow = true; body.frustumCulled = false;
+  const R = 0.14, LEN = 3.2, SPEED = 1.0, EVERY = 35, FIRST = 9;   // one even thickness all the way along
+  const skin = new THREE.MeshStandardMaterial({ color: "#173a1a", roughness: 0.38, metalness: 0.05 });
+  const c1 = skin.color;
+  const body = new THREE.Mesh(new THREE.BufferGeometry(), skin); body.castShadow = true; body.frustumCulled = false;
   scene.add(body);
+  const tail = new THREE.Mesh(new THREE.SphereGeometry(R, 14, 10), skin); scene.add(tail); // rounds off the end
   const head = new THREE.Group();
   const skull = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshStandardMaterial({ color: c1, roughness: 0.4 }));
-  skull.scale.set(0.24, 0.17, 0.36); head.add(skull);
+  skull.scale.set(R * 1.05, R * 0.85, R * 1.9); head.add(skull);
   const eyeMat = new THREE.MeshStandardMaterial({ color: "#c9a23a", emissive: "#2a1c00", roughness: 0.2 });
-  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), eyeMat); e.position.set(sx * 0.15, 0.08, 0.14); head.add(e); }
-  const tongue = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.015, 0.3), new THREE.MeshStandardMaterial({ color: "#c41e2a" }));
-  tongue.position.set(0, -0.03, 0.42); head.add(tongue);
+  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), eyeMat); e.position.set(sx * R * 0.72, R * 0.45, R * 0.85); head.add(e); }
+  const tongue = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.01, 0.18), new THREE.MeshStandardMaterial({ color: "#c41e2a" }));
+  tongue.position.set(0, -0.02, R * 2.1); head.add(tongue);
   scene.add(head);
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), ahead = new THREE.Vector3(), up = V(0, 1, 0);
-  const hide = () => { body.visible = head.visible = false; };
+  const m = new THREE.Matrix4(), pos = new THREE.Vector3(), ahead = new THREE.Vector3(), up = V(0, 1, 0);
+  const at = (d, t, out) => { path.getPointAt(THREE.MathUtils.clamp(d / L, 0, 1), out); out.y += Math.sin(d * 2.4 - t * 3) * 0.04; return out; };
+  const hide = () => { body.visible = head.visible = tail.visible = false; };
   hide();
   return (t) => {
-    const run = (L + N * GAP) / SPEED;                 // seconds for one crossing
+    const run = (L + LEN) / SPEED;
     const k = t - FIRST; if (k < 0) return hide();
     const local = k % EVERY; if (local > run) return hide();
-    const d = local * SPEED;                            // distance the head has travelled
-    body.visible = head.visible = true;
-    for (let i = 0; i < N; i++) {
-      const s = d - i * GAP;
-      const r = i < 4 ? 0.16 + i * 0.012 : 0.2 * Math.min(1, (N - i) / (N * 0.55)) + 0.02; // neck, body, tapering tail
-      if (s < 0 || s > L) { m.makeScale(0, 0, 0); body.setMatrixAt(i, m); continue; }
-      path.getPointAt(s / L, pos);
-      pos.y += Math.sin(s * 3.2 - t * 5) * 0.06;        // a little ripple through the coils
-      m.compose(pos, q.identity(), sc.setScalar(r)); body.setMatrixAt(i, m);
+    const d = local * SPEED;                              // where the head is along the route
+    const s0 = Math.max(0, d - LEN), s1 = Math.min(L, d);  // the part of the body that is on the route
+    if (s1 - s0 < 0.05) return hide();
+    const pts = [];
+    for (let i = 0; i <= 24; i++) pts.push(at(lerp(s1, s0, i / 24), t, new THREE.Vector3()));
+    body.geometry.dispose();
+    body.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, R, 12, false);
+    body.visible = tail.visible = true;
+    tail.position.copy(pts[24]);
+    head.visible = d <= L;
+    if (head.visible) {
+      at(d, t, pos); at(d + 0.15, t, ahead);
+      if (d + 0.15 > L) ahead.copy(pos).add(path.getTangentAt(1));
+      head.position.copy(pos);
+      m.lookAt(ahead, pos, up); head.quaternion.setFromRotationMatrix(m);
+      tongue.visible = Math.sin(t * 9) > 0.5;
     }
-    body.instanceMatrix.needsUpdate = true;
-    if (d > L) { head.visible = false; return; }
-    path.getPointAt(Math.min(1, d / L), pos); pos.y += Math.sin(d * 3.2 - t * 5) * 0.06;
-    path.getPointAt(Math.min(1, (d + 0.2) / L), ahead);
-    if (d + 0.2 > L) ahead.copy(pos).add(path.getTangentAt(1));
-    head.position.copy(pos);
-    m.lookAt(ahead, pos, up); head.quaternion.setFromRotationMatrix(m);
-    tongue.visible = Math.sin(t * 9) > 0.3;               // flicking tongue
   };
 })();
 
