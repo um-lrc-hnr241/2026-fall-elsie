@@ -158,3 +158,22 @@ body { background: #f8f3e6; }
 .portrait { box-shadow: 0 0 0 6px #f8f3e6, 0 0 0 7px rgba(201, 162, 74, 0.7); }
 .footer-art { -webkit-mask: linear-gradient(transparent, #000 35%); mask: linear-gradient(transparent, #000 35%); }
 @media (max-width: 640px) { .hero { padding-top: calc(56px + 3rem); } }
+
+/* ---------- People pages: plain navy ---------- */
+body.navy { background: #0b1733; color: #eef2fb; }
+body.navy .hero h1 { color: #f3e6c4; }
+body.navy .kicker, body.navy .meta { color: #c9a24a; }
+body.navy .hero-inner::after { background: rgba(217, 180, 90, 0.6); }
+body.navy .prose { color: #e3e9f6; }
+body.navy .prose .placeholder { color: rgba(200, 212, 238, 0.6); }
+body.navy .section-label { color: #c9a24a; border-bottom-color: rgba(200, 212, 238, 0.18); }
+body.navy .portrait { background-color: #13254a; border-color: rgba(217, 180, 90, 0.75); box-shadow: none; color: rgba(200, 212, 238, 0.6); }
+body.navy .advisors li { border-color: rgba(200, 212, 238, 0.18); }
+body.navy .advisors strong { color: #f3e6c4; }
+body.navy .advisors span { color: rgba(225, 232, 248, 0.7); }
+body.navy .end-mark { color: rgba(217, 180, 90, 0.7); }
+body.navy .pager a { border-color: rgba(200, 212, 238, 0.18); }
+body.navy .pager a:hover, body.navy .pager a:focus-visible { background: rgba(255, 255, 255, 0.04); border-color: #c9a24a; }
+body.navy .pager strong { color: #f3e6c4; }
+body.navy .pager small { color: #c9a24a; }
+body.navy .site-footer { background: #081128; border-top: 1px solid rgba(217, 180, 90, 0.18); }

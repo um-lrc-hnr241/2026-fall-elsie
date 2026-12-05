@@ -1,19 +1,18 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { background: #060c1e; }
+html { background: #0b1733; }
 body {
   min-height: 100vh; color: #fff; font-family: "Cormorant Garamond", Georgia, serif;
-  background: radial-gradient(ellipse at 50% 52%, #13254a 0%, #0a1630 50%, #060c1e 100%) fixed;
+  background: #0b1733;
 }
-#stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
 /* ---- title ---- */
 .title { position: relative; z-index: 2; text-align: center; padding-top: calc(64px + 1.6rem); }
 .gold-title {
   display: inline-block; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 700;
   font-size: clamp(2.8rem, 7.4vw, 5.6rem); line-height: 1.05; letter-spacing: 0.04em; color: #f8dc8c;
-  text-shadow: 0 1px 0 #9a6c16, 0 2px 4px rgba(50, 30, 0, 0.75), 0 4px 14px rgba(50, 30, 0, 0.45), 0 0 22px rgba(255, 214, 120, 0.75);
+  text-shadow: 0 0 18px rgba(255, 214, 120, 0.35);
 }
-.subtitle { margin-top: 0.4rem; font-style: italic; font-size: 1.25rem; color: rgba(255, 255, 255, 0.8); }
+.subtitle { margin-top: 0.4rem; font-style: italic; font-size: 1.25rem; color: rgba(225, 232, 248, 0.7); }
 
 /* ---- stage: three portraits, the globe, three portraits ---- */
 .stage {
@@ -24,36 +23,32 @@ body {
 .column.left .portrait-frame:nth-child(2) { transform: translateX(-2.2rem); }
 .column.right .portrait-frame:nth-child(2) { transform: translateX(2.2rem); }
 
-.globe { width: 100%; aspect-ratio: 1; filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.55)); }
+.globe { width: 100%; aspect-ratio: 1; }
 .globe svg { width: 100%; height: 100%; display: block; }
 
 .portrait-frame { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; text-decoration: none; color: #fff; transition: transform 0.25s; }
 .frame {
-  display: block; width: clamp(96px, 8.6vw, 124px); aspect-ratio: 4 / 5; padding: 9px;
-  background: linear-gradient(135deg, #f6dc8e 0%, #b8862a 30%, #f3d27a 55%, #8f6418 80%, #e6c46e 100%);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 240, 200, 0.6);
-  transition: box-shadow 0.25s;
+  display: block; width: clamp(96px, 8.6vw, 124px); aspect-ratio: 4 / 5; padding: 5px;
+  border: 1px solid rgba(217, 180, 90, 0.75); transition: border-color 0.25s, box-shadow 0.25s;
 }
 .photo {
   display: grid; place-items: end center; width: 100%; height: 100%; overflow: hidden;
-  background: linear-gradient(180deg, #2a416f, #142650) center / cover; box-shadow: inset 0 0 0 2px rgba(60, 40, 5, 0.6);
+  background: #13254a center / cover;
 }
 .photo[style] { background-size: cover; background-position: center; }
 .photo svg { width: 92%; }
 .name {
-  font-weight: 700; font-size: 1.35rem; letter-spacing: 0.01em;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.7);
+  font-weight: 600; font-size: 1.3rem; letter-spacing: 0.02em; color: #eef2fb;
 }
 .portrait-frame:hover, .portrait-frame:focus-visible { outline: none; }
-.portrait-frame:hover .frame, .portrait-frame:focus-visible .frame { box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 26px rgba(255, 214, 120, 0.7), inset 0 0 0 1px rgba(255, 240, 200, 0.6); }
-.portrait-frame:hover .name, .portrait-frame:focus-visible .name { color: #f8dc8c; }
+.portrait-frame:hover .frame, .portrait-frame:focus-visible .frame { border-color: #f3d27a; box-shadow: 0 0 0 1px #f3d27a; }
 .column .portrait-frame:hover { transform: translateY(-4px); }
 .column.left .portrait-frame:nth-child(2):hover { transform: translate(-2.2rem, -4px); }
 .column.right .portrait-frame:nth-child(2):hover { transform: translate(2.2rem, -4px); }
 
 .back-garden {
-  position: relative; z-index: 5; display: table; margin: 0 auto 2.4rem; text-decoration: none; color: #fffdf4;
-  font-weight: 700; font-size: 1.3rem; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.65);
+  position: relative; z-index: 5; display: table; margin: 0 auto 2.4rem; text-decoration: none; color: #eef2fb;
+  font-weight: 600; font-size: 1.25rem; letter-spacing: 0.02em;
 }
 .back-garden:hover, .back-garden:focus-visible { color: #f8dc8c; outline: none; }
 
@@ -67,9 +62,3 @@ body {
   .name { font-size: 1.15rem; }
   .back-garden { font-size: 1.05rem; }
 }
-
-/* navy navigation bar on this page */
-.navbar { background: rgba(8, 16, 38, 0.82); border-bottom-color: rgba(217, 180, 90, 0.22); }
-.navbar .brand b { color: #f3e6c4; }
-.navbar a.link { color: rgba(225, 232, 248, 0.78); }
-.navbar a.link:hover, .navbar a.link[aria-current="page"] { color: #fff; }
