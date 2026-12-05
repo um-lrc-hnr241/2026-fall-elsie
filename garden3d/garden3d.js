@@ -55,7 +55,7 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xcfe6f2, 100, 300);
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 600);
 const TARGET = V(0, 6.2, 0);
-const REST = 1.18; // how far back the camera rests (bigger = more of the garden in view)
+const REST = 1.42; // how far back the camera rests (bigger = more of the garden in view)
 let controls = null;
 let camDist = 24;
 function fitCamera() {
@@ -805,9 +805,69 @@ window.addEventListener("resize", () => {
   if (earth.classList.contains("shown")) window.scrollTo(0, earth.offsetTop);
 });
 
+// ---------- The serpent: every ~35 s a snake slithers through the great tree's foliage ----------
+const snake = (() => {
+  // the front surface of the crown at (x, y): march in from the front until we reach a foliage blob
+  const surfaceZ = (x, y) => {
+    const p = V(x, y, 9);
+    while (p.z > -3 && !crown.some(([c, r]) => p.distanceTo(c) < r * 0.97)) p.z -= 0.05;
+    return p.z;
+  };
+  // a winding route across the crown that dips in and out of the leaves
+  const pts = [];
+  for (let i = 0; i <= 26; i++) {
+    const u = i / 26, x = lerp(-6.4, 6.4, u);
+    const y = CROWN_C.y + 0.4 + Math.sin(u * Math.PI * 2.2 + 0.6) * 1.9 + Math.sin(u * Math.PI) * 0.8;
+    const weave = Math.sin(u * Math.PI * 7) * 0.5; // + out in front of the leaves, - tucked behind them
+    pts.push(V(x, y, surfaceZ(x, y) + 0.85 + weave));
+  }
+  const path = new THREE.CatmullRomCurve3(pts), L = path.getLength();
+  const N = 70, GAP = 0.15, SPEED = 1.7, EVERY = 35, FIRST = 9;
+  const body = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.05 }), N);
+  const c1 = new THREE.Color("#2f6b2a"), c2 = new THREE.Color("#c9b13a"), c3 = new THREE.Color("#1d3f1c");
+  for (let i = 0; i < N; i++) body.setColorAt(i, i % 6 === 0 ? c2 : i % 6 === 3 ? c3 : c1); // banded scales
+  body.instanceColor.needsUpdate = true; body.castShadow = true; body.frustumCulled = false;
+  scene.add(body);
+  const head = new THREE.Group();
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshStandardMaterial({ color: c1, roughness: 0.4 }));
+  skull.scale.set(0.3, 0.21, 0.44); head.add(skull);
+  const eyeMat = new THREE.MeshStandardMaterial({ color: "#f5d020", emissive: "#6a4a00", roughness: 0.2 });
+  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), eyeMat); e.position.set(sx * 0.19, 0.1, 0.17); head.add(e); }
+  const tongue = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.015, 0.3), new THREE.MeshStandardMaterial({ color: "#c41e2a" }));
+  tongue.position.set(0, -0.03, 0.52); head.add(tongue);
+  scene.add(head);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), ahead = new THREE.Vector3(), up = V(0, 1, 0);
+  const hide = () => { body.visible = head.visible = false; };
+  hide();
+  return (t) => {
+    const run = (L + N * GAP) / SPEED;                 // seconds for one crossing
+    const k = t - FIRST; if (k < 0) return hide();
+    const local = k % EVERY; if (local > run) return hide();
+    const d = local * SPEED;                            // distance the head has travelled
+    body.visible = head.visible = true;
+    for (let i = 0; i < N; i++) {
+      const s = d - i * GAP;
+      const r = i < 4 ? 0.19 + i * 0.015 : 0.25 * Math.min(1, (N - i) / (N * 0.55)) + 0.02; // neck, body, tapering tail
+      if (s < 0 || s > L) { m.makeScale(0, 0, 0); body.setMatrixAt(i, m); continue; }
+      path.getPointAt(s / L, pos);
+      pos.y += Math.sin(s * 3.2 - t * 5) * 0.06;        // a little ripple through the coils
+      m.compose(pos, q.identity(), sc.setScalar(r)); body.setMatrixAt(i, m);
+    }
+    body.instanceMatrix.needsUpdate = true;
+    if (d > L) { head.visible = false; return; }
+    path.getPointAt(Math.min(1, d / L), pos); pos.y += Math.sin(d * 3.2 - t * 5) * 0.06;
+    path.getPointAt(Math.min(1, (d + 0.2) / L), ahead);
+    if (d + 0.2 > L) ahead.copy(pos).add(path.getTangentAt(1));
+    head.position.copy(pos);
+    m.lookAt(ahead, pos, up); head.quaternion.setFromRotationMatrix(m);
+    tongue.visible = Math.sin(t * 9) > 0.3;               // flicking tongue
+  };
+})();
+
 // ---------- Animation loop ----------
 const clock = new THREE.Clock(), tmp = new THREE.Vector3();
-let intro = 0;
+let intro = 1; // no automatic fly-in: the view starts where it rests
+camera.position.set(0, TARGET.y + 1.2, camDist * REST); camera.lookAt(TARGET);
 const titleEl = document.querySelector(".title");
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
@@ -823,11 +883,7 @@ function frame() {
     camera.lookAt(TARGET);
   } else {
     if (!controls.enabled && !busy) controls.enabled = true;
-    if (idle && !busy) { // drift gently from side to side when nobody is touching it
-      const sp = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-      sp.theta += (Math.sin(t * 0.12) * 0.12 - sp.theta) * 0.01;
-      camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(sp));
-    }
+    // (no automatic drifting: the view only moves when the visitor moves it)
     controls.update(dt);
     // fade the title away when you zoom in close, so it never covers the tree
     const dist = camera.position.distanceTo(controls.target);
@@ -837,6 +893,7 @@ function frame() {
   rippleTex.offset.y -= dt * 0.06;
   for (const c of clouds) { c.position.x += dt * 1.2; if (c.position.x > 220) c.position.x = -220; }
   for (const f of animals) f(t);
+  snake(t);
   const pp = pollen.geometry.attributes.position;
   for (let i = 0; i < pp.count; i++) {
     let y = pp.getY(i) + dt * 0.25; if (y > 14) y = 0;
