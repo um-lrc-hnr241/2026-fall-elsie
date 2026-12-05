@@ -62,3 +62,16 @@ body {
   .name { font-size: 1.15rem; }
   .back-garden { font-size: 1.05rem; }
 }
+
+/* ---------- Theme: stone and forest green ---------- */
+html, body { background: #F7F6F2; color: #222; }
+.gold-title { font-family: "Libre Caslon Text", Georgia, serif; font-weight: 400; color: #222; text-shadow: none; letter-spacing: 0.01em; }
+.title::after { content: ""; display: block; width: 40px; height: 1px; margin: 1rem auto 0; background: #2F4A3A; }
+.subtitle { font-family: "Lora", Georgia, serif; color: #4A4F4A; }
+.frame { border-color: #A8B5A0; }
+.photo { background-color: #ECEBE5; }
+.name { font-family: "Libre Caslon Text", Georgia, serif; font-weight: 400; font-size: 1.15rem; color: #222; }
+.portrait-frame:hover .frame, .portrait-frame:focus-visible .frame { border-color: #2F4A3A; box-shadow: 0 0 0 1px #2F4A3A; }
+.portrait-frame:hover .name, .portrait-frame:focus-visible .name { color: #2F4A3A; }
+.back-garden { font-family: "Inter", system-ui, sans-serif; font-weight: 500; font-size: 0.95rem; color: #2F4A3A; }
+.back-garden:hover, .back-garden:focus-visible { color: #222; text-decoration: underline; }

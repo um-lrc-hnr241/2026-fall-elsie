@@ -3,7 +3,7 @@
 (() => {
   // ---- portraits ----
   const people = window.PEOPLE || [];
-  const silhouette = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="38" r="17" fill="rgba(190,208,240,0.55)"/><path d="M18 96c3-20 16-31 32-31s29 11 32 31z" fill="rgba(190,208,240,0.55)"/></svg>`;
+  const silhouette = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="38" r="17" fill="rgba(168,181,160,0.9)"/><path d="M18 96c3-20 16-31 32-31s29 11 32 31z" fill="rgba(168,181,160,0.9)"/></svg>`;
   const frame = (p, i) => `
     <a class="portrait-frame" href="${p.page}" style="--i:${i}">
       <span class="frame"><span class="photo" ${p.photo ? `style="background-image:url('earth/${p.photo}')"` : ""}>${p.photo ? "" : silhouette}</span></span>

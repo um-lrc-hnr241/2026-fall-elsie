@@ -177,3 +177,33 @@ body.navy .pager a:hover, body.navy .pager a:focus-visible { background: rgba(25
 body.navy .pager strong { color: #f3e6c4; }
 body.navy .pager small { color: #c9a24a; }
 body.navy .site-footer { background: #081128; border-top: 1px solid rgba(217, 180, 90, 0.18); }
+
+/* ---------- Theme: stone and forest green ---------- */
+:root {
+  --ink: #222; --ink-soft: #4A4F4A; --muted: #8A8F86; --green: #2F4A3A; --gold: #2F4A3A; --gold-deep: #2F4A3A;
+  --cream: #F7F6F2; --paper: #FBFAF7; --rule: #E2E0D8; --sage: #A8B5A0;
+  --serif-display: "Libre Caslon Text", Georgia, serif; --serif-body: "Lora", Georgia, serif; --mono: "Inter", system-ui, sans-serif;
+}
+body { background: var(--cream); color: var(--ink); }
+.progress { background: var(--green); }
+.kicker { color: var(--green); font-weight: 500; }
+.hero h1 { font-weight: 400; color: #222; letter-spacing: -0.01em; }
+.hero h1 em { font-weight: 400; color: var(--green); }
+.dek { font-family: var(--serif-body); color: var(--ink-soft); }
+.meta { color: var(--ink-soft); }
+.meta span + span::before { color: var(--sage); }
+.hero-inner::after { background: var(--green); }
+.prose { font-family: var(--serif-body); font-size: 1.15rem; line-height: 1.8; color: #2B2E29; }
+.prose h2 { font-weight: 400; }
+.prose blockquote { border-left-color: var(--sage); font-family: var(--serif-body); }
+.end-mark { color: var(--sage); }
+.pager a { border-color: var(--rule); }
+.pager a:hover, .pager a:focus-visible { border-color: var(--green); background: #fff; }
+.pager small { color: var(--green); }
+.pager strong { font-weight: 400; }
+.site-footer { background: var(--green); color: rgba(247, 246, 242, 0.75); }
+.site-footer a { color: #F7F6F2; }
+.portrait { background-color: #ECEBE5; box-shadow: none; border-color: var(--sage); }
+.section-label { color: var(--green); }
+.advisors li { background: #fff; border-color: var(--rule); }
+.advisors strong { font-weight: 400; }
