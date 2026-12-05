@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Cinzel:wght@500;700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../nav.css?v=3" />
-  <link rel="stylesheet" href="garden3d.css?v=7" />
+  <link rel="stylesheet" href="garden3d.css?v=9" />
   <script type="importmap">
     {
       "imports": {
@@ -42,15 +42,10 @@
     <div id="scene" aria-hidden="true"></div>
     <div id="labels"></div>
     <header class="title">
-      <!-- a parchment scroll that unrolls with the title -->
-      <div class="scroll" aria-hidden="false">
-        <span class="rod left"></span>
-        <div class="paper"><h1>The Garden of Eden</h1></div>
-        <span class="rod right"></span>
-      </div>
+      <h1 class="gold-title">The Garden of Eden</h1>
     </header>
     <p class="hint" id="hint">Drag to look around · scroll or pinch to zoom a little</p>
-    <button class="sound" id="sound" aria-pressed="true">🔊 Sound on</button>
+    <button class="sound" id="sound" aria-pressed="true">Sound on</button>
     <div class="loading" id="loading">The garden is growing…</div>
     <div class="flash" id="flash" aria-hidden="true"></div>
   </section>
@@ -65,6 +60,6 @@
   </section>
 
   <script type="module" src="garden3d.js?v=43"></script>
-  <script type="module" src="sound.js?v=3"></script>
+  <script type="module" src="sound.js?v=4"></script>
 </body>
 </html>

@@ -84,14 +84,14 @@ function start() {
 function setOn(v) {
   on = v;
   try { localStorage.setItem("eden-sound", on ? "on" : "off"); } catch (e) {}
-  btn.textContent = on ? "🔊 Sound on" : "🔈 Sound off";
+  btn.textContent = on ? "Sound on" : "Sound off";
   btn.setAttribute("aria-pressed", String(on));
   if (!ctx) return;
   if (on) ctx.resume();
   master.gain.setTargetAtTime(on ? 0.7 : 0, ctx.currentTime, 0.6); // gentle fade in/out
 }
 
-btn.textContent = on ? "🔊 Sound on" : "🔈 Sound off";
+btn.textContent = on ? "Sound on" : "Sound off";
 btn.addEventListener("click", (e) => { e.stopPropagation(); if (!started) start(); setOn(!on); });
 const kick = (e) => {
   if (e.target === btn) return; // the button handles itself
