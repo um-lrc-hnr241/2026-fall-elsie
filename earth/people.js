@@ -6,10 +6,10 @@
 //  page   = their personal page in the people/ folder
 // =============================================================
 window.PEOPLE = [
-  { name: "Person 1", photo: "", page: "people/person-1.html" },
-  { name: "Person 2", photo: "", page: "people/person-2.html" },
-  { name: "Person 3", photo: "", page: "people/person-3.html" },
-  { name: "Person 4", photo: "", page: "people/person-4.html" },
-  { name: "Person 5", photo: "", page: "people/person-5.html" },
-  { name: "Person 6", photo: "", page: "people/person-6.html" },
+  { name: "Haneen Awada", photo: "", page: "people/person-1.html" },
+  { name: "Fiona Fountain", photo: "", page: "people/person-2.html" },
+  { name: "Elainie Theodorou", photo: "", page: "people/person-3.html" },
+  { name: "Grace Kim", photo: "", page: "people/person-4.html" },
+  { name: "Saanvi Duruvasan", photo: "", page: "people/person-5.html" },
+  { name: "Surya Biju Nambiar", photo: "", page: "people/person-6.html" },
 ];
