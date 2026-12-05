@@ -805,7 +805,7 @@ window.addEventListener("resize", () => {
   if (earth.classList.contains("shown")) window.scrollTo(0, earth.offsetTop);
 });
 
-// ---------- The serpent: every ~35 s a snake slithers through the great tree's foliage ----------
+// ---------- The serpent: every ~35 s a brief glimpse of a dark snake slipping through the great tree's leaves ----------
 const snake = (() => {
   // the front surface of the crown at (x, y): march in from the front until we reach a foliage blob
   const surfaceZ = (x, y) => {
@@ -813,28 +813,27 @@ const snake = (() => {
     while (p.z > -3 && !crown.some(([c, r]) => p.distanceTo(c) < r * 0.97)) p.z -= 0.05;
     return p.z;
   };
-  // a winding route across the crown that dips in and out of the leaves
+  // a short arc: it slides out of the leaves at the upper right of the crown, then back in
   const pts = [];
-  for (let i = 0; i <= 26; i++) {
-    const u = i / 26, x = lerp(-6.4, 6.4, u);
-    const y = CROWN_C.y + 0.4 + Math.sin(u * Math.PI * 2.2 + 0.6) * 1.9 + Math.sin(u * Math.PI) * 0.8;
-    const weave = Math.sin(u * Math.PI * 7) * 0.5; // + out in front of the leaves, - tucked behind them
-    pts.push(V(x, y, surfaceZ(x, y) + 0.85 + weave));
+  for (let i = 0; i <= 12; i++) {
+    const u = i / 12, x = lerp(2.4, 5.2, u);
+    const y = 12.4 - u * 0.9 + Math.sin(u * Math.PI * 2) * 0.25;
+    pts.push(V(x, y, surfaceZ(x, y) - 0.5 + Math.sin(u * Math.PI) * 1.25)); // hidden at both ends, out in the open in the middle
   }
   const path = new THREE.CatmullRomCurve3(pts), L = path.getLength();
-  const N = 70, GAP = 0.15, SPEED = 1.7, EVERY = 35, FIRST = 9;
+  const N = 40, GAP = 0.13, SPEED = 1.1, EVERY = 35, FIRST = 9;
   const body = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.05 }), N);
-  const c1 = new THREE.Color("#2f6b2a"), c2 = new THREE.Color("#c9b13a"), c3 = new THREE.Color("#1d3f1c");
-  for (let i = 0; i < N; i++) body.setColorAt(i, i % 6 === 0 ? c2 : i % 6 === 3 ? c3 : c1); // banded scales
+  const c1 = new THREE.Color("#173a1a"), c2 = new THREE.Color("#1f4a22"), c3 = new THREE.Color("#0f2a12");
+  for (let i = 0; i < N; i++) body.setColorAt(i, i % 4 === 0 ? c2 : i % 4 === 2 ? c3 : c1); // subtle dark-green scales
   body.instanceColor.needsUpdate = true; body.castShadow = true; body.frustumCulled = false;
   scene.add(body);
   const head = new THREE.Group();
   const skull = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshStandardMaterial({ color: c1, roughness: 0.4 }));
-  skull.scale.set(0.3, 0.21, 0.44); head.add(skull);
-  const eyeMat = new THREE.MeshStandardMaterial({ color: "#f5d020", emissive: "#6a4a00", roughness: 0.2 });
-  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), eyeMat); e.position.set(sx * 0.19, 0.1, 0.17); head.add(e); }
+  skull.scale.set(0.24, 0.17, 0.36); head.add(skull);
+  const eyeMat = new THREE.MeshStandardMaterial({ color: "#c9a23a", emissive: "#2a1c00", roughness: 0.2 });
+  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), eyeMat); e.position.set(sx * 0.15, 0.08, 0.14); head.add(e); }
   const tongue = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.015, 0.3), new THREE.MeshStandardMaterial({ color: "#c41e2a" }));
-  tongue.position.set(0, -0.03, 0.52); head.add(tongue);
+  tongue.position.set(0, -0.03, 0.42); head.add(tongue);
   scene.add(head);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), ahead = new THREE.Vector3(), up = V(0, 1, 0);
   const hide = () => { body.visible = head.visible = false; };
@@ -847,7 +846,7 @@ const snake = (() => {
     body.visible = head.visible = true;
     for (let i = 0; i < N; i++) {
       const s = d - i * GAP;
-      const r = i < 4 ? 0.19 + i * 0.015 : 0.25 * Math.min(1, (N - i) / (N * 0.55)) + 0.02; // neck, body, tapering tail
+      const r = i < 4 ? 0.16 + i * 0.012 : 0.2 * Math.min(1, (N - i) / (N * 0.55)) + 0.02; // neck, body, tapering tail
       if (s < 0 || s > L) { m.makeScale(0, 0, 0); body.setMatrixAt(i, m); continue; }
       path.getPointAt(s / L, pos);
       pos.y += Math.sin(s * 3.2 - t * 5) * 0.06;        // a little ripple through the coils
