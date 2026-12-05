@@ -1,8 +1,8 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { background: #050a18; }
+html { background: #060c1e; }
 body {
   min-height: 100vh; color: #fff; font-family: "Cormorant Garamond", Georgia, serif;
-  background: radial-gradient(ellipse at 50% 55%, #1c3f6e 0%, #0d1f3c 45%, #050a18 100%) fixed;
+  background: radial-gradient(ellipse at 50% 52%, #13254a 0%, #0a1630 50%, #060c1e 100%) fixed;
 }
 #stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
@@ -24,7 +24,7 @@ body {
 .column.left .portrait-frame:nth-child(2) { transform: translateX(-2.2rem); }
 .column.right .portrait-frame:nth-child(2) { transform: translateX(2.2rem); }
 
-.globe { width: 100%; aspect-ratio: 1; filter: drop-shadow(0 0 40px rgba(120, 190, 255, 0.35)); }
+.globe { width: 100%; aspect-ratio: 1; filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.55)); }
 .globe svg { width: 100%; height: 100%; display: block; }
 
 .portrait-frame { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; text-decoration: none; color: #fff; transition: transform 0.25s; }
@@ -36,7 +36,7 @@ body {
 }
 .photo {
   display: grid; place-items: end center; width: 100%; height: 100%; overflow: hidden;
-  background: linear-gradient(180deg, #a9c6d8, #6c8ea6) center / cover; box-shadow: inset 0 0 0 2px rgba(60, 40, 5, 0.6);
+  background: linear-gradient(180deg, #2a416f, #142650) center / cover; box-shadow: inset 0 0 0 2px rgba(60, 40, 5, 0.6);
 }
 .photo[style] { background-size: cover; background-position: center; }
 .photo svg { width: 92%; }
@@ -67,3 +67,9 @@ body {
   .name { font-size: 1.15rem; }
   .back-garden { font-size: 1.05rem; }
 }
+
+/* navy navigation bar on this page */
+.navbar { background: rgba(8, 16, 38, 0.82); border-bottom-color: rgba(217, 180, 90, 0.22); }
+.navbar .brand b { color: #f3e6c4; }
+.navbar a.link { color: rgba(225, 232, 248, 0.78); }
+.navbar a.link:hover, .navbar a.link[aria-current="page"] { color: #fff; }

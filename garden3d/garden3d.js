@@ -805,64 +805,6 @@ window.addEventListener("resize", () => {
   if (earth.classList.contains("shown")) window.scrollTo(0, earth.offsetTop);
 });
 
-// ---------- The serpent: every ~35 s a brief glimpse of a dark snake slipping through the great tree's leaves ----------
-const snake = (() => {
-  // the front surface of the crown at (x, y): march in from the front until we reach a foliage blob
-  const surfaceZ = (x, y) => {
-    const p = V(x, y, 9);
-    while (p.z > -3 && !crown.some(([c, r]) => p.distanceTo(c) < r * 0.97)) p.z -= 0.05;
-    return p.z;
-  };
-  // a short arc: it slides out of the leaves at the upper right of the crown, then back in
-  const pts = [];
-  for (let i = 0; i <= 12; i++) {
-    const u = i / 12, x = lerp(2.4, 5.2, u);
-    const y = 12.4 - u * 0.9 + Math.sin(u * Math.PI * 2) * 0.25;
-    pts.push(V(x, y, surfaceZ(x, y) - 0.5 + Math.sin(u * Math.PI) * 1.25)); // hidden at both ends, out in the open in the middle
-  }
-  const path = new THREE.CatmullRomCurve3(pts), L = path.getLength();
-  const R = 0.14, LEN = 3.2, SPEED = 1.0, EVERY = 35, FIRST = 9;   // one even thickness all the way along
-  const skin = new THREE.MeshStandardMaterial({ color: "#173a1a", roughness: 0.38, metalness: 0.05 });
-  const c1 = skin.color;
-  const body = new THREE.Mesh(new THREE.BufferGeometry(), skin); body.castShadow = true; body.frustumCulled = false;
-  scene.add(body);
-  const tail = new THREE.Mesh(new THREE.SphereGeometry(R, 14, 10), skin); scene.add(tail); // rounds off the end
-  const head = new THREE.Group();
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshStandardMaterial({ color: c1, roughness: 0.4 }));
-  skull.scale.set(R * 1.05, R * 0.85, R * 1.9); head.add(skull);
-  const eyeMat = new THREE.MeshStandardMaterial({ color: "#c9a23a", emissive: "#2a1c00", roughness: 0.2 });
-  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), eyeMat); e.position.set(sx * R * 0.72, R * 0.45, R * 0.85); head.add(e); }
-  const tongue = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.01, 0.18), new THREE.MeshStandardMaterial({ color: "#c41e2a" }));
-  tongue.position.set(0, -0.02, R * 2.1); head.add(tongue);
-  scene.add(head);
-  const m = new THREE.Matrix4(), pos = new THREE.Vector3(), ahead = new THREE.Vector3(), up = V(0, 1, 0);
-  const at = (d, t, out) => { path.getPointAt(THREE.MathUtils.clamp(d / L, 0, 1), out); out.y += Math.sin(d * 2.4 - t * 3) * 0.04; return out; };
-  const hide = () => { body.visible = head.visible = tail.visible = false; };
-  hide();
-  return (t) => {
-    const run = (L + LEN) / SPEED;
-    const k = t - FIRST; if (k < 0) return hide();
-    const local = k % EVERY; if (local > run) return hide();
-    const d = local * SPEED;                              // where the head is along the route
-    const s0 = Math.max(0, d - LEN), s1 = Math.min(L, d);  // the part of the body that is on the route
-    if (s1 - s0 < 0.05) return hide();
-    const pts = [];
-    for (let i = 0; i <= 24; i++) pts.push(at(lerp(s1, s0, i / 24), t, new THREE.Vector3()));
-    body.geometry.dispose();
-    body.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, R, 12, false);
-    body.visible = tail.visible = true;
-    tail.position.copy(pts[24]);
-    head.visible = d <= L;
-    if (head.visible) {
-      at(d, t, pos); at(d + 0.15, t, ahead);
-      if (d + 0.15 > L) ahead.copy(pos).add(path.getTangentAt(1));
-      head.position.copy(pos);
-      m.lookAt(ahead, pos, up); head.quaternion.setFromRotationMatrix(m);
-      tongue.visible = Math.sin(t * 9) > 0.5;
-    }
-  };
-})();
-
 // ---------- Animation loop ----------
 const clock = new THREE.Clock(), tmp = new THREE.Vector3();
 let intro = 1; // no automatic fly-in: the view starts where it rests
@@ -892,7 +834,6 @@ function frame() {
   rippleTex.offset.y -= dt * 0.06;
   for (const c of clouds) { c.position.x += dt * 1.2; if (c.position.x > 220) c.position.x = -220; }
   for (const f of animals) f(t);
-  snake(t);
   const pp = pollen.geometry.attributes.position;
   for (let i = 0; i < pp.count; i++) {
     let y = pp.getY(i) + dt * 0.25; if (y > 14) y = 0;
