@@ -738,7 +738,7 @@ function pickApple(e) {
 }
 renderer.domElement.addEventListener("pointermove", (e) => {
   hovered = pickApple(e);
-  renderer.domElement.style.cursor = hovered ? "pointer" : "default";
+  renderer.domElement.classList.toggle("hot", !!hovered);
 });
 let downAt = null;
 renderer.domElement.addEventListener("pointerdown", (e) => (downAt = [e.clientX, e.clientY]));
@@ -798,7 +798,7 @@ function showEgg(g, x, y) {
   const hop = (now) => { const p = Math.min(1, (now - t0) / 500); g.position.y = (kind === "swan" ? g.position.y : y0) + Math.sin(p * Math.PI) * (kind === "horse" ? 0.5 : 0.6); if (p < 1) requestAnimationFrame(hop); else if (kind !== "swan") g.position.y = y0; };
   requestAnimationFrame(hop);
 }
-renderer.domElement.addEventListener("pointermove", (e) => { if (!hovered && pickCritter(e)) renderer.domElement.style.cursor = "pointer"; });
+renderer.domElement.addEventListener("pointermove", (e) => { if (!hovered && pickCritter(e)) renderer.domElement.classList.add("hot"); });
 renderer.domElement.addEventListener("click", (e) => {
   if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
   if (pickApple(e)) return;
