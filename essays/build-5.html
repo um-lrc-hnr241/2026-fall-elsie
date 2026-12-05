@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Build 5 | The Garden of Eden</title>
+  <title>Build 5 · Ascend</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../nav.css?v=2" />
-  <link rel="stylesheet" href="essay.css?v=8" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../nav.css?v=3" />
+  <link rel="stylesheet" href="article.css?v=2" />
 </head>
 <body>
   <nav class="navbar" aria-label="Main">
-    <a class="brand" href="../index.html">Ascend</a>
+    <a class="brand" href="../index.html"><b>Ascend</b><small>Honors 241 · Team Elsie</small></a>
     <ul>
       <li><a class="link" href="introduction.html">Introduction</a></li>
       <li><a class="link" href="build-3.html">Build 3</a></li>
@@ -22,30 +22,41 @@
       <li><a class="link" href="../earth.html">Earth</a></li>
     </ul>
   </nav>
-  <header class="title">
-    <div class="scroll">
-      <span class="rod"></span>
-      <div class="paper-band"><h1>Build 5</h1></div>
-      <span class="rod"></span>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="kicker">Build 5</p>
+      <h1>Build 5</h1>
+        <p class="dek">Essay coming soon</p>
+      <p class="meta"><span>Honors 241</span><span>Team Elsie</span><span data-reading-time></span></p>
     </div>
   </header>
-  <main>
-    <article class="sheet">
+
+  <main class="article">
+    <article class="paper prose">
       <!-- ===== Your essay goes here =====
+           Change the big title above (the <h1>) to your essay's title, and the kicker line to "Build 5".
            Each paragraph:   <p>...</p>
-           A heading:        <h2>...</h2> -->
+           A heading:        <h2>...</h2>
+           A quotation:      <blockquote>...</blockquote> -->
       <p class="placeholder">This is where the Build 5 essay goes. Replace this paragraph with your own writing.</p>
-      <p class="placeholder">Add more paragraphs below.</p>
       <!-- ===== End of essay ===== -->
-      <svg class="flourish" viewBox="0 0 160 18" aria-hidden="true">
-        <path d="M0 9 H62 M98 9 H160" stroke="#d9b45a" stroke-width="1.5"/>
-        <path d="M80 2 C86 2 88 7 88 9 C88 13 84 16 80 16 C76 16 72 13 72 9 C72 7 74 2 80 2 Z" fill="#c8322a" stroke="#7a1a14"/>
-        <path d="M80 2 C82 -1 86 -1 88 1" stroke="#4f9a2f" stroke-width="2" fill="none"/>
-      </svg>
+      <div class="end-mark" aria-hidden="true"><svg viewBox="0 0 120 16"><path d="M0 8 H46 M74 8 H120" stroke="currentColor" stroke-width="1"/><path d="M60 2 C65 2 67 6 67 8 C67 12 63 14 60 14 C57 14 53 12 53 8 C53 6 55 2 60 2 Z" fill="currentColor"/></svg></div>
     </article>
-    <p class="next"><a href="conclusion.html">Next: Conclusion →</a></p>
   </main>
-  <footer class="footer-art" role="img" aria-label="Painting of Adam and Eve in the Garden of Eden beneath the Tree of Knowledge"></footer>
-  <script src="scenery.js?v=1"></script>
+
+  <nav class="pager" aria-label="More pages">
+    <a class="prev" href="build-4.html"><small>← Previous</small><strong>Build 4</strong></a>
+    <a class="next" href="conclusion.html"><small>Next →</small><strong>Conclusion</strong></a>
+  </nav>
+
+  <div class="footer-art" role="img" aria-label="Painting of Adam and Eve in the Garden of Eden beneath the Tree of Knowledge"></div>
+  <footer class="site-footer">
+    <span>Ascend · Team Elsie · Honors 241 · Fall 2026</span>
+    <span><a href="../index.html">The Garden</a> &nbsp;·&nbsp; <a href="../earth.html">Earth</a></span>
+  </footer>
+
+  <script src="scenery.js?v=2"></script>
+  <script src="article.js?v=1"></script>
 </body>
 </html>

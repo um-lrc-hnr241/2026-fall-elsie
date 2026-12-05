@@ -3,7 +3,8 @@
   const NS = "http://www.w3.org/2000/svg";
   const layer = document.createElement("div");
   layer.className = "scenery"; layer.setAttribute("aria-hidden", "true");
-  document.body.prepend(layer);
+  const hero = document.querySelector(".hero");
+  hero ? hero.prepend(layer) : document.body.prepend(layer); // inside the header band when there is one
   let seed = 7;
   const r = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   const pick = (a) => a[Math.floor(r() * a.length)];
@@ -36,7 +37,7 @@
   }
   function place(s, x, w, h, depth) {
     s.style.left = x + "%"; s.style.width = w + "px"; s.style.height = h + "px";
-    s.style.bottom = (depth * 9) + "vh"; s.style.zIndex = 10 - depth;
+    s.style.bottom = (hero ? depth * 6 - 4 + "%" : depth * 9 + "vh"); s.style.zIndex = 10 - depth;
     s.style.opacity = 1 - depth * 0.18; s.style.filter = `saturate(${1 - depth * 0.15})`;
     layer.appendChild(s);
   }
