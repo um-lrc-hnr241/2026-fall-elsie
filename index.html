@@ -7,9 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,200;1,9..144,300&family=Lora:ital@0;1&family=Inter:wght@500&display=swap" rel="stylesheet" />
-  <link rel="preload" as="image" href="images/garden-painting.jpg" />
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="intro.css?v=9" />
+  <link rel="stylesheet" href="intro.css?v=10" />
 </head>
 <body>
   <main class="stage">
@@ -24,7 +23,7 @@
     document.getElementById("enter").addEventListener("click", () => {
       if (document.body.classList.contains("going")) return;
       document.body.classList.add("going");
-      setTimeout(() => { location.href = "garden.html"; }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 2300);
+      setTimeout(() => { location.href = "garden.html"; }, 650);
     });
   </script>
 </body>

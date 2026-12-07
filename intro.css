@@ -69,3 +69,7 @@ body.leaving .stage { transition: opacity 0.9s ease, filter 0.9s ease; opacity: 
 .going .flash { animation: none; opacity: 0; }
 .going .vision { animation: vision2 2.3s ease forwards; }
 @keyframes vision2 { 0% { opacity: 0; transform: scale(1.06); } 18% { opacity: 1; } 72% { opacity: 1; transform: scale(1.01); filter: none; } 100% { opacity: 1; transform: scale(1); filter: brightness(0.25) saturate(0.8); } }
+
+/* no painting: the title simply fades and the garden opens */
+.going .vision, .going .flash { animation: none; opacity: 0; }
+.going .stage { transition: opacity 0.6s ease, filter 0.6s ease; opacity: 0; filter: blur(3px); }

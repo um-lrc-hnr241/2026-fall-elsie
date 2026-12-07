@@ -266,3 +266,7 @@ h1 {
 /* the welcome starts from the deep teal the painting fades to, not white */
 .first-welcome { background: #0b1619; }
 @keyframes fw-reveal { from { background: #0b1619; } to { background: rgba(10, 22, 25, 0.35); } }
+
+/* the welcome starts from the title page's stone colour */
+.first-welcome { background: #F7F6F2; }
+@keyframes fw-reveal { from { background: #F7F6F2; } to { background: rgba(20, 36, 26, 0.28); } }
