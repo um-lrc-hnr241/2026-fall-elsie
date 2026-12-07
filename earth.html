@@ -9,7 +9,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="nav.css?v=13" />
-  <link rel="stylesheet" href="earth/earth2d.css?v=8" />
+  <link rel="stylesheet" href="earth/earth2d.css?v=10" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
   <!-- To change the six people (names, photos, pages), edit earth/people.js -->
@@ -29,11 +37,11 @@
   </nav>
   <header class="title">
     <h1 class="gold-title">Earth</h1>
-    <p class="subtitle">Choose a portrait to meet each of us</p>
+    <p class="subtitle">Turn the globe, then choose a portrait to meet each of us</p>
   </header>
   <main class="stage">
     <div class="column left" id="left"></div>
-    <div class="globe">
+    <div class="globe" id="globe3d" aria-label="A 3D globe you can drag to turn">
         <svg viewBox="0 0 400 400" role="img" aria-label="Line drawing of the Earth">
           <defs><clipPath id="ball"><circle cx="200" cy="200" r="172"/></clipPath></defs>
           <g clip-path="url(#ball)" fill="none" stroke="#2F4A3A" stroke-opacity="0.12" stroke-width="0.8"><ellipse cx="200" cy="200" rx="44.5" ry="172"/><ellipse cx="200" cy="200" rx="98.7" ry="172"/><ellipse cx="200" cy="200" rx="140.9" ry="172"/><ellipse cx="200" cy="200" rx="166.1" ry="172"/><line x1="114.0" y1="349.0" x2="286.0" y2="349.0"/><line x1="68.2" y1="310.6" x2="331.8" y2="310.6"/><line x1="38.4" y1="258.8" x2="361.6" y2="258.8"/><line x1="28.0" y1="200.0" x2="372.0" y2="200.0"/><line x1="38.4" y1="141.2" x2="361.6" y2="141.2"/><line x1="68.2" y1="89.4" x2="331.8" y2="89.4"/><line x1="114.0" y1="51.0" x2="286.0" y2="51.0"/><line x1="200" y1="28" x2="200" y2="372"/></g>
@@ -46,5 +54,6 @@
   <a class="back-garden" href="garden.html">← Back to the Garden</a>
   <script src="earth/people.js?v=2"></script>
   <script src="earth/earth2d.js?v=4"></script>
+  <script type="module" src="earth/globe3d.js?v=2"></script>
 </body>
 </html>
