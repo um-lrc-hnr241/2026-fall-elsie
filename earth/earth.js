@@ -186,6 +186,7 @@ const PINS = [
   { label: "Team Elsie", lat: 39, lon: -98, team: true, campus: true },
   { label: "Dig deeper", lat: 7, lon: 21, href: "dig.html" },
   { label: "Gallery", lat: 49, lon: 10, href: "gallery.html", gallery: true },
+  { label: "Library", lat: 36, lon: 100, href: "library.html", library: true },
 ];
 // a little Central Campus Classroom Building: limestone, a glass corner tower, copper-framed glass bays
 function campusBuilding() {
@@ -206,6 +207,27 @@ function campusBuilding() {
   for (let i = 0; i < 4; i++) box(0.04, 0.13, 0.004, 0.05 + i * 0.052, 0.085, 0.112, glass);   // tall glass bays
   for (let i = 0; i < 5; i++) box(0.008, 0.14, 0.012, 0.024 + i * 0.052, 0.085, 0.114, copper); // copper fins between them
   box(0.24, 0.01, 0.014, 0.128, 0.158, 0.114, beige);                   // frame across the top
+  return b;
+}
+// a little domed library: steps, a ring of columns, a drum with arched windows and a green copper dome
+function libraryBuilding() {
+  const b = new THREE.Group();
+  const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o });
+  const brick = M("#a8553a", { emissive: "#3a1a10", emissiveIntensity: 0.5 }), stone = M("#efe6d4", { emissive: "#7a7060", emissiveIntensity: 0.6 });
+  const dome = M("#5f9e86", { metalness: 0.3, roughness: 0.45, emissive: "#1d3a30", emissiveIntensity: 0.5 }), glass = M("#ffe1a0", { emissive: "#ffcf70", emissiveIntensity: 0.8 });
+  const cyl = (r, h, y, m, seg = 32) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); o.position.y = y; b.add(o); return o; };
+  cyl(0.19, 0.02, 0.01, stone); cyl(0.17, 0.02, 0.03, stone);                 // round steps
+  cyl(0.15, 0.012, 0.046, stone);
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, c = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.009, 0.1, 8), stone); c.position.set(Math.cos(a) * 0.135, 0.1, Math.sin(a) * 0.135); b.add(c); }
+  cyl(0.112, 0.1, 0.1, brick);                                                   // the reading room behind the columns
+  cyl(0.15, 0.014, 0.157, stone);                                                // the cornice
+  cyl(0.11, 0.05, 0.188, brick);                                                 // the drum
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, w = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.03, 0.004), glass);
+    w.position.set(Math.cos(a) * 0.111, 0.188, Math.sin(a) * 0.111); w.lookAt(Math.cos(a), 0.188, Math.sin(a)); b.add(w); }
+  const d = new THREE.Mesh(new THREE.SphereGeometry(0.11, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), dome); d.position.y = 0.213; b.add(d);
+  const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.03, 12), stone); lantern.position.y = 0.335; b.add(lantern);
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.014, 12, 8), M("#d9a640", { metalness: 0.7, roughness: 0.3 })); tip.position.y = 0.358; b.add(tip);
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(0.032, 0.06), M("#3a2c1c")); door.position.set(0, 0.08, 0.1125); b.add(door);
   return b;
 }
 // a little classical art gallery (steps, columns, a pediment roof), about the size of a country
@@ -240,7 +262,8 @@ const pins = PINS.map((d) => {
   const south = s2.sub(n.clone().multiplyScalar(n.dot(s2))).normalize(), east = new THREE.Vector3().crossVectors(n, south);
   g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(east, n, south));
   // an invisible anchor just above the surface; the twinkling star itself is drawn in the page
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), pinHeadMat); head.position.y = d.gallery || d.campus ? 0.62 : 0.06; head.visible = false; g.add(head);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), pinHeadMat); head.position.y = d.gallery || d.campus || d.library ? 0.62 : 0.06; head.visible = false; g.add(head);
+  if (d.library) { const bld = libraryBuilding(); bld.scale.setScalar(1.9); bld.rotation.x = 0.42; g.add(bld); g.userData.building = bld; }
   if (d.campus) { const bld = campusBuilding(); bld.scale.setScalar(1.9); bld.rotation.x = 0.42; g.add(bld); g.userData.building = bld; }
   if (d.gallery) { const bld = galleryBuilding(); bld.scale.setScalar(1.9); bld.rotation.x = 0.42; g.add(bld); bld.traverse((o) => { if (o.isMesh) o.userData.pin = true; }); g.userData.building = bld; }
   planet.add(g);

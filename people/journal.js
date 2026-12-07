@@ -1,6 +1,7 @@
 // Bound journals: press a cover and it zooms to the middle of the screen and opens.
 // Below the pages is a scrollable list of every entry. Entries live in people/journals.js
 (() => {
+  const PEOPLE_DIR = new URL(".", document.currentScript.src).href; // the people/ folder, from any page
   const C = ["blue", "purple", "yellow", "red", "green", "pink"];
   const ARCH = `<svg viewBox="0 0 44 52" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" aria-hidden="true"><path d="M6 50V22a16 16 0 0 1 32 0v28"/><path d="M10 50V22a12 12 0 0 1 24 0v28" stroke-width="0.6"/><path d="M4 50h36M22 46V34M22 39l-3-2M22 37l3-2"/><path d="M16 34c-3 0-4-2-3.6-4 .4-1.6 2-2.4 3.6-2 .6-2 2.4-3.4 6-3.4s5.4 1.4 6 3.4c1.6-.4 3.2.4 3.6 2 .4 2-.6 4-3.6 4z" fill="rgba(168,181,160,0.55)"/></svg>`;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -15,7 +16,7 @@
     const j = (window.JOURNALS || {})[id]; if (!j) return;
     const entries = j.entries || [], first = j.name.split(" ")[0], color = "p-" + C[(id - 1) % 6];
     const here = location.pathname.endsWith(`person-${id}.html`);
-    const pageLink = here ? "" : `<a class="jz-link" href="${location.pathname.includes("/people/") ? "" : "../people/"}person-${id}.html">Visit ${esc(first)}'s page →</a>`;
+    const pageLink = here ? "" : `<a class="jz-link" href="${PEOPLE_DIR}person-${id}.html">Visit ${esc(first)}'s page →</a>`;
     const ov = document.createElement("div");
     ov.className = `jz journal ${color}`; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", `${j.name}'s journal`);
     ov.innerHTML = `

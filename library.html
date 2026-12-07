@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Library | Ascend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="nav.css?v=13" />
+  <link rel="stylesheet" href="essays/article.css?v=27" />
+  <link rel="stylesheet" href="library.css?v=2" />
+</head>
+<body class="library-page">
+  <nav class="navbar" aria-label="Main">
+    <a class="brand" href="garden.html"><b>Ascend</b><small>Honors 241 · Team Elsie</small></a>
+    <ul>
+      <li><a class="link" href="essays/introduction.html">Introduction</a></li>
+      <li><a class="link" href="essays/build-1.html">Build 1</a></li>
+      <li><a class="link" href="essays/build-3.html">Build 3</a></li>
+      <li><a class="link" href="essays/build-4.html">Build 4</a></li>
+      <li><a class="link" href="essays/build-5.html">Build 5</a></li>
+      <li><a class="link" href="essays/conclusion.html">Conclusion</a></li>
+      <li><a class="link" href="essays/ideas.html">Ideas</a></li>
+      <li><a class="link" href="essays/journals.html">Journals</a></li>
+      <li><a class="link" href="earth.html">Earth</a></li>
+    </ul>
+  </nav>
+  <main class="library">
+    <div class="lib-window" aria-hidden="true"></div>
+    <header class="lib-title">
+      <h1>The Library</h1>
+      <p>Six journals kept through the semester. Take one down to read it.</p>
+    </header>
+    <div class="bookcase">
+      <div class="shelf" id="shelf-top"></div>
+      <div class="shelf" id="shelf-mid"></div>
+      <div class="shelf" id="shelf-low"></div>
+    </div>
+    <div class="lib-floor" aria-hidden="true"></div>
+    <a class="back" href="earth.html">← Back to Earth</a>
+  </main>
+  <!-- The journal entries live in people/journals.js -->
+  <script src="people/journals.js?v=1"></script>
+  <script src="people/journal.js?v=8"></script>
+  <script src="library.js?v=2"></script>
+</body>
+</html>
