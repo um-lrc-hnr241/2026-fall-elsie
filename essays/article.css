@@ -481,3 +481,9 @@ html.jz-lock, html.jz-lock body { overflow: hidden; }
 .prose .role { margin: 0 0 0.8rem; text-indent: 0 !important; font-family: var(--serif-display); font-size: 1.25rem; color: #222; }
 .prose .role span { display: block; margin-bottom: 0.15rem; font-family: var(--mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--green); }
 @media (max-width: 640px) { .prose .role { text-align: center; } }
+
+/* ---------- Fewer arch emblems: plain rules instead ---------- */
+.hero-arch, .hero-inner::before { display: none !important; }
+.hero-inner::after, .end-mark::before, .builds-intro::after { width: 64px; height: 1px; background: var(--green); opacity: 0.45; }
+.build-card[class*="p-"]::after, .build-card::after { display: none; }
+.section-label::before { display: none; }

@@ -3,27 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Build 5 · Ascend</title>
+  <title>Build 5</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../nav.css?v=13" />
-  <link rel="stylesheet" href="article.css?v=27" />
+  <link rel="stylesheet" href="../nav.css?v=15" />
+  <link rel="stylesheet" href="article.css?v=28" />
 </head>
 <body>
   <nav class="navbar" aria-label="Main">
-    <a class="brand" href="../garden.html"><b>Ascend</b><small>Honors 241 · Team Elsie</small></a>
-    <ul>
-      <li><a class="link" href="introduction.html">Introduction</a></li>
-      <li><a class="link" href="build-1.html">Build 1</a></li>
-      <li><a class="link" href="build-3.html">Build 3</a></li>
-      <li><a class="link" href="build-4.html">Build 4</a></li>
-      <li><a class="link" href="build-5.html" aria-current="page">Build 5</a></li>
-      <li><a class="link" href="conclusion.html">Conclusion</a></li>
-      <li><a class="link" href="ideas.html">Ideas</a></li>
-      <li><a class="link" href="journals.html">Journals</a></li>
-      <li><a class="link" href="../earth.html">Earth</a></li>
+    <a class="brand" href="../index.html">Team Elsie</a>
+    <ul class="menu">
+      <li class="has-sub">
+        <a class="link" href="../garden.html" aria-current="true">The Garden</a><button class="caret" type="button" aria-label="Show garden pages" onclick="this.parentNode.classList.toggle('open')"></button>
+        <ul class="sub">
+          <li><a href="../essays/introduction.html">Introduction</a></li>
+          <li><a href="../essays/build-1.html">Build 1</a></li>
+          <li><a href="../essays/build-3.html">Build 3</a></li>
+          <li><a href="../essays/build-4.html">Build 4</a></li>
+          <li><a href="../essays/build-5.html" aria-current="page">Build 5</a></li>
+          <li><a href="../essays/conclusion.html">Conclusion</a></li>
+          <li><a href="../essays/ideas.html">Map of Ideas</a></li>
+          <li><a href="../essays/journals.html">Journals</a></li>
+        </ul>
+      </li>
+      <li class="has-sub">
+        <a class="link" href="../earth.html">Earth</a><button class="caret" type="button" aria-label="Show earth pages" onclick="this.parentNode.classList.toggle('open')"></button>
+        <ul class="sub">
+          <li><a href="../classroom.html">Team Elsie</a></li>
+          <li><a href="../gallery.html">Gallery</a></li>
+          <li><a href="../library.html">Library</a></li>
+          <li><a href="../dig.html">Dig Deeper</a></li>
+        </ul>
+      </li>
     </ul>
   </nav>
 

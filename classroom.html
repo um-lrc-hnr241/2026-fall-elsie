@@ -3,26 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Team Elsie | Ascend</title>
+  <title>Team Elsie</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="nav.css?v=13" />
-  <link rel="stylesheet" href="classroom.css?v=1" />
+  <link rel="stylesheet" href="nav.css?v=15" />
+  <link rel="stylesheet" href="classroom.css?v=3" />
 </head>
 <body class="classroom-page">
   <nav class="navbar" aria-label="Main">
-    <a class="brand" href="garden.html"><b>Ascend</b><small>Honors 241 · Team Elsie</small></a>
-    <ul>
-      <li><a class="link" href="essays/introduction.html">Introduction</a></li>
-      <li><a class="link" href="essays/build-1.html">Build 1</a></li>
-      <li><a class="link" href="essays/build-3.html">Build 3</a></li>
-      <li><a class="link" href="essays/build-4.html">Build 4</a></li>
-      <li><a class="link" href="essays/build-5.html">Build 5</a></li>
-      <li><a class="link" href="essays/conclusion.html">Conclusion</a></li>
-      <li><a class="link" href="essays/ideas.html">Ideas</a></li>
-      <li><a class="link" href="essays/journals.html">Journals</a></li>
-      <li><a class="link" href="earth.html">Earth</a></li>
+    <a class="brand" href="index.html">Team Elsie</a>
+    <ul class="menu">
+      <li class="has-sub">
+        <a class="link" href="garden.html">The Garden</a><button class="caret" type="button" aria-label="Show garden pages" onclick="this.parentNode.classList.toggle('open')"></button>
+        <ul class="sub">
+          <li><a href="essays/introduction.html">Introduction</a></li>
+          <li><a href="essays/build-1.html">Build 1</a></li>
+          <li><a href="essays/build-3.html">Build 3</a></li>
+          <li><a href="essays/build-4.html">Build 4</a></li>
+          <li><a href="essays/build-5.html">Build 5</a></li>
+          <li><a href="essays/conclusion.html">Conclusion</a></li>
+          <li><a href="essays/ideas.html">Map of Ideas</a></li>
+          <li><a href="essays/journals.html">Journals</a></li>
+        </ul>
+      </li>
+      <li class="has-sub">
+        <a class="link" href="earth.html" aria-current="true">Earth</a><button class="caret" type="button" aria-label="Show earth pages" onclick="this.parentNode.classList.toggle('open')"></button>
+        <ul class="sub">
+          <li><a href="classroom.html" aria-current="page">Team Elsie</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="library.html">Library</a></li>
+          <li><a href="dig.html">Dig Deeper</a></li>
+        </ul>
+      </li>
     </ul>
   </nav>
 
@@ -30,20 +43,16 @@
     <div class="ceiling" aria-hidden="true"><i></i><i></i><i></i></div>
     <section class="wall">
       <div class="panel-left" aria-hidden="true">
-        <div class="side-screen"><span>Team Elsie</span></div>
         <div class="clock"><i class="h"></i><i class="m"></i></div>
       </div>
       <div class="screen">
         <div class="screen-inner">
-          <svg class="screen-arch" viewBox="0 0 22 26" aria-hidden="true"><path d="M3 25V11a8 8 0 0 1 16 0v14M2 25h18" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"/><circle cx="11" cy="15" r="3.4" fill="currentColor" opacity="0.45"/><path d="M11 25v-7" stroke="currentColor" stroke-width="0.9"/></svg>
           <h1>Team Elsie</h1>
           <p>Six minds, one garden. Take a seat to meet someone.</p>
         </div>
         <span class="screen-led" aria-hidden="true"></span>
       </div>
       <div class="panel-right" aria-hidden="true">
-        <div class="door"><span class="door-glass"></span><span class="door-handle"></span></div>
-        <div class="room-sign">CCCB<br><b>1016</b></div>
       </div>
       <div class="rail" aria-hidden="true"></div>
     </section>
@@ -51,9 +60,8 @@
       <div class="seats back" id="back"></div>
       <div class="table" aria-hidden="true">
         <div class="table-top">
-          <span class="laptop l1"></span><span class="notebook n1"></span><span class="mug"></span>
-          <span class="puck"></span><span class="cable"></span>
-          <span class="laptop l2"></span><span class="notebook n2"></span><span class="apple"></span>
+          <span class="notebook n1"></span><span class="mug"></span>
+          <span class="notebook n2"></span>
         </div>
         <div class="table-edge"></div>
         <div class="table-legs"><i></i><i></i></div>

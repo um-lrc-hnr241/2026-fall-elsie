@@ -139,3 +139,19 @@ body.classroom-page { margin: 0; background: #d9d6cf; overflow-x: hidden; }
   .chair { width: 72px; } .seats.back .chair { width: 64px; }
   .table-top { height: 110px; }
 }
+
+/* ---------- A plainer, more generic room ---------- */
+/* a simple rectangular table with a soft wood top */
+.table-top { height: 130px; clip-path: none; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #e6d6b8, #dcc9a6); box-shadow: inset 0 0 0 1px rgba(120, 90, 50, 0.12); }
+.table-edge { height: 10px; background: #c4ad86; border-radius: 0 0 6px 6px; }
+.table-legs i { background: #8f8a80; }
+.notebook.n1 { left: 26%; top: 34%; transform: rotate(-6deg); }
+.notebook.n2 { right: 26%; top: 30%; transform: rotate(7deg); }
+.mug { left: 60%; top: 52%; }
+/* chairs in a neutral fabric */
+.chair-back { background: linear-gradient(180deg, #4b514d, #3a3f3c); border-color: #2f3431; }
+.chair-seat { background: linear-gradient(180deg, #6b726d, #555b57); }
+
+/* the wall keeps only the big screen and a clock, set high on the left */
+.panel-left { align-self: start; justify-content: flex-start; }
+.clock { width: 64px; height: 64px; margin-top: -0.6rem; }

@@ -65,3 +65,28 @@
 }
 .navbar a.link:hover::after, .navbar a.link[aria-current="page"]::after { transform: none; clip-path: inset(0 0 0 0); }
 
+
+/* ---------- Two-item navigation: The Garden and Earth, each opening a menu ---------- */
+.navbar .brand { font-family: "Libre Caslon Text", Georgia, serif; font-size: 1.15rem; letter-spacing: 0.02em; color: #222; }
+.navbar .brand b::before { content: none; }
+.navbar ul.menu { display: flex; gap: 0.6rem; margin: 0 0 0 auto; padding: 0; overflow: visible; -webkit-mask: none; mask: none; }
+.navbar .has-sub { position: relative; display: flex; align-items: center; }
+.navbar .has-sub > a.link { font-family: "Libre Caslon Text", Georgia, serif; font-size: 1rem; font-weight: 400; letter-spacing: 0.02em; padding-right: 0.3rem; }
+.navbar .has-sub > a.link[aria-current]::after { clip-path: inset(0 0 0 0); }
+.navbar .caret { width: 22px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; color: #4A4F4A; }
+.navbar .caret::before { content: ""; display: block; width: 6px; height: 6px; margin: 0 auto; border-right: 1.3px solid currentColor; border-bottom: 1.3px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 0.25s ease; }
+.navbar .sub { position: absolute; top: 100%; right: 0; min-width: 190px; list-style: none; margin: 0; padding: 0.45rem;
+  background: rgba(250, 249, 246, 0.98); border: 1px solid #E2E0D8; border-radius: 10px; box-shadow: 0 18px 36px -18px rgba(30, 40, 30, 0.35);
+  opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s; }
+.navbar .sub::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; } /* keeps the menu open while the pointer moves down */
+.navbar .has-sub:hover .sub, .navbar .has-sub:focus-within .sub, .navbar .has-sub.open .sub { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.navbar .has-sub:hover .caret::before, .navbar .has-sub.open .caret::before { transform: translateY(1px) rotate(225deg); }
+.navbar .sub a { display: block; padding: 0.5rem 0.75rem; border-radius: 6px; text-decoration: none; white-space: nowrap; font-size: 0.88rem; font-weight: 500; color: #3f4540; transition: background 0.15s, color 0.15s; }
+.navbar .sub a:hover, .navbar .sub a:focus-visible { background: rgba(47, 74, 58, 0.08); color: #1f3a2a; outline: none; }
+.navbar .sub a[aria-current="page"] { color: #1f3a2a; font-weight: 600; box-shadow: inset 2px 0 0 #2F4A3A; }
+@media (max-width: 760px) {
+  .navbar .has-sub > a.link { font-size: 0.92rem; padding: 0.5rem 0.2rem 0.5rem 0.5rem; }
+  .navbar .sub { right: -0.5rem; }
+}
+.navbar ul.sub { display: block; overflow: visible; gap: 0; }
+.navbar .sub { background: #faf9f6; }

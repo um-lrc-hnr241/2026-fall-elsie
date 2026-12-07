@@ -8,12 +8,12 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 // ---------- The fruit (edit names and links here) ----------
 // x / y = where the apple sits on the front of the big tree's crown.
 const FRUIT = [ // in reading order, sweeping clockwise up and over the tree
-  { label: "Introduction", href: "../essays/introduction.html", x: -3.0, y: 10.2 },
-  { label: "Build 1", href: "../essays/build-1.html", x: -3.3, y: 12.0 },
-  { label: "Build 3", href: "../essays/build-3.html", x: -1.7, y: 13.4 },
-  { label: "Build 4", href: "../essays/build-4.html", x: 0.3, y: 14.3 },
-  { label: "Build 5", href: "../essays/build-5.html", x: 2.3, y: 13.3 },
-  { label: "Conclusion", href: "../essays/conclusion.html", x: 3.3, y: 11.4 },
+  { label: "Introduction", href: "../essays/introduction.html", x: -3.35, y: 10.9 },
+  { label: "Build 1", href: "../essays/build-1.html", x: -2.8, y: 12.8 },
+  { label: "Build 3", href: "../essays/build-3.html", x: -1.2, y: 13.9 },
+  { label: "Build 4", href: "../essays/build-4.html", x: 1.15, y: 14.5 },
+  { label: "Build 5", href: "../essays/build-5.html", x: 2.95, y: 13.1 },
+  { label: "Conclusion", href: "../essays/conclusion.html", x: 3.6, y: 11.05 },
 ];
 const FORBIDDEN = { label: "The Forbidden Fruit", x: 1.0, y: 8.7 };
 FRUIT.forEach((f) => (f.href = new URL(f.href, import.meta.url).href)); // links work from any page
@@ -442,7 +442,7 @@ const crown = [];
     shape.moveTo(0, 0); shape.bezierCurveTo(0.42, 0.15, 0.38, 0.75, 0, 1); shape.bezierCurveTo(-0.38, 0.75, -0.42, 0.15, 0, 0);
     const leafGeo = new THREE.ShapeGeometry(shape, 5);
     const spots = [];
-    const nearApple = (p) => p.z > -1.5 && [...FRUIT, FORBIDDEN].some((f) => Math.hypot(p.x - f.x, p.y - f.y) < (f === FORBIDDEN ? 1.8 : 1.75));
+    const nearApple = (p) => p.z > -1.5 && [...FRUIT, FORBIDDEN].some((f) => Math.hypot(p.x - f.x, p.y - f.y) < (f === FORBIDDEN ? 1.8 : 0.95)); // a few leaves overlap the apples' edges so they look tucked in
     for (let i = 0; i < 4800; i++) {
       const [c, r] = crown[Math.floor(rb() * crown.length)];
       const dir = V(rb() - 0.5, rb() - 0.35, rb() - 0.5).normalize();
@@ -533,7 +533,7 @@ function makeApple(f, golden) {
     if (!blocked) break;
     front += 0.1;
   }
-  g.position.set(f.x, f.y, front); // sits in front of the foliage so it's always fully visible
+  g.position.set(f.x, f.y, golden ? front : front - r * 0.7); // nestled a little into the leaves
   scene.add(g);
   const hit = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 8), hitMat); g.add(hit);
   if (golden) {
@@ -719,12 +719,42 @@ for (let i = 0; i < 10; i++) butterfly(i);
 
 // floating pollen
 const pollen = (() => {
-  const n = 110, pos = new Float32Array(n * 3);
+  const n = 170, pos = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) pos.set([(rand() - 0.5) * 50, rand() * 14, (rand() - 0.5) * 40], i * 3);
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTex(), color: 0xffe68a, size: 0.22, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   scene.add(pts);
   return pts;
+})();
+
+// mystical glowing motes: soft lights in gold, mint and white that wander and twinkle, thickest around the tree
+const motes = (() => {
+  const n = 320, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), seed = [];
+  const tints = [[1, 0.82, 0.38], [0.6, 1, 0.65], [1, 0.95, 0.7], [0.9, 0.7, 1]];
+  for (let i = 0; i < n; i++) {
+    const near = i < n * 0.45; // nearly half drift around the big tree
+    const x = near ? (rand() - 0.5) * 16 : (rand() - 0.5) * 70;
+    const z = near ? (rand() - 0.5) * 12 : (rand() - 0.5) * 50 - 6;
+    const y = near ? 2 + rand() * 14 : 0.5 + rand() * 10;
+    pos.set([x, y, z], i * 3);
+    const c = tints[Math.floor(rand() * tints.length)]; col.set(c, i * 3);
+    seed.push({ x, y, z, c, ph: rand() * 100, sp: 0.15 + rand() * 0.35, r: 0.4 + rand() * 1.4, tw: 0.6 + rand() * 1.6 });
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTex(), vertexColors: true, size: 0.85, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending }));
+  scene.add(pts);
+  return (t) => {
+    const P = g.attributes.position, C = g.attributes.color;
+    for (let i = 0; i < n; i++) {
+      const m = seed[i], a = t * m.sp + m.ph;
+      P.setXYZ(i, m.x + Math.sin(a) * m.r, m.y + Math.sin(a * 0.8 + 1.3) * m.r * 0.6, m.z + Math.cos(a * 0.9) * m.r);
+      const b = 0.35 + 0.95 * Math.pow(0.5 + 0.5 * Math.sin(t * m.tw + m.ph), 2); // slow twinkle
+      C.setXYZ(i, m.c[0] * b, m.c[1] * b, m.c[2] * b);
+    }
+    P.needsUpdate = true; C.needsUpdate = true;
+  };
 })();
 
 // ---------- Mouse and clicks (only the fruit reacts) ----------
@@ -835,6 +865,7 @@ function frame() {
   rippleTex.offset.y -= dt * 0.06;
   for (const c of clouds) { c.position.x += dt * 1.2; if (c.position.x > 220) c.position.x = -220; }
   for (const f of animals) f(t);
+  motes(t);
   const pp = pollen.geometry.attributes.position;
   for (let i = 0; i < pp.count; i++) {
     let y = pp.getY(i) + dt * 0.25; if (y > 14) y = 0;
