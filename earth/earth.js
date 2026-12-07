@@ -185,20 +185,48 @@ controls.addEventListener("end", () => { idleTimer = setTimeout(() => (controls.
 const PINS = [
   { label: "Team Elsie", lat: 39, lon: -98, team: true },
   { label: "Dig deeper", lat: 7, lon: 21, href: "essays/ideas.html" },
+  { label: "Gallery", lat: 49, lon: 10, href: "https://um-lrc-hnr241.github.io/group-sites-gallery/", gallery: true },
 ];
+// a little classical art gallery (steps, columns, a pediment roof), about the size of a country
+function galleryBuilding() {
+  const b = new THREE.Group(), marble = new THREE.MeshStandardMaterial({ color: "#f3eee2", roughness: 0.55, emissive: "#5c584e", emissiveIntensity: 0.55 }), shade = new THREE.MeshStandardMaterial({ color: "#d8cfbb", roughness: 0.6, emissive: "#3d3a33", emissiveIntensity: 0.4 });
+  const box = (w, h, d, y, z = 0, m = marble) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(0, y, z); b.add(o); return o; };
+  box(0.34, 0.02, 0.26, 0.01); box(0.31, 0.02, 0.23, 0.03); box(0.28, 0.02, 0.2, 0.05);   // three steps
+  box(0.24, 0.13, 0.1, 0.125, -0.04, shade);                                               // the hall behind the columns
+  const colGeo = new THREE.CylinderGeometry(0.009, 0.011, 0.12, 10);
+  for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(colGeo, marble); c.position.set(-0.11 + i * 0.044, 0.12, 0.065); b.add(c); }
+  box(0.27, 0.025, 0.2, 0.193);                                                             // the beam across the columns
+  const tri = new THREE.Shape(); tri.moveTo(-0.14, 0); tri.lineTo(0.14, 0); tri.lineTo(0, 0.065); tri.lineTo(-0.14, 0);
+  const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 0.2, bevelEnabled: false }), marble);
+  roof.position.set(0, 0.205, -0.1); b.add(roof);
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(0.04, 0.07), new THREE.MeshStandardMaterial({ color: "#3a2c1c", roughness: 0.8 }));
+  door.position.set(0, 0.095, 0.011); b.add(door);
+  const gold = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.012, 0.005), new THREE.MeshStandardMaterial({ color: "#d9a640", metalness: 0.7, roughness: 0.3 }));
+  gold.position.set(0, 0.228, 0.101); b.add(gold);                                          // a gilded name plate on the roof
+  b.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  return b;
+}
 const site = new URL("../", import.meta.url);
 const pinLayer = document.getElementById("pins");
 const pinHeadMat = new THREE.MeshStandardMaterial({ color: "#ffd66b", emissive: "#ffb400", emissiveIntensity: 0.9, metalness: 0.3, roughness: 0.3 });
 const pins = PINS.map((d) => {
   const phi = ((d.lon + 180) / 360) * Math.PI * 2, theta = ((90 - d.lat) / 180) * Math.PI; // matches the sphere's map
   const n = new THREE.Vector3(-Math.cos(phi) * Math.sin(theta), Math.cos(theta), Math.sin(phi) * Math.sin(theta));
-  const g = new THREE.Group(); g.position.copy(n).multiplyScalar(R); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
+  const g = new THREE.Group(); g.position.copy(n).multiplyScalar(R);
+  // local frame: up = away from the planet, front (+z) = toward the equator
+  const phi2 = ((d.lon + 180) / 360) * Math.PI * 2, theta2 = ((90 - (d.lat - 1)) / 180) * Math.PI;
+  const s2 = new THREE.Vector3(-Math.cos(phi2) * Math.sin(theta2), Math.cos(theta2), Math.sin(phi2) * Math.sin(theta2));
+  const south = s2.sub(n.clone().multiplyScalar(n.dot(s2))).normalize(), east = new THREE.Vector3().crossVectors(n, south);
+  g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(east, n, south));
   // an invisible anchor just above the surface; the twinkling star itself is drawn in the page
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), pinHeadMat); head.position.y = 0.06; head.visible = false; g.add(head);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), pinHeadMat); head.position.y = d.gallery ? 0.62 : 0.06; head.visible = false; g.add(head);
+  if (d.gallery) { const bld = galleryBuilding(); bld.scale.setScalar(1.9); bld.rotation.x = 0.42; g.add(bld); bld.traverse((o) => { if (o.isMesh) o.userData.pin = true; }); g.userData.building = bld; }
   planet.add(g);
   const el = document.createElement(d.team ? "button" : "a");
+  if (d.href && /^https?:/.test(d.href)) { el.target = "_blank"; el.rel = "noopener"; }
   el.className = "pin-label"; el.innerHTML = `<span class="star" aria-hidden="true"><i></i></span><span class="pin-text">${d.label}</span>`;
   if (d.team) { el.type = "button"; el.addEventListener("click", openTeam); } else el.href = new URL(d.href, site).href;
+  if (g.userData.building) g.userData.building.traverse((o) => { if (o.isMesh) o.userData.pin = el; });
   pinLayer.appendChild(el);
   head.userData.pin = el;
   return { g, head, el, n };
@@ -222,7 +250,7 @@ const pinAt = (e) => {
   const r = renderer.domElement.getBoundingClientRect();
   ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ptr, camera);
-  const hit = ray.intersectObjects([planet, ...pins.map((p) => p.head)], false)[0];
+  const hit = ray.intersectObjects([planet, ...pins.map((p) => p.head), ...pins.filter((p) => p.g.userData.building).map((p) => p.g.userData.building)], true)[0];
   return hit && hit.object.userData.pin;
 };
 renderer.domElement.addEventListener("pointerdown", (e) => (downAt = [e.clientX, e.clientY]));
