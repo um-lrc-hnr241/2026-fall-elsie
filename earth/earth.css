@@ -94,3 +94,6 @@ body {
   .sound, .back-garden { font-size: 1.05rem !important; }
   .hint { font-size: 1rem; }
 }
+
+/* the globe on its own (no picture placards) */
+#globe canvas { cursor: grab; } #globe canvas.grabbing { cursor: grabbing; }

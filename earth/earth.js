@@ -1,12 +1,11 @@
 // =============================================================
-//  Earth: a 3D globe with six picture squares, one per person.
-//  Drag to spin it; click a picture to open that person's page.
+//  Earth: a realistic 3D globe in space. Drag to spin it.
+//  Coastlines come from the public world-atlas dataset (Natural Earth);
+//  if they can't load, painted continents are used instead.
 // =============================================================
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-const PEOPLE = window.PEOPLE;
-const base = new URL("../", import.meta.url); // the site's root folder
 
 // ---------- Setup ----------
 const holder = document.getElementById("globe");
@@ -66,10 +65,83 @@ function earthTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
+// real coastlines, coloured by climate (ice near the poles, forest, grassland, desert)
+const LAND_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json";
+function topoPolys(topo) {
+  const tf = topo.transform, arc = (i) => {
+    const a = topo.arcs[i < 0 ? ~i : i]; let x = 0, y = 0;
+    const pts = tf ? a.map(([dx, dy]) => [(x += dx) * tf.scale[0] + tf.translate[0], (y += dy) * tf.scale[1] + tf.translate[1]]) : a.map((p) => [p[0], p[1]]);
+    return i < 0 ? pts.reverse() : pts;
+  };
+  const ring = (ids) => ids.reduce((o, id, k) => o.concat(k ? arc(id).slice(1) : arc(id)), []), out = [];
+  const walk = (g) => g.type === "GeometryCollection" ? g.geometries.forEach(walk) : g.type === "Polygon" ? out.push(g.arcs.map(ring)) : g.type === "MultiPolygon" ? g.arcs.forEach((p) => out.push(p.map(ring))) : 0;
+  walk(topo.objects.land); return out;
+}
+function realEarthTexture(topo) {
+  const W = 2048, H = 1024, X = (lon) => ((lon + 180) / 360) * W, Y = (lat) => ((90 - lat) / 180) * H;
+  // 1. a land mask
+  const m = document.createElement("canvas"); m.width = W; m.height = H;
+  const mg = m.getContext("2d"), path = new Path2D();
+  for (const rings of topoPolys(topo)) for (const r of rings) {
+    const pts = [[r[0][0], r[0][1]]];
+    for (let i = 1; i < r.length; i++) { let lon = r[i][0]; const pv = pts[i - 1][0]; while (lon - pv > 180) lon -= 360; while (lon - pv < -180) lon += 360; pts.push([lon, r[i][1]]); }
+    const span = pts[pts.length - 1][0] - pts[0][0];
+    for (const off of [-360, 0, 360]) {
+      path.moveTo(X(pts[0][0] + off), Y(pts[0][1]));
+      for (const [lon, lat] of pts) path.lineTo(X(lon + off), Y(lat));
+      if (Math.abs(span) > 180) { const py = pts[0][1] < 0 ? H : 0; path.lineTo(X(pts[pts.length - 1][0] + off), py); path.lineTo(X(pts[0][0] + off), py); }
+      path.closePath();
+    }
+  }
+  mg.fillStyle = "#fff"; mg.fill(path, "evenodd");
+  const mask = mg.getImageData(0, 0, W, H).data;
+  // shallow-water halo along the coasts
+  mg.clearRect(0, 0, W, H); mg.filter = "blur(10px)"; mg.fillStyle = "#fff"; mg.fill(path, "evenodd"); mg.filter = "none";
+  const near = mg.getImageData(0, 0, W, H).data;
+  // 2. colour every pixel
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"), img = g.createImageData(W, H);
+  const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const vn = (x, y) => { const X0 = Math.floor(x), Y0 = Math.floor(y), fx = x - X0, fy = y - Y0, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const a = hash(X0, Y0), b = hash(X0 + 1, Y0), cc = hash(X0, Y0 + 1), d = hash(X0 + 1, Y0 + 1); return a + (b - a) * u + (cc - a) * v + (a - b - cc + d) * u * v; };
+  const fbm = (x, y) => vn(x, y) * 0.5 + vn(x * 2.1, y * 2.1) * 0.3 + vn(x * 4.3, y * 4.3) * 0.2;
+  const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
+  const ICE = [236, 243, 248], TUNDRA = [128, 136, 104], FOREST = [52, 98, 50], GRASS = [104, 136, 66], DESERT = [196, 168, 114], JUNGLE = [38, 92, 44];
+  for (let j = 0; j < H; j++) {
+    const lat = 90 - (j / H) * 180, a = Math.abs(lat);
+    for (let i = 0; i < W; i++) {
+      const k = (j * W + i) * 4, n = fbm(i / 60, j / 60);
+      let col;
+      if (mask[k] > 127) {
+        const a = Math.abs(lat) + (fbm(i / 25 + 40, j / 25) - 0.5) * 16; // wobble the climate bands so they blend
+        if (a > 66 + n * 8 || (lat < -58)) col = ICE;
+        else if (a > 55) col = mix(TUNDRA, FOREST, n);
+        else if (a > 38) col = mix(FOREST, GRASS, n * 0.8);
+        else if (a > 15) col = mix(GRASS, DESERT, Math.min(1, Math.max(0, (n - 0.35) * 2.2)));
+        else col = mix(JUNGLE, GRASS, n * 0.6);
+        const v = 0.88 + n * 0.24; col = [col[0] * v, col[1] * v, col[2] * v];
+      } else {
+        const t = near[k] / 255, deep = [16, 52, 112], mid = [26, 86, 150], shallow = [58, 150, 178];
+        col = mix(mix(deep, mid, n * 0.6), shallow, Math.min(1, t * 1.3));
+        if (a > 70) col = mix(col, ICE, Math.min(1, (a - 70) / 8));
+      }
+      img.data[k] = col[0]; img.data[k + 1] = col[1]; img.data[k + 2] = col[2]; img.data[k + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
 const R = 2.3;
 const world = new THREE.Group();
 scene.add(world);
-world.add(new THREE.Mesh(new THREE.SphereGeometry(R, 96, 64), new THREE.MeshStandardMaterial({ map: earthTexture(), roughness: 0.85 })));
+const planetMat = new THREE.MeshStandardMaterial({ map: earthTexture(), roughness: 0.85 });
+const planet = new THREE.Mesh(new THREE.SphereGeometry(R, 128, 96), planetMat);
+planet.rotation.y = -Math.PI / 2 - 0.3; // the Atlantic, Europe and Africa facing us at first
+world.add(planet);
+const useLand = (topo) => { const old = planetMat.map; planetMat.map = realEarthTexture(topo); planetMat.needsUpdate = true; old.dispose(); };
+fetch(LAND_URL).then((r) => r.json()).then(useLand).catch(() => {}); // keep the painted continents if this fails
+window.__useLandForTest = useLand;
 // soft clouds and a glowing atmosphere
 const cloudTex = (() => {
   const c = document.createElement("canvas"); c.width = 1024; c.height = 512;
@@ -88,54 +160,6 @@ scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.12, 64, 48), new THREE.S
   vertexShader: "varying vec3 n; void main(){ n = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
   fragmentShader: "varying vec3 n; void main(){ float k = pow(0.72 - dot(n, vec3(0.0,0.0,1.0)), 3.0); gl_FragColor = vec4(0.55,0.85,1.0,1.0) * k * 1.6; }",
 })));
-
-// ---------- Six picture squares around the globe ----------
-function placeholderPortrait(i, name) {
-  const c = document.createElement("canvas"); c.width = c.height = 256;
-  const g = c.getContext("2d"), hues = [150, 200, 30, 330, 100, 260];
-  const gr = g.createLinearGradient(0, 0, 0, 256);
-  gr.addColorStop(0, `hsl(${hues[i]}, 55%, 82%)`); gr.addColorStop(1, `hsl(${hues[i]}, 45%, 62%)`);
-  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
-  g.fillStyle = "rgba(255,255,255,0.85)";
-  g.beginPath(); g.arc(128, 98, 46, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.ellipse(128, 236, 86, 74, 0, Math.PI, 0); g.fill();
-  g.fillStyle = "rgba(40,50,40,0.6)"; g.font = "bold 22px Georgia"; g.textAlign = "center";
-  g.fillText("Photo", 128, 168);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-const frameMat = new THREE.MeshStandardMaterial({ color: "#d9a640", metalness: 0.7, roughness: 0.3, emissive: "#5a3a00", emissiveIntensity: 0.3 });
-const tiles = [], hits = [];
-const labels = document.getElementById("labels");
-// spread the six evenly around the globe, alternating a little above and below the equator
-PEOPLE.forEach((p, i) => {
-  const lon = (i / PEOPLE.length) * Math.PI * 2, lat = (i % 2 ? -1 : 1) * 0.32;
-  const dir = new THREE.Vector3(Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon));
-  const g = new THREE.Group();
-  g.position.copy(dir).multiplyScalar(R * 1.16);
-  g.lookAt(dir.clone().multiplyScalar(10));
-  const S = 1.05;
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(S + 0.14, S + 0.14, 0.06), frameMat);
-  g.add(frame);
-  const mat = new THREE.MeshBasicMaterial({ map: placeholderPortrait(i, p.name) });
-  if (p.photo) new THREE.TextureLoader().load(new URL("earth/" + p.photo, base).href, (t) => { t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.needsUpdate = true; });
-  const pic = new THREE.Mesh(new THREE.PlaneGeometry(S, S), mat);
-  pic.position.z = 0.035;
-  g.add(pic);
-  // a little stalk joining it to the planet
-  const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, R * 0.16, 8), frameMat);
-  stalk.rotation.x = Math.PI / 2; stalk.position.z = -R * 0.08;
-  g.add(stalk);
-  world.add(g);
-  const label = document.createElement("a");
-  label.className = "tile-label"; label.textContent = p.name; label.href = new URL(p.page, base).href;
-  labels.appendChild(label);
-  const tile = { g, p, label, hover: 0, dir };
-  frame.userData.tile = pic.userData.tile = tile;
-  hits.push(frame, pic); tiles.push(tile);
-  label.addEventListener("mouseenter", () => (hovered = tile));
-  label.addEventListener("mouseleave", () => (hovered = null));
-});
 
 // ---------- Stars ----------
 {
@@ -156,46 +180,15 @@ let idleTimer;
 controls.addEventListener("start", () => { controls.autoRotate = false; clearTimeout(idleTimer); document.getElementById("hint").classList.add("hide"); });
 controls.addEventListener("end", () => { idleTimer = setTimeout(() => (controls.autoRotate = true), 6000); });
 
-// ---------- Hover and click ----------
-const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-let hovered = null, downAt = null;
-function pick(e) {
-  const r = renderer.domElement.getBoundingClientRect();
-  ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-  ray.setFromCamera(ptr, camera);
-  const h = ray.intersectObjects([...hits, world.children[0]], false)[0];
-  return h && h.object.userData.tile ? h.object.userData.tile : null;
-}
-renderer.domElement.addEventListener("pointermove", (e) => { hovered = pick(e); renderer.domElement.style.cursor = hovered ? "pointer" : "grab"; });
-renderer.domElement.addEventListener("pointerdown", (e) => (downAt = [e.clientX, e.clientY]));
-renderer.domElement.addEventListener("click", (e) => {
-  if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
-  const t = pick(e);
-  if (t) window.location.href = t.label.href;
-});
+renderer.domElement.addEventListener("pointerdown", () => renderer.domElement.classList.add("grabbing"));
+addEventListener("pointerup", () => renderer.domElement.classList.remove("grabbing"));
 
 // ---------- Loop ----------
-const tmp = new THREE.Vector3(), camDir = new THREE.Vector3();
 const clock = new THREE.Clock();
 function frame() {
-  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  const dt = Math.min(clock.getDelta(), 0.05);
   clouds.rotation.y += dt * 0.02;
   controls.update();
-  camDir.copy(camera.position).normalize();
-  const w = holder.clientWidth, h = holder.clientHeight;
-  for (const tile of tiles) {
-    tile.hover += ((tile === hovered ? 1 : 0) - tile.hover) * Math.min(1, dt * 10);
-    tile.g.scale.setScalar(1 + tile.hover * 0.18 + Math.sin(t * 1.5 + tile.dir.x * 3) * 0.015);
-    // facing us? (pictures on the far side of the planet fade their labels out)
-    tile.g.getWorldPosition(tmp);
-    const facing = tmp.clone().normalize().dot(camDir);
-    tile.label.style.opacity = Math.max(0, Math.min(1, (facing - 0.05) * 3));
-    tile.label.style.pointerEvents = facing > 0.2 ? "auto" : "none";
-    tile.label.classList.toggle("hover", tile === hovered);
-    tmp.y -= 0.72; tmp.project(camera);
-    tile.label.style.left = (tmp.x * 0.5 + 0.5) * w + "px";
-    tile.label.style.top = (-tmp.y * 0.5 + 0.5) * h + "px";
-  }
   renderer.render(scene, camera);
   if (!window.__earthReady) window.__earthReady = true;
   requestAnimationFrame(frame);
