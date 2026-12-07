@@ -18,7 +18,7 @@
     <path d="M2 18h56M14 2l8 16 8-16 8 16 8-16M22 18l8 36 8-36" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
     <path d="M18 6l-6 10" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.8"/></svg>`;
   const ground = document.getElementById("ground"), wrap = document.getElementById("gems"), screen = document.getElementById("screen"), inner = document.getElementById("screen-inner");
-  const beam = document.getElementById("beam"), poly = document.getElementById("beam-poly");
+  const caption = document.getElementById("caption"), beam = document.getElementById("beam"), poly = document.getElementById("beam-poly");
   let current = null;
   const buttons = Q.map((q, i) => {
     const b = document.createElement("button");
@@ -41,32 +41,16 @@
     ground.style.setProperty("--g", q.color); screen.style.setProperty("--g", q.color); beam.style.setProperty("--g", q.color);
     screen.classList.add("lit");
     inner.classList.remove("show"); void inner.offsetWidth;
-    inner.innerHTML = (q.img ? `<img class="pic pic-img" src="${q.img}" alt="${q.alt || q.name + ": a glowing, dreamlike landscape seen from the viewer’s own eyes"}">` : `<svg class="pic" viewBox="0 0 200 160" style="color:${q.color}" role="img" aria-label="${q.name}">${q.pic}</svg>`) + `
-      <div class="words"><h2>${q.name}</h2><p>${q.text}</p><small>A quality of consciousness</small></div>`;
+    // the whole picture fills the screen; the definition sits beside it
+    inner.innerHTML = q.img
+      ? `<img class="pic pic-img" src="${q.img}" alt="${q.alt || q.name + ": a glowing, dreamlike landscape seen from the viewer’s own eyes"}">`
+      : `<svg class="pic" viewBox="0 0 200 160" style="color:${q.color}" role="img" aria-label="${q.name}">${q.pic}</svg>`;
+    caption.style.setProperty("--g", q.color);
+    caption.innerHTML = `<small>A quality of consciousness</small><h2>${q.name}</h2><p>${q.text}</p>`;
+    caption.classList.remove("show"); void caption.offsetWidth; caption.classList.add("show");
     inner.classList.add("show");
     drawBeam();
     poly.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500 });
-    setTimeout(() => project(q), 450); // after the beam reaches the screen, it fills the room
   }
-  // full-screen projection: the picture fills the screen, the definition sits to the side
-  const pj = document.createElement("div");
-  pj.className = "projection"; pj.hidden = true; pj.setAttribute("role", "dialog"); pj.setAttribute("aria-modal", "true");
-  pj.innerHTML = `<div class="pj-picture"></div><aside class="pj-side"><button class="pj-x" type="button" aria-label="Close">×</button><small>A quality of consciousness</small><h2></h2><p></p></aside>`;
-  document.body.appendChild(pj);
-  function project(q) {
-    pj.style.setProperty("--g", q.color);
-    pj.querySelector(".pj-picture").innerHTML = q.img
-      ? `<img src="${q.img}" alt="${q.alt || q.name + ": a glowing, dreamlike landscape seen from the viewer’s own eyes"}">`
-      : `<svg viewBox="0 0 200 160" style="color:${q.color}" role="img" aria-label="${q.name}">${q.pic}</svg>`;
-    pj.querySelector("h2").textContent = q.name;
-    pj.querySelector("p").textContent = q.text;
-    pj.classList.toggle("drawing", !q.img);
-    pj.hidden = false; requestAnimationFrame(() => pj.classList.add("open"));
-    pj.querySelector(".pj-x").focus({ preventScroll: true });
-  }
-  function unproject() { pj.classList.remove("open"); setTimeout(() => (pj.hidden = true), 450); if (current !== null) buttons[current].focus({ preventScroll: true }); }
-  pj.querySelector(".pj-x").addEventListener("click", unproject);
-  pj.addEventListener("click", (e) => { if (e.target === pj || e.target.closest(".pj-picture")) unproject(); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && !pj.hidden) unproject(); });
   addEventListener("resize", drawBeam);
 })();

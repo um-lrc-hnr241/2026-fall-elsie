@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="nav.css?v=16" />
-  <link rel="stylesheet" href="dig.css?v=6" />
+  <link rel="stylesheet" href="dig.css?v=8" />
 </head>
 <body>
   <nav class="navbar" aria-label="Main">
@@ -46,13 +46,16 @@
       <p>Beneath the surface lie five qualities of consciousness. Choose a gem.</p>
     </header>
     <!-- The projection: the picture and words that appear when a gem is chosen -->
-    <section class="screen" id="screen" aria-live="polite">
-      <div class="screen-inner" id="screen-inner"><p class="screen-hint">Choose a gem to see what it holds</p></div>
-    </section>
+    <div class="stage">
+      <section class="screen" id="screen">
+        <div class="screen-inner" id="screen-inner"><p class="screen-hint">Choose a gem to see what it holds</p></div>
+      </section>
+      <aside class="caption" id="caption" aria-live="polite"></aside>
+    </div>
     <svg class="beam" id="beam" aria-hidden="true"><defs><linearGradient id="bg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-opacity="0.75"/><stop offset="1" stop-opacity="0.08"/></linearGradient></defs><polygon id="beam-poly" fill="url(#bg)"/></svg>
     <div class="gems" id="gems"></div>
     <a class="back" href="earth.html">↑ Back to the surface</a>
   </main>
-  <script src="dig.js?v=5"></script>
+  <script src="dig.js?v=6"></script>
 </body>
 </html>
