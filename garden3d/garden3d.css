@@ -248,3 +248,9 @@ h1 {
 .fw-text span { display: inline-block; white-space: pre; opacity: 0; filter: blur(6px); animation: fw-letter 0.9s ease forwards; }
 @keyframes fw-letter { to { opacity: 1; filter: none; } }
 @media (prefers-reduced-motion: reduce) { .first-welcome { animation-duration: 0.01s; } .fw-text span { animation-duration: 0.01s; animation-delay: 0s !important; } }
+
+/* ---------- One font system across the site: Libre Caslon (titles, labels) · Lora (reading, italic lines) · Inter (small controls) ---------- */
+.label { font-family: "Libre Caslon Text", Georgia, serif !important; font-weight: 700 !important; font-style: normal !important; letter-spacing: 0.01em !important; }
+.hint { font-family: "Lora", Georgia, serif !important; font-style: italic; font-weight: 400 !important; }
+.sound { font-family: "Inter", system-ui, sans-serif !important; font-style: normal !important; font-weight: 500 !important; font-size: 0.95rem !important; letter-spacing: 0.04em !important; }
+.fw-text { font-family: "Libre Caslon Text", Georgia, serif; font-weight: 400; font-variation-settings: normal; }

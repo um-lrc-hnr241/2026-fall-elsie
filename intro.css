@@ -61,3 +61,6 @@ body.leaving .stage { transition: opacity 0.9s ease, filter 0.9s ease; opacity: 
   color: #8a6a1c; filter: drop-shadow(0 0 6px rgba(255, 214, 120, 0.95)) drop-shadow(0 0 18px rgba(255, 200, 90, 0.75)) drop-shadow(0 0 36px rgba(255, 200, 90, 0.4));
 }
 .enter .glow { fill: rgba(255, 222, 140, 0.45); }
+
+/* ---------- One font system across the site: Libre Caslon (titles, labels) · Lora (reading, italic lines) · Inter (small controls) ---------- */
+.enter-text, .welcome { font-family: "Libre Caslon Text", Georgia, serif !important; font-style: italic; font-weight: 400 !important; font-variation-settings: normal; letter-spacing: 0; }

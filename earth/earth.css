@@ -146,3 +146,9 @@ body {
 .pin-label:hover .star { animation-duration: 0.9s; }
 @keyframes twinkle { 0%, 100% { transform: scale(0.85) rotate(0deg); opacity: 0.85; } 50% { transform: scale(1.15) rotate(45deg); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .star { animation: none; } }
+
+/* ---------- One font system across the site: Libre Caslon (titles, labels) · Lora (reading, italic lines) · Inter (small controls) ---------- */
+.gold-title { font-family: "Libre Caslon Text", Georgia, serif !important; font-weight: 400 !important; letter-spacing: 0.02em !important; }
+.hint { font-family: "Lora", Georgia, serif !important; font-style: italic; font-weight: 400 !important; }
+.back-garden { font-family: "Inter", system-ui, sans-serif !important; font-style: normal !important; font-weight: 500 !important; font-size: 0.95rem !important; letter-spacing: 0.04em; }
+.tc-list a { font-family: "Lora", Georgia, serif; }
