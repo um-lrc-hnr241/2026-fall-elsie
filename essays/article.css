@@ -561,3 +561,4 @@ html.jz-lock, html.jz-lock body { overflow: hidden; }
   .vine-list li.soon b { font-style: italic; color: var(--ink-soft); }
 }
 @media (prefers-reduced-motion: reduce) { .vine-stem, .vine-tendrils path { stroke-dashoffset: 0; animation: none !important; } .vine-leaf { animation: none !important; transform: rotate(var(--a)) scale(1); } }
+.build-card .num { display: none; } /* no "No. 1, No. 2" labels */
