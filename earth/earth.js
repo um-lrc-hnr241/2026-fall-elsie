@@ -180,6 +180,76 @@ let idleTimer;
 controls.addEventListener("start", () => { controls.autoRotate = false; clearTimeout(idleTimer); document.getElementById("hint").classList.add("hide"); });
 controls.addEventListener("end", () => { idleTimer = setTimeout(() => (controls.autoRotate = true), 6000); });
 
+// ---------- Two glowing pins that turn with the planet ----------
+// lat/lon in degrees. "team" opens the Team Elsie card; "href" goes to a page.
+const PINS = [
+  { label: "Team Elsie", lat: 39, lon: -98, team: true },
+  { label: "Dig deeper", lat: 7, lon: 21, href: "essays/ideas.html" },
+];
+const site = new URL("../", import.meta.url);
+const pinLayer = document.getElementById("pins");
+const pinHeadMat = new THREE.MeshStandardMaterial({ color: "#ffd66b", emissive: "#ffb400", emissiveIntensity: 0.9, metalness: 0.3, roughness: 0.3 });
+const pinStemMat = new THREE.MeshBasicMaterial({ color: "#ffe39a" });
+const pins = PINS.map((d) => {
+  const phi = ((d.lon + 180) / 360) * Math.PI * 2, theta = ((90 - d.lat) / 180) * Math.PI; // matches the sphere's map
+  const n = new THREE.Vector3(-Math.cos(phi) * Math.sin(theta), Math.cos(theta), Math.sin(phi) * Math.sin(theta));
+  const g = new THREE.Group(); g.position.copy(n).multiplyScalar(R); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.32, 8), pinStemMat); stem.position.y = 0.16; g.add(stem);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14), pinHeadMat); head.position.y = 0.34; g.add(head);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.07, 0.1, 40), new THREE.MeshBasicMaterial({ color: "#ffe39a", transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.01; g.add(ring);
+  planet.add(g);
+  const el = document.createElement(d.team ? "button" : "a");
+  el.className = "pin-label"; el.textContent = d.label;
+  if (d.team) { el.type = "button"; el.addEventListener("click", openTeam); } else el.href = new URL(d.href, site).href;
+  pinLayer.appendChild(el);
+  head.userData.pin = el;
+  return { g, head, ring, el, n };
+});
+// the Team Elsie card
+const card = document.getElementById("team-card");
+function openTeam() {
+  const people = window.PEOPLE || [];
+  card.querySelector(".tc-list").innerHTML = people.map((p) => `<li><a href="${new URL(p.page, site).href}">${p.name}</a></li>`).join("");
+  card.hidden = false; requestAnimationFrame(() => card.classList.add("open"));
+  controls.autoRotate = false;
+}
+function closeTeam() { card.classList.remove("open"); setTimeout(() => (card.hidden = true), 300); controls.autoRotate = true; }
+card.querySelector(".tc-x").addEventListener("click", closeTeam);
+card.addEventListener("click", (e) => { if (e.target === card) closeTeam(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !card.hidden) closeTeam(); });
+// clicking the pin itself (not only its label)
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let downAt = null;
+const pinAt = (e) => {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects([planet, ...pins.map((p) => p.head)], false)[0];
+  return hit && hit.object.userData.pin;
+};
+renderer.domElement.addEventListener("pointerdown", (e) => (downAt = [e.clientX, e.clientY]));
+renderer.domElement.addEventListener("pointermove", (e) => renderer.domElement.classList.toggle("on-pin", !!pinAt(e)));
+renderer.domElement.addEventListener("click", (e) => {
+  if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  const el = pinAt(e); if (el) el.click();
+});
+const tmpV = new THREE.Vector3(), camDir = new THREE.Vector3(), nW = new THREE.Vector3();
+function placePins(t) {
+  const w = holder.clientWidth, h = holder.clientHeight;
+  camDir.copy(camera.position).normalize();
+  for (const p of pins) {
+    const s = 1 + Math.sin(t * 2.4) * 0.25; p.ring.scale.setScalar(1 + ((t * 0.8) % 1) * 1.6); p.ring.material.opacity = 0.8 * (1 - ((t * 0.8) % 1));
+    p.head.scale.setScalar(s * 0.9 + 0.1);
+    nW.copy(p.n).applyQuaternion(planet.getWorldQuaternion(new THREE.Quaternion()));
+    const facing = nW.dot(camDir);
+    p.head.getWorldPosition(tmpV); tmpV.project(camera);
+    p.el.style.left = (tmpV.x * 0.5 + 0.5) * w + "px"; p.el.style.top = (-tmpV.y * 0.5 + 0.5) * h + "px";
+    const o = Math.max(0, Math.min(1, (facing - 0.1) * 4));
+    p.el.style.opacity = o; p.el.style.pointerEvents = o > 0.5 ? "auto" : "none";
+  }
+}
+
 renderer.domElement.addEventListener("pointerdown", () => renderer.domElement.classList.add("grabbing"));
 addEventListener("pointerup", () => renderer.domElement.classList.remove("grabbing"));
 
@@ -189,6 +259,7 @@ function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
   clouds.rotation.y += dt * 0.02;
   controls.update();
+  placePins(clock.elapsedTime);
   renderer.render(scene, camera);
   if (!window.__earthReady) window.__earthReady = true;
   requestAnimationFrame(frame);

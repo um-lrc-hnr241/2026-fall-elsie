@@ -97,3 +97,31 @@ body {
 
 /* the globe on its own (no picture placards) */
 #globe canvas { cursor: grab; } #globe canvas.grabbing { cursor: grabbing; }
+
+/* ---------- Glowing pins and the Team Elsie card ---------- */
+#pins { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+#globe canvas.on-pin { cursor: pointer; }
+.pin-label {
+  position: absolute; transform: translate(-50%, calc(-100% - 14px)); white-space: nowrap; pointer-events: auto; cursor: pointer;
+  font-family: "Libre Caslon Text", Georgia, serif; font-size: 1rem; color: #fff6d6; text-decoration: none;
+  background: rgba(10, 22, 44, 0.55); border: 1px solid rgba(255, 214, 107, 0.7); border-radius: 999px; padding: 0.3rem 0.85rem;
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); box-shadow: 0 0 14px rgba(255, 200, 80, 0.35);
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+.pin-label:hover, .pin-label:focus-visible { background: #ffd66b; color: #14263f; box-shadow: 0 0 22px rgba(255, 200, 80, 0.7); outline: none; }
+.team-card { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(4, 10, 24, 0.55); opacity: 0; transition: opacity 0.3s; }
+.team-card.open { opacity: 1; }
+.tc-panel {
+  position: relative; width: min(420px, calc(100vw - 2rem)); padding: 2rem 2rem 1.8rem; text-align: center;
+  background: #F7F6F2; border: 1px solid #c9a24a; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  transform: translateY(10px) scale(0.98); transition: transform 0.3s ease;
+}
+.team-card.open .tc-panel { transform: none; }
+.tc-panel::before { content: ""; position: absolute; inset: 6px; border: 0.5px solid rgba(201, 162, 74, 0.6); pointer-events: none; }
+.tc-k { margin: 0; font-family: "Inter", system-ui, sans-serif; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase; color: #2F4A3A; }
+.tc-title { margin: 0.4rem 0 1.2rem; font-family: "Libre Caslon Text", Georgia, serif; font-weight: 400; font-size: 2.2rem; color: #222; }
+.tc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+.tc-list a { display: block; padding: 0.45rem; font-family: "Lora", Georgia, serif; font-size: 1.1rem; color: #2F4A3A; text-decoration: none; border-radius: 6px; transition: background 0.2s; }
+.tc-list a:hover, .tc-list a:focus-visible { background: #E5EEE7; outline: none; }
+.tc-x { position: absolute; top: 0.7rem; right: 0.8rem; z-index: 1; width: 34px; height: 34px; border-radius: 50%; border: 1px solid #E2E0D8; background: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer; color: #222; }
+.tc-x:hover { border-color: #2F4A3A; }
