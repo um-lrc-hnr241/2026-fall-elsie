@@ -62,3 +62,10 @@ body { font-family: "Lora", Georgia, serif; color: #f3e9d6; }
 .words p { font-size: 0.92rem; line-height: 1.55; }
 .screen { height: clamp(250px, 38vh, 340px); }
 @media (max-width: 700px) { .screen { height: 46vh; } .words p { font-size: 0.8rem; line-height: 1.4; } .screen-inner { grid-template-rows: 34% 1fr; } }
+
+/* a projected picture (instead of a line drawing) */
+.pic-img { width: 100%; height: 100%; max-height: 250px; object-fit: cover; border-radius: 8px; filter: none;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--g) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--g) 50%, transparent); }
+.pic-img { height: auto; aspect-ratio: 1250 / 694; max-height: none; object-fit: cover; }
+.screen-inner:has(.pic-img) { grid-template-columns: 56% 1fr; }
+@media (max-width: 700px) { .screen-inner:has(.pic-img) { grid-template-columns: 1fr; } }

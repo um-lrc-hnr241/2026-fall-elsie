@@ -2,7 +2,7 @@
 (() => {
   // x / y = where each gem sits in the rock (percent of the screen)
   const Q = [
-    { name: "Phenomenality", color: "#b06ad8", x: 14, y: 72, text: "Integrated experiences (like that of color) create a sense of “what it feels like to be me” that does not reduce to neural activity alone.",
+    { name: "Phenomenality", color: "#b06ad8", x: 14, y: 72, img: "images/gems/phenomenality.jpg", text: "Integrated experiences (like that of color) create a sense of “what it feels like to be me” that does not reduce to neural activity alone.",
       pic: `<circle cx="100" cy="80" r="56" fill="none" stroke="currentColor" stroke-width="3"/><path d="M30 80c20-28 46-42 70-42s50 14 70 42c-20 28-46 42-70 42S50 108 30 80z" fill="none" stroke="#fff" stroke-width="3"/><circle cx="100" cy="80" r="22" fill="currentColor"/><circle cx="100" cy="80" r="9" fill="#120c08"/><circle cx="92" cy="72" r="4" fill="#fff"/>` },
     { name: "Reflexivity", color: "#4f8fe6", x: 32, y: 86, text: "Awareness that one is aware of something, different from normal awareness of one's environment. Generally, this occurs during moments of stress, crisis, or perceived threat—anytime in which a non-impulsive decision needs to be reached.",
       pic: `<rect x="92" y="18" width="16" height="124" rx="3" fill="currentColor"/><path d="M84 46c-22 0-40 16-40 36 0 12 6 18 10 24-6 6-6 14 0 18 6 4 14 2 18-4h12z" fill="none" stroke="#fff" stroke-width="3"/><path d="M116 46c22 0 40 16 40 36 0 12-6 18-10 24 6 6 6 14 0 18-6 4-14 2-18-4h-12z" fill="none" stroke="#fff" stroke-width="3" opacity="0.6"/>` },
@@ -41,7 +41,7 @@
     ground.style.setProperty("--g", q.color); screen.style.setProperty("--g", q.color); beam.style.setProperty("--g", q.color);
     screen.classList.add("lit");
     inner.classList.remove("show"); void inner.offsetWidth;
-    inner.innerHTML = `<svg class="pic" viewBox="0 0 200 160" style="color:${q.color}" role="img" aria-label="${q.name}">${q.pic}</svg>
+    inner.innerHTML = (q.img ? `<img class="pic pic-img" src="${q.img}" alt="${q.name}: a glowing, dreamlike landscape seen from the viewer’s own eyes">` : `<svg class="pic" viewBox="0 0 200 160" style="color:${q.color}" role="img" aria-label="${q.name}">${q.pic}</svg>`) + `
       <div class="words"><h2>${q.name}</h2><p>${q.text}</p><small>A quality of consciousness</small></div>`;
     inner.classList.add("show");
     drawBeam();
