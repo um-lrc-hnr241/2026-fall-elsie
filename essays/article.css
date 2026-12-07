@@ -509,3 +509,55 @@ html.jz-lock, html.jz-lock body { overflow: hidden; }
 }
 .build-card[class*="p-"]::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M0.5 6.2C2.6 2.6 6.4 1.2 11.3 1.6 10.4 5.6 6.4 8.2 0.5 6.2Z' fill='%236B8F5A'/%3E%3Cpath d='M0.5 6.2C3.8 5.1 7 3.6 10 2.1' stroke='%23E8EFE4' stroke-width='0.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") right center / 11px 9px no-repeat, linear-gradient(var(--pc), var(--pc)) left center / calc(100% - 9px) 1px no-repeat; }
 .footer-art { display: none !important; }
+
+/* ---------- Build pages: leaves on a vine ---------- */
+.build-grid[hidden] { display: none; }
+.vine { max-width: 66rem; margin: 0 auto; padding: 0 1.5rem 1rem; }
+.vine-stage { position: relative; aspect-ratio: 1000 / 300; }
+.vine-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.vine-stem { fill: none; stroke: #2F4A3A; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.vine-tendrils path { fill: none; stroke: #4E7A4E; stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.vine.grown .vine-stem { animation: vine-draw 1.8s cubic-bezier(.45,.05,.25,1) forwards; }
+.vine.grown .vine-tendrils path { animation: vine-draw 0.8s ease forwards var(--d); }
+@keyframes vine-draw { to { stroke-dashoffset: 0; } }
+.vine-leaf { --pc: #2F5A3F; position: absolute; width: 74px; height: 56px; margin: -28px 0 0 -2px; transform-origin: 2px 28px;
+  transform: rotate(var(--a)) scale(0); transition: transform 0.45s cubic-bezier(.3,1.4,.5,1), filter 0.3s ease; outline: none; }
+.vine.grown .vine-leaf { animation: leaf-grow 0.7s cubic-bezier(.3,1.4,.5,1) forwards; animation-delay: calc(0.5s + var(--i) * 0.18s); }
+@keyframes leaf-grow { from { transform: rotate(var(--a)) scale(0); } to { transform: rotate(var(--a)) scale(1); } }
+.vine-leaf svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.vine-leaf .lf { fill: var(--pc); stroke: color-mix(in srgb, var(--pc) 70%, #000); stroke-width: 0.6; }
+.vine-leaf .rib { fill: none; stroke: rgba(255, 255, 255, 0.5); stroke-width: 0.8; stroke-linecap: round; }
+.vine-leaf .leaf-n { position: absolute; left: 40%; top: 50%; transform: translate(-50%, -50%) rotate(calc(-1 * var(--a))); font-family: var(--sans); font-size: 0.68rem; font-weight: 600; color: #fff; opacity: 0.9; pointer-events: none; }
+.vine-leaf:hover, .vine-leaf:focus-visible, .vine-leaf.on { filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--pc) 45%, transparent)); }
+.vine.grown .vine-leaf:hover, .vine.grown .vine-leaf:focus-visible, .vine.grown .vine-leaf.on { animation: none; transform: rotate(var(--a)) scale(1.28); }
+.vine-leaf.soon .lf { fill: color-mix(in srgb, var(--pc) 30%, #f4f2ec); stroke: color-mix(in srgb, var(--pc) 45%, transparent); stroke-dasharray: 2 2; }
+.vine-leaf.soon .leaf-n { color: var(--pc); }
+/* the reading card below the vine */
+.vine-card { min-height: 10.5rem; max-width: 36rem; margin: 0.6rem auto 0; text-align: center; }
+.vine-card .hint { font-family: var(--serif-body); font-style: italic; color: var(--ink-soft); margin-top: 2rem; }
+.vine-card.show > * { animation: vine-fade 0.4s ease both; }
+@keyframes vine-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.vine-card small { font-family: var(--sans); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--pc, var(--green)); }
+.vine-card h3 { margin: 0.35rem 0 0.3rem; font-family: var(--serif-display); font-weight: 400; font-size: clamp(1.25rem, 2.2vw, 1.6rem); line-height: 1.25; }
+.vine-card h3 a { color: var(--ink); text-decoration: none; }
+.vine-card .by { margin: 0; font-family: var(--serif-body); font-style: italic; color: color-mix(in srgb, var(--pc, var(--green)) 75%, #222); }
+.vine-card .desc { margin: 0.6rem auto 0; max-width: 32rem; font-family: var(--serif-body); font-size: 0.98rem; line-height: 1.6; color: var(--ink-soft); }
+.vine-card .read { display: inline-block; margin-top: 0.8rem; font-family: var(--sans); font-size: 0.85rem; font-weight: 500; color: var(--pc, var(--green)); text-decoration: none; }
+.vine-card .read span { display: inline-block; transition: transform 0.2s ease; }
+.vine-card .read:hover span { transform: translateX(4px); }
+.vine-card.soon h3 { font-style: italic; color: var(--ink-soft); }
+/* phones: a vertical vine with each build listed beside its leaf */
+.vine-list { display: none; }
+@media (max-width: 720px) {
+  .vine-stage, .vine-card { display: none; }
+  .vine-list { display: block; list-style: none; margin: 0; padding: 0 0 0 1.4rem; border-left: 2px solid #2F4A3A; border-radius: 0; }
+  .vine-list li { --pc: #2F5A3F; margin: 0 0 1.1rem; }
+  .vine-list a { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: inherit; }
+  .vine-list svg { flex: none; width: 46px; height: 34px; margin-left: -1.55rem; }
+  .vine-list .lf { fill: var(--pc); }
+  .vine-list li.soon .lf { fill: color-mix(in srgb, var(--pc) 30%, #f4f2ec); }
+  .vine-list small { display: block; font-family: var(--sans); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pc); }
+  .vine-list b { display: block; font-family: var(--serif-display); font-weight: 400; font-size: 1.02rem; line-height: 1.3; }
+  .vine-list li.soon b { font-style: italic; color: var(--ink-soft); }
+}
+@media (prefers-reduced-motion: reduce) { .vine-stem, .vine-tendrils path { stroke-dashoffset: 0; animation: none !important; } .vine-leaf { animation: none !important; transform: rotate(var(--a)) scale(1); } }
