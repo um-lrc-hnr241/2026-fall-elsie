@@ -64,3 +64,8 @@ body.leaving .stage { transition: opacity 0.9s ease, filter 0.9s ease; opacity: 
 
 /* ---------- One font system across the site: Libre Caslon (titles, labels) · Lora (reading, italic lines) · Inter (small controls) ---------- */
 .enter-text, .welcome { font-family: "Libre Caslon Text", Georgia, serif !important; font-style: italic; font-weight: 400 !important; font-variation-settings: normal; letter-spacing: 0; }
+
+/* no white glow: the painting appears and then settles into deep teal, which the garden's welcome picks up */
+.going .flash { animation: none; opacity: 0; }
+.going .vision { animation: vision2 2.3s ease forwards; }
+@keyframes vision2 { 0% { opacity: 0; transform: scale(1.06); } 18% { opacity: 1; } 72% { opacity: 1; transform: scale(1.01); filter: none; } 100% { opacity: 1; transform: scale(1); filter: brightness(0.25) saturate(0.8); } }

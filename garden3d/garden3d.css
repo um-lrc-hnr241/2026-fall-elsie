@@ -262,3 +262,7 @@ h1 {
 @keyframes fw-out { to { opacity: 0; visibility: hidden; } }
 .fw-text span { filter: none; animation: fw-letter2 0.4s ease forwards; }
 @keyframes fw-letter2 { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* the welcome starts from the deep teal the painting fades to, not white */
+.first-welcome { background: #0b1619; }
+@keyframes fw-reveal { from { background: #0b1619; } to { background: rgba(10, 22, 25, 0.35); } }
