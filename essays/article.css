@@ -487,3 +487,16 @@ html.jz-lock, html.jz-lock body { overflow: hidden; }
 .hero-inner::after, .end-mark::before, .builds-intro::after { width: 64px; height: 1px; background: var(--green); opacity: 0.45; }
 .build-card[class*="p-"]::after, .build-card::after { display: none; }
 .section-label::before { display: none; }
+
+/* ---------- A person's builds, as a list ---------- */
+.prose ul.build-list { list-style: none; padding: 0; margin: 1rem 0 0; border-top: 1px solid var(--rule); }
+.build-list li { border-bottom: 1px solid var(--rule); margin: 0; }
+.build-list a, .build-list li.soon { display: grid; grid-template-columns: 5.5rem 1fr auto; align-items: baseline; gap: 1rem; padding: 0.95rem 0.4rem; text-decoration: none; color: inherit; }
+.build-list a { transition: background 0.2s ease; border-radius: 6px; }
+.build-list a:hover, .build-list a:focus-visible { background: rgba(47, 74, 58, 0.06); outline: none; }
+.build-list .bn { font-family: var(--sans); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); }
+.build-list .bt { font-family: var(--serif-display); font-size: 1.08rem; line-height: 1.35; color: var(--ink); }
+.build-list .go { font-family: var(--sans); color: var(--green); transition: transform 0.2s ease; }
+.build-list a:hover .go { transform: translateX(4px); }
+.build-list li.soon .bt { font-family: var(--serif-body); font-style: italic; font-size: 0.98rem; color: var(--ink-soft); }
+.prose ul.build-list { border-top: 0; margin-top: 0.4rem; }
