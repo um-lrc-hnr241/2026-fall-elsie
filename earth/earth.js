@@ -180,7 +180,7 @@ let idleTimer;
 controls.addEventListener("start", () => { controls.autoRotate = false; clearTimeout(idleTimer); document.getElementById("hint").classList.add("hide"); });
 controls.addEventListener("end", () => { idleTimer = setTimeout(() => (controls.autoRotate = true), 6000); });
 
-// ---------- Two glowing pins that turn with the planet ----------
+// ---------- Two twinkling stars that turn with the planet ----------
 // lat/lon in degrees. "team" opens the Team Elsie card; "href" goes to a page.
 const PINS = [
   { label: "Team Elsie", lat: 39, lon: -98, team: true },
@@ -189,22 +189,19 @@ const PINS = [
 const site = new URL("../", import.meta.url);
 const pinLayer = document.getElementById("pins");
 const pinHeadMat = new THREE.MeshStandardMaterial({ color: "#ffd66b", emissive: "#ffb400", emissiveIntensity: 0.9, metalness: 0.3, roughness: 0.3 });
-const pinStemMat = new THREE.MeshBasicMaterial({ color: "#ffe39a" });
 const pins = PINS.map((d) => {
   const phi = ((d.lon + 180) / 360) * Math.PI * 2, theta = ((90 - d.lat) / 180) * Math.PI; // matches the sphere's map
   const n = new THREE.Vector3(-Math.cos(phi) * Math.sin(theta), Math.cos(theta), Math.sin(phi) * Math.sin(theta));
   const g = new THREE.Group(); g.position.copy(n).multiplyScalar(R); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.32, 8), pinStemMat); stem.position.y = 0.16; g.add(stem);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14), pinHeadMat); head.position.y = 0.34; g.add(head);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.07, 0.1, 40), new THREE.MeshBasicMaterial({ color: "#ffe39a", transparent: true, side: THREE.DoubleSide, depthWrite: false }));
-  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.01; g.add(ring);
+  // an invisible anchor just above the surface; the twinkling star itself is drawn in the page
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), pinHeadMat); head.position.y = 0.06; head.visible = false; g.add(head);
   planet.add(g);
   const el = document.createElement(d.team ? "button" : "a");
-  el.className = "pin-label"; el.textContent = d.label;
+  el.className = "pin-label"; el.innerHTML = `<span class="star" aria-hidden="true"><i></i></span><span class="pin-text">${d.label}</span>`;
   if (d.team) { el.type = "button"; el.addEventListener("click", openTeam); } else el.href = new URL(d.href, site).href;
   pinLayer.appendChild(el);
   head.userData.pin = el;
-  return { g, head, ring, el, n };
+  return { g, head, el, n };
 });
 // the Team Elsie card
 const card = document.getElementById("team-card");
@@ -239,8 +236,6 @@ function placePins(t) {
   const w = holder.clientWidth, h = holder.clientHeight;
   camDir.copy(camera.position).normalize();
   for (const p of pins) {
-    const s = 1 + Math.sin(t * 2.4) * 0.25; p.ring.scale.setScalar(1 + ((t * 0.8) % 1) * 1.6); p.ring.material.opacity = 0.8 * (1 - ((t * 0.8) % 1));
-    p.head.scale.setScalar(s * 0.9 + 0.1);
     nW.copy(p.n).applyQuaternion(planet.getWorldQuaternion(new THREE.Quaternion()));
     const facing = nW.dot(camDir);
     p.head.getWorldPosition(tmpV); tmpV.project(camera);
