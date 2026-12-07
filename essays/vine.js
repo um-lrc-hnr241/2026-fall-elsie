@@ -57,8 +57,8 @@
   const show = (it) => {
     card.className = "vine-card show " + it.tint + (it.soon ? " soon" : "");
     card.innerHTML = it.soon
-      ? `<small>${it.num}</small><h3>Coming soon</h3><p class="by">${it.by}</p>`
-      : `<small>${it.num}</small><h3><a href="${it.href}">${it.title}</a></h3><p class="by">${it.by}</p><p class="desc">${it.desc}</p><a class="read" href="${it.href}">Read the essay <span aria-hidden="true">→</span></a>`;
+      ? `<h3>Coming soon</h3><p class="by">${it.by}</p>`
+      : `<h3><a href="${it.href}">${it.title}</a></h3><p class="by">${it.by}</p><p class="desc">${it.desc}</p><a class="read" href="${it.href}">Read the essay <span aria-hidden="true">→</span></a>`;
   };
 
   const leafEls = items.map((it, i) => {
@@ -72,7 +72,7 @@
     a.href = it.href;
     a.style.left = (p.x / W) * 100 + "%"; a.style.top = (p.y / H) * 100 + "%";
     a.style.setProperty("--a", angle + "deg"); a.style.setProperty("--i", i);
-    a.setAttribute("aria-label", it.soon ? `${it.num}, ${it.by}: coming soon` : `${it.num}: ${it.title.replace(/<[^>]+>/g, "")}, ${it.by}`);
+    a.setAttribute("aria-label", it.soon ? `${it.by}: coming soon` : `${it.title.replace(/<[^>]+>/g, "")}, ${it.by}`);
     a.innerHTML = `<svg viewBox="-2 -22 60 44" aria-hidden="true"><path class="lf" d="${LEAF}"/><path class="rib" d="M2 0 C18 -2 34 -2 50 0"/><path class="rib" d="M16 -1 l8 -7 M28 -1 l8 -7 M16 1 l8 7 M28 1 l8 7"/></svg><span class="leaf-n">${i + 1}</span>`;
     a.addEventListener("mouseenter", () => { leafEls.forEach((l) => l.classList.remove("on")); a.classList.add("on"); show(it); });
     a.addEventListener("focus", () => { leafEls.forEach((l) => l.classList.remove("on")); a.classList.add("on"); show(it); });
@@ -81,7 +81,7 @@
     // the stacked list used on phones
     const li = document.createElement("li");
     li.className = it.tint + (it.soon ? " soon" : "");
-    li.innerHTML = `<a href="${it.href}"><svg viewBox="-2 -22 60 44" aria-hidden="true"><path class="lf" d="${LEAF}"/></svg><span><small>${it.num} · ${it.by.replace(/^By\s+/, "")}</small><b>${it.soon ? "Coming soon" : it.title}</b></span></a>`;
+    li.innerHTML = `<a href="${it.href}"><svg viewBox="-2 -22 60 44" aria-hidden="true"><path class="lf" d="${LEAF}"/></svg><span><small>${it.by.replace(/^By\s+/, "")}</small><b>${it.soon ? "Coming soon" : it.title}</b></span></a>`;
     list.appendChild(li);
     return a;
   });

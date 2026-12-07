@@ -15,7 +15,7 @@ const FRUIT = [ // in reading order, sweeping clockwise up and over the tree
   { label: "Build 5", href: "../essays/build-5.html", x: 2.95, y: 13.1 },
   { label: "Conclusion", href: "../essays/conclusion.html", x: 3.6, y: 11.05 },
 ];
-const FORBIDDEN = { label: "The Forbidden Fruit", x: 1.0, y: 8.7 };
+const FORBIDDEN = { label: "The Forbidden Fruit", x: 0.9, y: 9.7 };
 FRUIT.forEach((f) => (f.href = new URL(f.href, import.meta.url).href)); // links work from any page
 
 // ---------- Helpers ----------
