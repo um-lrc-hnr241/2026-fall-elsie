@@ -77,8 +77,8 @@ function topoPolys(topo) {
   const walk = (g) => g.type === "GeometryCollection" ? g.geometries.forEach(walk) : g.type === "Polygon" ? out.push(g.arcs.map(ring)) : g.type === "MultiPolygon" ? g.arcs.forEach((p) => out.push(p.map(ring))) : 0;
   walk(topo.objects.land); return out;
 }
-function realEarthTexture(topo) {
-  const W = 2048, H = 1024, X = (lon) => ((lon + 180) / 360) * W, Y = (lat) => ((90 - lat) / 180) * H;
+async function realEarthTexture(topo) {
+  const W = 1536, H = 768, X = (lon) => ((lon + 180) / 360) * W, Y = (lat) => ((90 - lat) / 180) * H;
   // 1. a land mask
   const m = document.createElement("canvas"); m.width = W; m.height = H;
   const mg = m.getContext("2d"), path = new Path2D();
@@ -96,7 +96,7 @@ function realEarthTexture(topo) {
   mg.fillStyle = "#fff"; mg.fill(path, "evenodd");
   const mask = mg.getImageData(0, 0, W, H).data;
   // shallow-water halo along the coasts
-  mg.clearRect(0, 0, W, H); mg.filter = "blur(10px)"; mg.fillStyle = "#fff"; mg.fill(path, "evenodd"); mg.filter = "none";
+  mg.clearRect(0, 0, W, H); mg.filter = "blur(8px)"; mg.fillStyle = "#fff"; mg.fill(path, "evenodd"); mg.filter = "none";
   const near = mg.getImageData(0, 0, W, H).data;
   // 2. colour every pixel
   const c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -108,6 +108,7 @@ function realEarthTexture(topo) {
   const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
   const ICE = [236, 243, 248], TUNDRA = [128, 136, 104], FOREST = [52, 98, 50], GRASS = [104, 136, 66], DESERT = [196, 168, 114], JUNGLE = [38, 92, 44];
   for (let j = 0; j < H; j++) {
+    if (j % 24 === 0) await new Promise((r) => setTimeout(r, 0)); // paint in small pieces so the page never freezes
     const lat = 90 - (j / H) * 180, a = Math.abs(lat);
     for (let i = 0; i < W; i++) {
       const k = (j * W + i) * 4, n = fbm(i / 60, j / 60);
@@ -139,7 +140,7 @@ const planetMat = new THREE.MeshStandardMaterial({ map: earthTexture(), roughnes
 const planet = new THREE.Mesh(new THREE.SphereGeometry(R, 128, 96), planetMat);
 planet.rotation.y = -Math.PI / 2 - 0.3; // the Atlantic, Europe and Africa facing us at first
 world.add(planet);
-const useLand = (topo) => { const old = planetMat.map; planetMat.map = realEarthTexture(topo); planetMat.needsUpdate = true; old.dispose(); };
+const useLand = async (topo) => { const tex = await realEarthTexture(topo), old = planetMat.map; planetMat.map = tex; planetMat.needsUpdate = true; old.dispose(); };
 fetch(LAND_URL).then((r) => r.json()).then(useLand).catch(() => {}); // keep the painted continents if this fails
 window.__useLandForTest = useLand;
 // soft clouds and a glowing atmosphere
@@ -263,9 +264,9 @@ const pins = PINS.map((d) => {
   g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(east, n, south));
   // an invisible anchor just above the surface; the twinkling star itself is drawn in the page
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), pinHeadMat); head.position.y = d.gallery || d.campus || d.library ? 0.62 : 0.06; head.visible = false; g.add(head);
-  if (d.library) { const bld = libraryBuilding(); bld.scale.setScalar(1.9); bld.rotation.x = 0.42; g.add(bld); g.userData.building = bld; }
-  if (d.campus) { const bld = campusBuilding(); bld.scale.setScalar(1.9); bld.rotation.x = 0.42; g.add(bld); g.userData.building = bld; }
-  if (d.gallery) { const bld = galleryBuilding(); bld.scale.setScalar(1.9); bld.rotation.x = 0.42; g.add(bld); bld.traverse((o) => { if (o.isMesh) o.userData.pin = true; }); g.userData.building = bld; }
+  if (d.library) { const bld = libraryBuilding(); bld.scale.setScalar(1.9); bld.position.y = -0.045; /* sits flush, a touch sunk into the curve */ g.add(bld); g.userData.building = bld; }
+  if (d.campus) { const bld = campusBuilding(); bld.scale.setScalar(1.9); bld.position.y = -0.045; /* sits flush, a touch sunk into the curve */ g.add(bld); g.userData.building = bld; }
+  if (d.gallery) { const bld = galleryBuilding(); bld.scale.setScalar(1.9); bld.position.y = -0.045; /* sits flush, a touch sunk into the curve */ g.add(bld); bld.traverse((o) => { if (o.isMesh) o.userData.pin = true; }); g.userData.building = bld; }
   planet.add(g);
   const el = document.createElement(d.team ? "button" : "a");
   if (d.href && /^https?:/.test(d.href)) { el.target = "_blank"; el.rel = "noopener"; }

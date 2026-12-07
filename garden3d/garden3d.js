@@ -8,12 +8,12 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 // ---------- The fruit (edit names and links here) ----------
 // x / y = where the apple sits on the front of the big tree's crown.
 const FRUIT = [ // in reading order, sweeping clockwise up and over the tree
-  { label: "Introduction", href: "../essays/introduction.html", x: -3.6, y: 8.3 },
-  { label: "Build 1", href: "../essays/build-1.html", x: -4.0, y: 10.0 },
-  { label: "Build 3", href: "../essays/build-3.html", x: -1.9, y: 12.2 },
-  { label: "Build 4", href: "../essays/build-4.html", x: 0.0, y: 13.9 },
-  { label: "Build 5", href: "../essays/build-5.html", x: 1.9, y: 12.2 },
-  { label: "Conclusion", href: "../essays/conclusion.html", x: 4.0, y: 10.0 },
+  { label: "Introduction", href: "../essays/introduction.html", x: -5.0, y: 8.0 },
+  { label: "Build 1", href: "../essays/build-1.html", x: -4.6, y: 10.7 },
+  { label: "Build 3", href: "../essays/build-3.html", x: -2.5, y: 12.8 },
+  { label: "Build 4", href: "../essays/build-4.html", x: 0.0, y: 14.0 },
+  { label: "Build 5", href: "../essays/build-5.html", x: 2.5, y: 12.8 },
+  { label: "Conclusion", href: "../essays/conclusion.html", x: 3.9, y: 11.1 },
 ];
 const FORBIDDEN = { label: "The Forbidden Fruit", x: 1.0, y: 8.7 };
 FRUIT.forEach((f) => (f.href = new URL(f.href, import.meta.url).href)); // links work from any page
@@ -442,7 +442,7 @@ const crown = [];
     shape.moveTo(0, 0); shape.bezierCurveTo(0.42, 0.15, 0.38, 0.75, 0, 1); shape.bezierCurveTo(-0.38, 0.75, -0.42, 0.15, 0, 0);
     const leafGeo = new THREE.ShapeGeometry(shape, 5);
     const spots = [];
-    const nearApple = (p) => p.z > 0 && [...FRUIT, FORBIDDEN].some((f) => Math.hypot(p.x - f.x, p.y - f.y) < (f === FORBIDDEN ? 1.8 : 1.4));
+    const nearApple = (p) => p.z > -1.5 && [...FRUIT, FORBIDDEN].some((f) => Math.hypot(p.x - f.x, p.y - f.y) < (f === FORBIDDEN ? 1.8 : 1.75));
     for (let i = 0; i < 4800; i++) {
       const [c, r] = crown[Math.floor(rb() * crown.length)];
       const dir = V(rb() - 0.5, rb() - 0.35, rb() - 0.5).normalize();
