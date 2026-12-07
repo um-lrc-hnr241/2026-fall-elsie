@@ -270,3 +270,15 @@ h1 {
 /* the welcome starts from the title page's stone colour */
 .first-welcome { background: #F7F6F2; }
 @keyframes fw-reveal { from { background: #F7F6F2; } to { background: rgba(20, 36, 26, 0.28); } }
+
+/* ---------- Apple labels: smaller, refined, readable ---------- */
+.label {
+  font-family: "Libre Caslon Text", Georgia, serif !important; font-weight: 400 !important; font-style: normal !important;
+  font-size: 1.02rem !important; letter-spacing: 0.03em !important; color: #fffdf6 !important;
+  padding: 0.18rem 0.55rem !important; border-radius: 999px !important;
+  background: rgba(22, 34, 24, 0.32) !important; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55) !important; -webkit-text-stroke: 0 !important;
+}
+.label.hover, .label:hover, .label:focus-visible { background: rgba(22, 34, 24, 0.55) !important; color: #fff !important; }
+.label.golden { font-size: 1.06rem !important; color: #f6dc8c !important; background: rgba(40, 30, 8, 0.4) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6) !important; }
+@media (max-width: 700px) { .label { font-size: 0.82rem !important; padding: 0.12rem 0.45rem !important; } .label.golden { font-size: 0.86rem !important; } }
