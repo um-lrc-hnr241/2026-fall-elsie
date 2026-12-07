@@ -92,3 +92,56 @@ body { background: #120f0c; }
   clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%); filter: blur(6px);
 }
 .museum { overflow: hidden; }
+
+/* ---------- More detail: moulding, paneling, herringbone floor, ropes, a sculpture ---------- */
+.wall { padding-bottom: 0; }
+.moulding { position: absolute; left: 0; right: 0; top: 0; height: 22px;
+  background: linear-gradient(180deg, #4a3d30 0, #6b5a45 30%, #3a2f24 55%, #57483a 70%, #2c241c 100%); box-shadow: 0 6px 14px rgba(0,0,0,0.45); }
+.hang { align-items: flex-end; padding-bottom: 2.2rem; }
+.work { align-self: flex-start; }
+/* the golden apple on its plinth */
+.plinth-wrap { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; margin-bottom: -2.2rem; }
+.plinth-wrap::before { content: ""; position: absolute; top: -170px; left: 50%; width: 260px; height: 420px; margin-left: -130px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,232,180,0.28), rgba(255,232,180,0.06) 75%, transparent); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); filter: blur(6px); }
+.sculpture { width: 64px; height: 70px; filter: drop-shadow(0 0 14px rgba(255, 205, 90, 0.75)) drop-shadow(0 6px 6px rgba(0,0,0,0.5)); animation: turn 6s ease-in-out infinite alternate; }
+@keyframes turn { from { transform: rotate(-4deg) translateY(0); } to { transform: rotate(4deg) translateY(-3px); } }
+.plinth { position: relative; width: 92px; height: 150px; margin-top: 4px;
+  background: linear-gradient(90deg, #cfc8bb 0%, #f4efe6 35%, #e2dccf 60%, #b9b1a2 100%);
+  box-shadow: 0 -6px 0 -2px #ece6da, 0 14px 22px rgba(0,0,0,0.55); }
+.plinth::before { content: ""; position: absolute; left: -8px; right: -8px; top: -12px; height: 12px; background: linear-gradient(90deg, #c7bfb0, #f6f1e8 40%, #b4ab9b); }
+.plinth::after { content: ""; position: absolute; inset: 0; opacity: 0.35;
+  background: radial-gradient(ellipse 40% 8% at 30% 30%, rgba(120,110,95,0.6), transparent), radial-gradient(ellipse 30% 6% at 65% 62%, rgba(120,110,95,0.5), transparent); }
+.plinth-label { position: absolute; left: 50%; top: 46px; transform: translateX(-50%); white-space: nowrap;
+  font-family: "Inter", system-ui, sans-serif; font-size: 0.55rem; letter-spacing: 0.18em; text-transform: uppercase; color: #6a5e4c; }
+/* dark wood paneling along the bottom of the wall */
+.wainscot { height: 70px; position: relative;
+  background:
+    linear-gradient(180deg, #5a4330 0 8px, #2e2219 8px 11px, transparent 11px),
+    repeating-linear-gradient(90deg, #2b2018 0 3px, transparent 3px 160px),
+    linear-gradient(180deg, #3e2d20, #2d2118);
+  box-shadow: inset 0 -2px 0 #1a120c; }
+.wainscot::after { content: ""; position: absolute; left: 0; right: 0; top: 20px; bottom: 12px;
+  background: repeating-linear-gradient(90deg, transparent 0 14px, rgba(255,220,160,0.06) 14px 15px, transparent 15px 145px, rgba(0,0,0,0.25) 145px 146px, transparent 146px 160px); }
+/* polished herringbone floor with soft reflections */
+.floor { height: clamp(120px, 18vh, 170px); overflow: hidden;
+  background:
+    repeating-linear-gradient(45deg, rgba(0,0,0,0.22) 0 2px, transparent 2px 34px),
+    repeating-linear-gradient(-45deg, rgba(255,230,190,0.05) 0 2px, transparent 2px 34px),
+    linear-gradient(180deg, #3a2516, #1d130c); }
+.reflection { position: absolute; top: 0; width: 34%; height: 70%; filter: blur(14px); opacity: 0.22;
+  background: linear-gradient(180deg, #5fb3a3, #1f5a52 60%, transparent); }
+.r1 { left: 9%; } .r2 { right: 9%; background: linear-gradient(180deg, #4b7f8c, #1e3a46 60%, transparent); }
+/* brass posts and velvet rope in front of each painting */
+.rope { position: absolute; top: 14px; width: 30%; height: 64px; }
+.rope1 { left: 11%; } .rope2 { right: 11%; }
+.rope i { position: absolute; bottom: 0; width: 8px; height: 58px; border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(90deg, #8a6212, #f1d58a 45%, #b8862a 70%, #6b4a10); box-shadow: 0 6px 8px rgba(0,0,0,0.5); }
+.rope i::before { content: ""; position: absolute; top: -8px; left: -3px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff4cf, #c9a24a 55%, #6b4a10); }
+.rope i::after { content: ""; position: absolute; bottom: -3px; left: -7px; width: 22px; height: 6px; border-radius: 50%; background: #6b4a10; }
+.rope i:first-child { left: 0; } .rope i:nth-child(2) { right: 0; }
+.rope b { position: absolute; left: 6px; right: 6px; top: 0; height: 26px; border-bottom: 5px solid #2f4a3a; border-radius: 0 0 50% 50% / 0 0 100% 100%; filter: drop-shadow(0 3px 2px rgba(0,0,0,0.5)); }
+.bench { display: none; }
+@media (max-width: 900px) { .plinth-wrap, .rope, .reflection { display: none; } .hang { padding-bottom: 1.5rem; } }
+@media (prefers-reduced-motion: reduce) { .sculpture { animation: none; } }
+.plinth { width: 112px; }
+.plinth-label { white-space: normal; width: 84%; text-align: center; line-height: 1.5; font-size: 0.52rem; top: 40px; color: #5a4e3c; }
