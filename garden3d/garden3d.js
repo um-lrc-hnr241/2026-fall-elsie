@@ -728,8 +728,8 @@ const pollen = (() => {
 })();
 
 // mystical glowing motes: soft lights in gold, mint and white that wander and twinkle, thickest around the tree
-const motes = (() => {
-  const n = 320, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), seed = [];
+const makeMotes = (n, size, glow) => {
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), seed = [];
   const tints = [[1, 0.82, 0.38], [0.6, 1, 0.65], [1, 0.95, 0.7], [0.9, 0.7, 1]];
   for (let i = 0; i < n; i++) {
     const near = i < n * 0.45; // nearly half drift around the big tree
@@ -743,7 +743,7 @@ const motes = (() => {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTex(), vertexColors: true, size: 0.85, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTex(), vertexColors: true, size, transparent: true, opacity: glow, depthWrite: false, blending: THREE.AdditiveBlending }));
   scene.add(pts);
   return (t) => {
     const P = g.attributes.position, C = g.attributes.color;
@@ -755,7 +755,10 @@ const motes = (() => {
     }
     P.needsUpdate = true; C.needsUpdate = true;
   };
-})();
+};
+// most are tiny specks; a few are larger soft lights
+const moteSets = [makeMotes(230, 0.32, 1), makeMotes(90, 0.75, 0.9)];
+const motes = (t) => moteSets.forEach((m) => m(t));
 
 // ---------- Mouse and clicks (only the fruit reacts) ----------
 const raycaster = new THREE.Raycaster(), ptr = new THREE.Vector2();

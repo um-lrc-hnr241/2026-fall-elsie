@@ -90,3 +90,13 @@
 }
 .navbar ul.sub { display: block; overflow: visible; gap: 0; }
 .navbar .sub { background: #faf9f6; }
+
+/* ---------- Refined hover: a hairline that draws in and ends in one small leaf ---------- */
+.navbar a.link::after {
+  left: 0.8rem; right: 0.8rem; bottom: 1px; height: 10px; border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M0.5 6.2C2.6 2.6 6.4 1.2 11.3 1.6 10.4 5.6 6.4 8.2 0.5 6.2Z' fill='%236B8F5A'/%3E%3Cpath d='M0.5 6.2C3.8 5.1 7 3.6 10 2.1' stroke='%23E8EFE4' stroke-width='0.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") right center / 11px 9px no-repeat, linear-gradient(#2F4A3A, #2F4A3A) left center / calc(100% - 9px) 1px no-repeat;
+  opacity: 0.85; clip-path: inset(0 100% 0 0); transform: none;
+  transition: clip-path 0.65s cubic-bezier(.22,.61,.36,1);
+}
+.navbar .has-sub > a.link::after { right: 0.3rem; }
+.navbar a.link:hover::after, .navbar a.link[aria-current]::after { clip-path: inset(0 0 0 0); }

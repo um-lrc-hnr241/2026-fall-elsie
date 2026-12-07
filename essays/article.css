@@ -500,3 +500,11 @@ html.jz-lock, html.jz-lock body { overflow: hidden; }
 .build-list a:hover .go { transform: translateX(4px); }
 .build-list li.soon .bt { font-family: var(--serif-body); font-style: italic; font-size: 0.98rem; color: var(--ink-soft); }
 .prose ul.build-list { border-top: 0; margin-top: 0.4rem; }
+
+/* ---------- Refined hover: a hairline that draws in and ends in one small leaf ---------- */
+.build-card::before, .pager a::before {
+  height: 10px; bottom: 0.6rem; opacity: 0.8;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M0.5 6.2C2.6 2.6 6.4 1.2 11.3 1.6 10.4 5.6 6.4 8.2 0.5 6.2Z' fill='%236B8F5A'/%3E%3Cpath d='M0.5 6.2C3.8 5.1 7 3.6 10 2.1' stroke='%23E8EFE4' stroke-width='0.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") right center / 11px 9px no-repeat, linear-gradient(var(--green), var(--green)) left center / calc(100% - 9px) 1px no-repeat;
+  transition: clip-path 0.7s cubic-bezier(.22,.61,.36,1);
+}
+.build-card[class*="p-"]::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M0.5 6.2C2.6 2.6 6.4 1.2 11.3 1.6 10.4 5.6 6.4 8.2 0.5 6.2Z' fill='%236B8F5A'/%3E%3Cpath d='M0.5 6.2C3.8 5.1 7 3.6 10 2.1' stroke='%23E8EFE4' stroke-width='0.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") right center / 11px 9px no-repeat, linear-gradient(var(--pc), var(--pc)) left center / calc(100% - 9px) 1px no-repeat; }
