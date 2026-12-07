@@ -183,10 +183,31 @@ controls.addEventListener("end", () => { idleTimer = setTimeout(() => (controls.
 // ---------- Two twinkling stars that turn with the planet ----------
 // lat/lon in degrees. "team" opens the Team Elsie card; "href" goes to a page.
 const PINS = [
-  { label: "Team Elsie", lat: 39, lon: -98, team: true },
+  { label: "Team Elsie", lat: 39, lon: -98, team: true, campus: true },
   { label: "Dig deeper", lat: 7, lon: 21, href: "essays/ideas.html" },
-  { label: "Gallery", lat: 49, lon: 10, href: "https://um-lrc-hnr241.github.io/group-sites-gallery/", gallery: true },
+  { label: "Gallery", lat: 49, lon: 10, href: "gallery.html", gallery: true },
 ];
+// a little Central Campus Classroom Building: limestone, a glass corner tower, copper-framed glass bays
+function campusBuilding() {
+  const b = new THREE.Group();
+  const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o });
+  const stone = M("#eee6d6", { emissive: "#9a907e", emissiveIntensity: 0.75 }), beige = M("#c9b79a", { emissive: "#3a3226", emissiveIntensity: 0.4 });
+  const glass = M("#8fb6cc", { roughness: 0.1, metalness: 0.5, emissive: "#bfe0f2", emissiveIntensity: 0.45 });
+  const copper = M("#9a5a36", { metalness: 0.3, emissive: "#3a1d0c", emissiveIntensity: 0.4 }), roofM = M("#8c8a85");
+  const box = (w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); b.add(o); return o; };
+  box(0.44, 0.012, 0.3, 0, 0.006, 0, M("#cfc8bb"));                    // plaza
+  box(0.34, 0.16, 0.22, 0.03, 0.09, 0, stone);                          // limestone block
+  box(0.34, 0.006, 0.22, 0.03, 0.173, 0, roofM);                        // roof
+  box(0.2, 0.05, 0.13, 0.05, 0.2, -0.02, beige);                        // rooftop penthouse
+  box(0.1, 0.19, 0.12, -0.17, 0.105, 0.03, glass);                      // glass corner tower
+  box(0.12, 0.012, 0.14, -0.17, 0.205, 0.03, beige);                    // its overhanging cap
+  box(0.025, 0.16, 0.12, -0.115, 0.09, 0.03, copper);                   // copper panel between tower and stone
+  box(0.022, 0.13, 0.003, -0.05, 0.08, 0.111, glass);                   // tall slit window
+  for (let i = 0; i < 4; i++) box(0.04, 0.13, 0.004, 0.05 + i * 0.052, 0.085, 0.112, glass);   // tall glass bays
+  for (let i = 0; i < 5; i++) box(0.008, 0.14, 0.012, 0.024 + i * 0.052, 0.085, 0.114, copper); // copper fins between them
+  box(0.24, 0.01, 0.014, 0.128, 0.158, 0.114, beige);                   // frame across the top
+  return b;
+}
 // a little classical art gallery (steps, columns, a pediment roof), about the size of a country
 function galleryBuilding() {
   const b = new THREE.Group(), marble = new THREE.MeshStandardMaterial({ color: "#f3eee2", roughness: 0.55, emissive: "#5c584e", emissiveIntensity: 0.55 }), shade = new THREE.MeshStandardMaterial({ color: "#d8cfbb", roughness: 0.6, emissive: "#3d3a33", emissiveIntensity: 0.4 });
@@ -219,7 +240,8 @@ const pins = PINS.map((d) => {
   const south = s2.sub(n.clone().multiplyScalar(n.dot(s2))).normalize(), east = new THREE.Vector3().crossVectors(n, south);
   g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(east, n, south));
   // an invisible anchor just above the surface; the twinkling star itself is drawn in the page
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), pinHeadMat); head.position.y = d.gallery ? 0.62 : 0.06; head.visible = false; g.add(head);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), pinHeadMat); head.position.y = d.gallery || d.campus ? 0.62 : 0.06; head.visible = false; g.add(head);
+  if (d.campus) { const bld = campusBuilding(); bld.scale.setScalar(1.9); bld.rotation.x = 0.42; g.add(bld); g.userData.building = bld; }
   if (d.gallery) { const bld = galleryBuilding(); bld.scale.setScalar(1.9); bld.rotation.x = 0.42; g.add(bld); bld.traverse((o) => { if (o.isMesh) o.userData.pin = true; }); g.userData.building = bld; }
   planet.add(g);
   const el = document.createElement(d.team ? "button" : "a");

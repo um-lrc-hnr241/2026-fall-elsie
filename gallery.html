@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gallery | Ascend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="nav.css?v=13" />
+  <link rel="stylesheet" href="gallery.css?v=2" />
+</head>
+<body>
+  <nav class="navbar" aria-label="Main">
+    <a class="brand" href="garden.html"><b>Ascend</b><small>Honors 241 · Team Elsie</small></a>
+    <ul>
+      <li><a class="link" href="essays/introduction.html">Introduction</a></li>
+      <li><a class="link" href="essays/build-1.html">Build 1</a></li>
+      <li><a class="link" href="essays/build-3.html">Build 3</a></li>
+      <li><a class="link" href="essays/build-4.html">Build 4</a></li>
+      <li><a class="link" href="essays/build-5.html">Build 5</a></li>
+      <li><a class="link" href="essays/conclusion.html">Conclusion</a></li>
+      <li><a class="link" href="essays/ideas.html">Ideas</a></li>
+      <li><a class="link" href="essays/journals.html">Journals</a></li>
+      <li><a class="link" href="earth.html">Earth</a></li>
+    </ul>
+  </nav>
+  <main class="museum">
+    <div class="wall">
+      <h1 class="room-title">The Gallery</h1>
+      <p class="room-sub">Two works from the garden</p>
+      <div class="hang">
+        <figure class="work" style="--d:0.2s">
+          <span class="spot" aria-hidden="true"></span>
+          <button class="frame" type="button" data-src="essays/images/footer.jpg" aria-label="View Adam and Eve in the Garden larger">
+            <img src="essays/images/footer.jpg" alt="Painting of Adam and Eve in the Garden of Eden beneath the Tree of Knowledge" />
+          </button>
+          <figcaption class="plaque"><b>Adam and Eve in the Garden</b><span>Oil on canvas</span></figcaption>
+        </figure>
+        <figure class="work" style="--d:0.5s">
+          <span class="spot" aria-hidden="true"></span>
+          <button class="frame" type="button" data-src="images/garden-painting.jpg" aria-label="View The Tree and the Gate larger">
+            <img src="images/garden-painting.jpg" alt="Swirling teal painting of the Tree of Knowledge, a serpent, and the open gates of Eden" />
+          </button>
+          <figcaption class="plaque"><b>The Tree and the Gate</b><span>Oil on canvas</span></figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="floor" aria-hidden="true"><div class="bench"></div></div>
+    <a class="back" href="earth.html">← Back to Earth</a>
+  </main>
+  <div class="viewer" id="viewer" hidden><img alt="" /><button type="button" class="vx" aria-label="Close">×</button></div>
+  <script>
+    const v = document.getElementById("viewer"), vi = v.querySelector("img");
+    document.querySelectorAll(".frame").forEach((b) => b.addEventListener("click", () => {
+      vi.src = b.dataset.src; vi.alt = b.querySelector("img").alt; v.hidden = false; requestAnimationFrame(() => v.classList.add("open"));
+    }));
+    const close = () => { v.classList.remove("open"); setTimeout(() => (v.hidden = true), 300); };
+    v.addEventListener("click", close); addEventListener("keydown", (e) => e.key === "Escape" && !v.hidden && close());
+  </script>
+</body>
+</html>

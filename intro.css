@@ -54,3 +54,10 @@ body.leaving .stage { transition: opacity 0.9s ease, filter 0.9s ease; opacity: 
 @keyframes crown { to { fill: #A8B5A0; } }
 @media (prefers-reduced-motion: reduce) { .arch path[pathLength] { animation: none; stroke-dashoffset: 0; } .arch .crown { fill: #A8B5A0; } }
 
+
+/* the arch glows gold when the cursor is over it */
+.enter .arch { transition: transform 0.6s ease, filter 0.5s ease, color 0.5s ease; }
+.enter:hover .arch, .enter:focus-visible .arch {
+  color: #8a6a1c; filter: drop-shadow(0 0 6px rgba(255, 214, 120, 0.95)) drop-shadow(0 0 18px rgba(255, 200, 90, 0.75)) drop-shadow(0 0 36px rgba(255, 200, 90, 0.4));
+}
+.enter .glow { fill: rgba(255, 222, 140, 0.45); }
