@@ -152,3 +152,4 @@ body {
 .hint { font-family: "Lora", Georgia, serif !important; font-style: italic; font-weight: 400 !important; }
 .back-garden { font-family: "Inter", system-ui, sans-serif !important; font-style: normal !important; font-weight: 500 !important; font-size: 0.95rem !important; letter-spacing: 0.04em; }
 .tc-list a { font-family: "Lora", Georgia, serif; }
+.tc-list a small { display: block; font-family: "Inter", system-ui, sans-serif; font-size: 0.64rem; letter-spacing: 0.18em; text-transform: uppercase; color: #7E9A72; margin-top: 0.1rem; }

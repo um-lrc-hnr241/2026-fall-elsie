@@ -476,3 +476,8 @@ html.jz-lock, html.jz-lock body { overflow: hidden; }
 }
 .pager a { position: relative; }
 .build-card:hover::before, .build-card:focus-visible::before, .pager a:hover::before, .pager a:focus-visible::before { clip-path: inset(0 0 0 0); }
+
+/* team role on each person's page */
+.prose .role { margin: 0 0 0.8rem; text-indent: 0 !important; font-family: var(--serif-display); font-size: 1.25rem; color: #222; }
+.prose .role span { display: block; margin-bottom: 0.15rem; font-family: var(--mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--green); }
+@media (max-width: 640px) { .prose .role { text-align: center; } }

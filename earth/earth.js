@@ -257,7 +257,7 @@ const pins = PINS.map((d) => {
 const card = document.getElementById("team-card");
 function openTeam() {
   const people = window.PEOPLE || [];
-  card.querySelector(".tc-list").innerHTML = people.map((p) => `<li><a href="${new URL(p.page, site).href}">${p.name}</a></li>`).join("");
+  card.querySelector(".tc-list").innerHTML = people.map((p) => `<li><a href="${new URL(p.page, site).href}">${p.name}${p.role ? `<small>${p.role}</small>` : ""}</a></li>`).join("");
   card.hidden = false; requestAnimationFrame(() => card.classList.add("open"));
   controls.autoRotate = false;
 }
