@@ -62,20 +62,5 @@
 
   <script type="module" src="garden3d/garden3d.js?v=58"></script>
   <script type="module" src="garden3d/sound.js?v=4"></script>
-  <!-- First visit only: gold "Welcome to the garden..." over the garden, then it fades away -->
-  <div class="first-welcome" id="first-welcome" hidden aria-live="polite"><p class="fw-text">Welcome to the garden...</p></div>
-  <script>
-    (() => {
-      let seen = false;
-      try { seen = localStorage.getItem("eden-welcomed") === "1"; localStorage.setItem("eden-welcomed", "1"); } catch (e) {}
-      if (seen) return;
-      const box = document.getElementById("first-welcome"), p = box.querySelector(".fw-text"), t = p.textContent;
-      p.setAttribute("aria-label", t);
-      p.innerHTML = [...t].map((c, i) => `<span aria-hidden="true" style="animation-delay:${0.15 + i * 0.03}s">${c}</span>`).join("");
-      box.hidden = false; box.classList.add("go");   // the whole welcome plays as an animation, about 2.5 seconds
-      setTimeout(() => box.remove(), 4000);
-      box.addEventListener("click", () => { box.classList.add("gone"); setTimeout(() => box.remove(), 900); });
-    })();
-  </script>
 </body>
 </html>
