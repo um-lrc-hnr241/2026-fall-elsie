@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Cinzel:wght@500;700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,200;1,9..144,300&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,200;1,9..144,300;1,9..144,400&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="nav.css?v=13" />
-  <link rel="stylesheet" href="garden3d/garden3d.css?v=24" />
+  <link rel="stylesheet" href="garden3d/garden3d.css?v=26" />
   <script type="importmap">
     {
       "imports": {
@@ -62,5 +62,28 @@
 
   <script type="module" src="garden3d/garden3d.js?v=58"></script>
   <script type="module" src="garden3d/sound.js?v=4"></script>
+  <!-- First visit only: gold "Welcome to the garden..." over the garden, then it fades away -->
+  <div class="first-welcome" id="first-welcome" hidden aria-live="polite"><p class="fw-text">Welcome to the garden...</p></div>
+  <script>
+    (() => {
+      let seen = false;
+      try { seen = localStorage.getItem("eden-welcomed") === "1"; localStorage.setItem("eden-welcomed", "1"); } catch (e) {}
+      if (seen) return;
+      const box = document.getElementById("first-welcome"), p = box.querySelector(".fw-text"), t = p.textContent;
+      p.setAttribute("aria-label", t);
+      p.innerHTML = [...t].map((c, i) => `<span aria-hidden="true" style="animation-delay:${0.5 + i * 0.065}s">${c}</span>`).join("");
+      box.hidden = false;
+      // wait until the garden has finished loading, then write the words and fade away
+      const start = () => {
+        box.classList.add("go");
+        const total = 0.5 + t.length * 0.065 + 2.2;
+        setTimeout(() => box.classList.add("gone"), total * 1000);
+        setTimeout(() => box.remove(), total * 1000 + 1600);
+      };
+      const wait = () => (window.__gardenReady ? setTimeout(start, 300) : setTimeout(wait, 100));
+      wait();
+      box.addEventListener("click", () => { box.classList.add("gone"); setTimeout(() => box.remove(), 1600); });
+    })();
+  </script>
 </body>
 </html>
