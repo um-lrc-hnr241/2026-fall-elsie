@@ -23,7 +23,7 @@
     document.getElementById("enter").addEventListener("click", () => {
       if (document.body.classList.contains("going")) return;
       document.body.classList.add("going");
-      setTimeout(() => { location.href = "garden.html?v=2"; }, 650);
+      setTimeout(() => { location.href = "garden.html?t=" + Date.now(); }, 650);
     });
   </script>
 </body>
