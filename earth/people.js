@@ -4,12 +4,13 @@
 //  photo  = a picture file in the earth/photos/ folder, e.g. "photos/olivia.jpg"
 //           (leave it "" to show a placeholder portrait)
 //  role   = their team role
+//  major  = their major (leave it out if not known yet)
 //  page   = their personal page in the people/ folder
 // =============================================================
 window.PEOPLE = [
   { name: "Haneen Awada", role: "Recorder", photo: "", page: "people/person-1.html" },
-  { name: "Fiona Fountain", role: "Checker", photo: "", page: "people/person-2.html" },
-  { name: "Elainie Theodorou", role: "Spokesperson", photo: "", page: "people/person-3.html" },
+  { name: "Fiona Fountain", role: "Checker", major: "Molecular, Cellular, and Developmental Biology", photo: "", page: "people/person-2.html" },
+  { name: "Elainie Theodorou", role: "Spokesperson", major: "Neuroscience", photo: "", page: "people/person-3.html" },
   { name: "Grace Kim", role: "Designer", photo: "", page: "people/person-4.html" },
   { name: "Saanvi Duruvasan", role: "Devil's Advocate", photo: "", page: "people/person-5.html" },
   { name: "Surya Biju Nambiar", role: "Moderator", photo: "", page: "people/person-6.html" },

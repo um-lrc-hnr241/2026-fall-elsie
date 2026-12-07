@@ -1,0 +1,141 @@
+/* ---------- Team Elsie: a seminar room in the Central Campus Classroom Building ---------- */
+body.classroom-page { margin: 0; background: #d9d6cf; overflow-x: hidden; }
+.room { position: relative; min-height: 100vh; padding-top: 64px; display: flex; flex-direction: column; overflow: hidden;
+  font-family: "Lora", Georgia, serif; color: #24302a; }
+
+/* ceiling with recessed light strips */
+.ceiling { height: 34px; background: linear-gradient(180deg, #c9c6bf, #e4e1da); display: flex; justify-content: space-around; align-items: center; box-shadow: inset 0 -1px 0 #bdb9b0; }
+.ceiling i { width: 22%; height: 7px; border-radius: 4px; background: #fffdf6; box-shadow: 0 0 18px 6px rgba(255, 250, 230, 0.75); }
+
+/* the wall: soft grey with a faint fabric texture, light falling from above */
+.wall { position: relative; display: grid; grid-template-columns: 1fr minmax(0, 620px) 1fr; align-items: center; gap: 2.5rem; padding: 2.6rem 3vw 3.2rem;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(255, 252, 240, 0.85), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.018) 0 2px, transparent 2px 4px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.015) 0 2px, transparent 2px 5px),
+    linear-gradient(180deg, #ebe8e2, #dcd8d0); }
+.rail { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: linear-gradient(180deg, #b8b2a6, #9a9488); box-shadow: 0 2px 0 #7f796e, 0 6px 10px rgba(0, 0, 0, 0.15); }
+
+/* the main wall screen */
+.screen { position: relative; aspect-ratio: 16 / 9; padding: 12px; border-radius: 8px; background: #111513;
+  box-shadow: 0 0 0 1px #2a2f2c, 0 24px 40px -18px rgba(0, 0, 0, 0.55), 0 0 60px rgba(120, 170, 130, 0.18); }
+.screen-inner { position: relative; height: 100%; border-radius: 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 30%, #2f5a3f, #1a3122 70%, #12231a); color: #f3ecd8; }
+.screen-inner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255, 255, 255, 0.09), transparent 38%); pointer-events: none; }
+.screen-arch { width: 46px; height: 54px; color: #d9b45a; margin-bottom: 0.4rem; filter: drop-shadow(0 0 8px rgba(217, 180, 90, 0.5)); }
+.screen h1 { margin: 0; font-family: "Libre Caslon Text", Georgia, serif; font-weight: 400; font-size: clamp(1.9rem, 4.4vw, 3.2rem); letter-spacing: 0.02em; color: #f6efd9; }
+.screen p { margin: 0.4rem 0 0; font-style: italic; font-size: clamp(0.85rem, 1.4vw, 1.05rem); color: #cfdcc9; }
+.screen-led { position: absolute; right: 18px; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: #7cd48c; box-shadow: 0 0 6px #7cd48c; }
+
+/* left: a smaller monitor on an arm and a wall clock */
+.panel-left, .panel-right { display: flex; flex-direction: column; align-items: center; gap: 1.6rem; }
+.side-screen { width: min(180px, 100%); aspect-ratio: 16 / 9; border-radius: 5px; border: 6px solid #141816; background: linear-gradient(160deg, #2f5a3f, #1a3122);
+  display: grid; place-items: center; box-shadow: 0 14px 22px -12px rgba(0, 0, 0, 0.5); position: relative; }
+.side-screen::before { content: ""; position: absolute; left: 50%; top: 100%; width: 10px; height: 22px; margin-left: -5px; background: #2a2e2c; }
+.side-screen span { font-family: "Libre Caslon Text", Georgia, serif; font-size: 0.85rem; color: #e9dfc2; }
+.clock { position: relative; width: 58px; height: 58px; border-radius: 50%; background: #faf8f2; border: 4px solid #2a2e2c; box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.5); }
+.clock::after { content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #2a2e2c; }
+.clock i { position: absolute; left: 50%; bottom: 50%; width: 2px; margin-left: -1px; background: #2a2e2c; transform-origin: bottom center; border-radius: 2px; }
+.clock .h { height: 14px; transform: rotate(var(--h, 300deg)); }
+.clock .m { height: 20px; transform: rotate(var(--m, 60deg)); }
+
+/* right: a door with a glass slit and a room sign */
+.door { position: relative; width: 92px; height: 170px; background: linear-gradient(90deg, #c7a77c, #b8956a); border: 5px solid #8f8a80; border-bottom: 0; box-shadow: inset -6px 0 10px rgba(0, 0, 0, 0.12); }
+.door-glass { position: absolute; left: 14px; top: 18px; width: 16px; height: 70px; background: linear-gradient(180deg, #cfe0e6, #9fb8c2); border: 2px solid #7f7a70; }
+.door-handle { position: absolute; right: 10px; top: 92px; width: 20px; height: 5px; border-radius: 3px; background: #8e8e8e; }
+.room-sign { font-family: "Inter", system-ui, sans-serif; font-size: 0.62rem; letter-spacing: 0.14em; text-align: center; color: #f4f1ea; background: #3a3f3c; padding: 0.35rem 0.6rem; border-radius: 3px; line-height: 1.35; }
+.room-sign b { font-size: 0.95rem; letter-spacing: 0.06em; }
+
+/* the floor: blue-grey carpet tiles */
+.floor { position: relative; flex: 1; padding: 1.2rem 1rem 4rem; display: flex; flex-direction: column; align-items: center;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.18), transparent 60px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 90px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 90px),
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.025) 1px, transparent 2px) 0 0 / 7px 7px,
+    linear-gradient(180deg, #5c6670, #48515a); }
+
+/* the long light-wood table */
+.table { position: relative; z-index: 2; width: min(860px, 94vw); margin: -34px 0 -26px; }
+.table-top { position: relative; height: 150px; clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
+  background: repeating-linear-gradient(90deg, rgba(120, 80, 30, 0.06) 0 3px, transparent 3px 11px), linear-gradient(180deg, #e4c99a, #d8b986 70%, #cfae79); }
+.table-edge { height: 12px; background: linear-gradient(180deg, #b48e58, #8f6d3f); border-radius: 0 0 4px 4px; box-shadow: 0 18px 26px -10px rgba(0, 0, 0, 0.45); }
+.table-legs { display: flex; justify-content: space-between; padding: 0 9%; }
+.table-legs i { width: 10px; height: 26px; background: #3a3f3c; }
+/* things on the table */
+.table-top > span { position: absolute; }
+.laptop { width: 70px; height: 44px; border-radius: 3px; background: linear-gradient(180deg, #c9ccd0, #a9adb2); box-shadow: 0 4px 6px -3px rgba(0, 0, 0, 0.4); }
+.laptop::before { content: ""; position: absolute; inset: 5px; border-radius: 2px; background: #2c3430; }
+.laptop.l1 { left: 18%; top: 22%; transform: rotate(-6deg); }
+.laptop.l2 { right: 20%; top: 50%; transform: rotate(8deg); }
+.notebook { width: 48px; height: 62px; border-radius: 2px; background: #2f5a3f; box-shadow: inset 4px 0 0 rgba(0, 0, 0, 0.25), 0 3px 5px -2px rgba(0, 0, 0, 0.4); }
+.notebook::after { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 3px; background: #d9b45a; }
+.notebook.n1 { left: 38%; top: 46%; transform: rotate(10deg); }
+.notebook.n2 { right: 38%; top: 14%; transform: rotate(-12deg); background: #6b8f5a; }
+.mug { left: 30%; top: 58%; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #5a3a22 45%, #f4f1ea 48%); box-shadow: 0 3px 4px rgba(0, 0, 0, 0.35); }
+.mug::after { content: ""; position: absolute; right: -6px; top: 6px; width: 7px; height: 9px; border: 2px solid #f4f1ea; border-left: 0; border-radius: 0 6px 6px 0; }
+.puck { left: 50%; top: 40%; width: 34px; height: 12px; margin-left: -17px; border-radius: 50%; background: radial-gradient(ellipse, #c0392b 30%, #2a2e2c 34%); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4); }
+.cable { left: 50%; top: 46%; width: 120px; height: 40px; border: 2px solid #2a2e2c; border-color: #2a2e2c transparent transparent; border-radius: 50%; transform: rotate(14deg); opacity: 0.8; }
+.apple { right: 30%; top: 30%; width: 18px; height: 17px; border-radius: 50% 50% 46% 46%; background: radial-gradient(circle at 35% 35%, #e05a4a, #a8281e 70%); box-shadow: 0 3px 3px rgba(0, 0, 0, 0.3); }
+.apple::before { content: ""; position: absolute; left: 8px; top: -5px; width: 2px; height: 6px; background: #5a3a22; }
+.apple::after { content: ""; position: absolute; left: 10px; top: -6px; width: 8px; height: 5px; border-radius: 0 80% 0 80%; background: #4e7a4e; }
+
+/* ---------- the six seats ---------- */
+.seats { position: relative; display: flex; justify-content: center; gap: clamp(1rem, 6vw, 5.5rem); width: min(900px, 96vw); }
+.seats.back { z-index: 1; align-items: flex-end; }
+.seats.front { z-index: 3; }
+.seat { --pc: #2f5a3f; --pt: #e6efe7; position: relative; display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; outline: none; }
+.seat.p-1 { --pc: #1F3A2A; --pt: #E2EAE3; }
+.seat.p-2 { --pc: #2F5A3F; --pt: #E6EFE7; }
+.seat.p-3 { --pc: #4E7A4E; --pt: #EBF2E7; }
+.seat.p-4 { --pc: #3F7A6A; --pt: #E3EFEB; }
+.seat.p-5 { --pc: #6B8F5A; --pt: #EEF3E6; }
+.seat.p-6 { --pc: #7E9A72; --pt: #F1F5EC; }
+
+/* the little profile card that floats above each chair */
+.profile { position: relative; width: 150px; padding: 0.7rem 0.6rem 0.65rem; border-radius: 10px; text-align: center; background: #fbfaf6;
+  border-top: 4px solid var(--pc); box-shadow: 0 12px 22px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.profile::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px; margin-left: -7px; background: #fbfaf6; transform: rotate(45deg); box-shadow: 3px 3px 4px -2px rgba(0, 0, 0, 0.2); }
+.avatar { width: 46px; height: 46px; margin: 0 auto 0.45rem; border-radius: 50%; display: grid; place-items: center; background: var(--pc); color: #f6efd9;
+  font-family: "Libre Caslon Text", Georgia, serif; font-size: 1.05rem; letter-spacing: 0.04em; box-shadow: 0 0 0 3px var(--pt), 0 0 0 4px color-mix(in srgb, var(--pc) 40%, transparent); background-size: cover; background-position: center; }
+.profile h2 { margin: 0; font-family: "Libre Caslon Text", Georgia, serif; font-weight: 400; font-size: 0.98rem; line-height: 1.2; color: #1d2a22; }
+.profile .r { margin: 0.25rem 0 0; font-family: "Inter", system-ui, sans-serif; font-size: 0.64rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pc); }
+.profile .mj { margin: 0.3rem 0 0; font-size: 0.72rem; font-style: italic; line-height: 1.3; color: #5a6660; }
+.seat:hover .profile, .seat:focus-visible .profile { transform: translateY(-6px); box-shadow: 0 18px 28px -12px rgba(0, 0, 0, 0.6), 0 0 0 2px var(--pc); }
+
+/* a mesh-backed chair with a chartreuse seat, like the ones in the room */
+.chair { position: relative; width: 96px; margin-top: 14px; transition: transform 0.3s ease; }
+.chair-back { display: block; height: 64px; border-radius: 14px 14px 8px 8px; border: 5px solid #2a2e2c;
+  background: repeating-linear-gradient(45deg, #3a3f3c 0 2px, #22262a 2px 4px), repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px 4px); }
+.chair-seat { display: block; height: 16px; margin: -2px -6px 0; border-radius: 8px; background: linear-gradient(180deg, #c3cc4a, #9aa338); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2); }
+.chair-legs { display: flex; justify-content: space-between; padding: 0 12px; }
+.chair-legs i { width: 4px; height: 22px; background: #2a2e2c; }
+.chair-legs i:nth-child(1) { transform: rotate(10deg); } .chair-legs i:nth-child(2) { transform: rotate(-10deg); }
+.chair-shadow { width: 110px; height: 14px; margin-top: -4px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0, 0, 0, 0.35), transparent 70%); }
+.seat:hover .chair, .seat:focus-visible .chair { transform: translateY(-3px) rotate(-2deg); }
+
+/* back row: chairs tucked behind the table, so only their backs show over its far edge */
+.seats.back .chair { width: 84px; }
+.seats.back .chair-seat, .seats.back .chair-legs, .seats.back .chair-shadow { display: none; }
+.seats.back .chair-back { height: 70px; }
+/* front row: we see the chairs from behind, pulled out a little */
+.seats.front { margin-top: 18px; }
+.seats.front .seat { flex-direction: column-reverse; }
+.seats.front .chair { margin: 0 0 12px; }
+.seats.front .profile::after { top: -7px; bottom: auto; box-shadow: -3px -3px 4px -2px rgba(0, 0, 0, 0.12); }
+.seats.front .chair-back { height: 72px; }
+
+.back-link { position: absolute; z-index: 4; left: 1.4rem; bottom: 1rem; font-family: "Inter", system-ui, sans-serif; font-size: 0.9rem; font-weight: 500; color: #f3efe4; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+
+@media (max-width: 860px) {
+  .wall { grid-template-columns: 1fr; padding: 1.6rem 1.2rem 2.4rem; }
+  .panel-left, .panel-right { display: none; }
+  .seats { gap: 0.4rem; }
+  .profile { width: 112px; padding: 0.55rem 0.4rem; }
+  .profile h2 { font-size: 0.84rem; } .profile .mj { font-size: 0.64rem; }
+  .avatar { width: 38px; height: 38px; font-size: 0.9rem; }
+  .chair { width: 72px; } .seats.back .chair { width: 64px; }
+  .table-top { height: 110px; }
+}

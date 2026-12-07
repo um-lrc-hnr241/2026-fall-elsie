@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="nav.css?v=13" />
   <link rel="stylesheet" href="essays/article.css?v=27" />
-  <link rel="stylesheet" href="library.css?v=2" />
+  <link rel="stylesheet" href="library.css?v=3" />
 </head>
 <body class="library-page">
   <nav class="navbar" aria-label="Main">
@@ -27,22 +27,41 @@
     </ul>
   </nav>
   <main class="library">
+    <div class="panelling" aria-hidden="true"></div>
     <div class="lib-window" aria-hidden="true"></div>
+    <div class="beam" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="sconce s-l" aria-hidden="true"><span class="flame"></span></div>
+    <div class="sconce s-r" aria-hidden="true"><span class="flame"></span></div>
+    <div class="side-case sc-l" aria-hidden="true"><div class="shelf-sm"></div><div class="shelf-sm"></div><div class="shelf-sm"></div><div class="shelf-sm"></div></div>
+    <div class="side-case sc-r" aria-hidden="true"><div class="shelf-sm"></div><div class="shelf-sm"></div><div class="shelf-sm"></div><div class="shelf-sm"></div></div>
     <header class="lib-title">
       <h1>The Library</h1>
       <p>Six journals kept through the semester. Take one down to read it.</p>
     </header>
     <div class="bookcase">
+      <div class="cornice" aria-hidden="true"><span class="plaque">The Garden Collection</span></div>
       <div class="shelf" id="shelf-top"></div>
       <div class="shelf" id="shelf-mid"></div>
       <div class="shelf" id="shelf-low"></div>
     </div>
-    <div class="lib-floor" aria-hidden="true"></div>
+    <div class="ladder" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="lib-floor" aria-hidden="true">
+      <div class="rug"></div>
+      <div class="desk">
+        <div class="lamp"><span class="shade"></span><span class="glow"></span><span class="stem"></span><span class="base"></span></div>
+        <div class="open-book"><span></span><span></span></div>
+        <div class="quill"></div>
+        <div class="desk-top"></div><div class="desk-legs"><i></i><i></i></div>
+      </div>
+      <div class="globe-stand"><div class="globe"></div><div class="globe-ring"></div><div class="globe-leg"></div></div>
+      <div class="armchair"><span class="ac-back"></span><span class="ac-arm a1"></span><span class="ac-arm a2"></span><span class="ac-seat"></span><span class="ac-legs"><i></i><i></i></span></div>
+      <div class="plant"><span class="leaves"></span><span class="pot"></span></div>
+    </div>
     <a class="back" href="earth.html">← Back to Earth</a>
   </main>
   <!-- The journal entries live in people/journals.js -->
   <script src="people/journals.js?v=3"></script>
   <script src="people/journal.js?v=9"></script>
-  <script src="library.js?v=2"></script>
+  <script src="library.js?v=3"></script>
 </body>
 </html>

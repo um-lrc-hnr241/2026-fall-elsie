@@ -32,3 +32,117 @@ body.library-page { background: #2a1d14; overflow-x: hidden; }
   .shelf { height: 110px; } #shelf-mid { height: 150px; }
   .journal-spine { width: 36px; } .js-name { font-size: 0.8rem; }
 }
+
+/* ---------- More library detail ---------- */
+/* wood panelling on the back wall */
+.panelling { position: absolute; inset: 0; pointer-events: none; opacity: 0.55;
+  background: repeating-linear-gradient(90deg, transparent 0 118px, rgba(0, 0, 0, 0.28) 118px 121px, rgba(255, 220, 170, 0.05) 121px 123px),
+    linear-gradient(180deg, transparent 0 70%, rgba(0, 0, 0, 0.2) 70%); }
+/* a shaft of light from the window, with drifting dust */
+.beam { position: absolute; z-index: 0; top: 150px; left: 50%; width: 520px; height: 820px; margin-left: -260px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 230, 170, 0.16), rgba(255, 230, 170, 0.02) 85%, transparent); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
+.beam i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 238, 200, 0.85); box-shadow: 0 0 4px rgba(255, 230, 170, 0.8);
+  animation: dust 14s linear infinite; opacity: 0; }
+.beam i:nth-child(1) { left: 48%; top: 10%; animation-delay: 0s; } .beam i:nth-child(2) { left: 42%; top: 30%; animation-delay: -3s; }
+.beam i:nth-child(3) { left: 55%; top: 22%; animation-delay: -6s; } .beam i:nth-child(4) { left: 38%; top: 50%; animation-delay: -9s; }
+.beam i:nth-child(5) { left: 60%; top: 44%; animation-delay: -2s; } .beam i:nth-child(6) { left: 50%; top: 62%; animation-delay: -11s; }
+.beam i:nth-child(7) { left: 33%; top: 70%; animation-delay: -5s; } .beam i:nth-child(8) { left: 66%; top: 68%; animation-delay: -8s; }
+.beam i:nth-child(9) { left: 46%; top: 80%; animation-delay: -12s; } .beam i:nth-child(10) { left: 58%; top: 12%; animation-delay: -7s; }
+@keyframes dust { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 0.9; } 50% { transform: translate(14px, 40px); } 85% { opacity: 0.7; } 100% { transform: translate(-6px, 90px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .beam i { animation: none; opacity: 0.5; } }
+/* brass wall sconces with a flickering flame */
+.sconce { position: absolute; z-index: 1; top: 150px; width: 14px; height: 46px; border-radius: 3px; background: linear-gradient(90deg, #8a6a2a, #d9b45a, #8a6a2a); }
+.sconce.s-l { left: calc(50% - 220px); } .sconce.s-r { left: calc(50% + 206px); }
+.sconce::before { content: ""; position: absolute; left: -9px; top: -10px; width: 32px; height: 12px; border-radius: 0 0 12px 12px; background: linear-gradient(180deg, #d9b45a, #8a6a2a); }
+.sconce::after { content: ""; position: absolute; left: 3px; top: -34px; width: 8px; height: 24px; border-radius: 2px; background: #f4ead2; }
+.flame { position: absolute; left: 2px; top: -50px; width: 10px; height: 16px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 50% 70%, #fff5c8, #ffb84a 60%, transparent 70%);
+  box-shadow: 0 0 30px 14px rgba(255, 180, 80, 0.35); animation: flick 2.4s ease-in-out infinite alternate; }
+@keyframes flick { 0% { transform: scale(1) rotate(-2deg); } 40% { transform: scale(1.08, 0.94) rotate(2deg); } 100% { transform: scale(0.95, 1.06) rotate(-1deg); } }
+/* dim bookcases on either side */
+.side-case { position: absolute; z-index: 0; top: 120px; width: 210px; padding: 10px 10px 0; background: #2f1f13; border: 10px solid #46301d; border-bottom: 0;
+  filter: brightness(0.55) saturate(0.8); box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.7); }
+.side-case.sc-l { left: -40px; } .side-case.sc-r { right: -40px; }
+.shelf-sm { height: 120px; display: flex; align-items: flex-end; gap: 2px; padding: 0 4px; overflow: hidden; border-bottom: 10px solid #5a3a22; margin-bottom: 10px; }
+/* carved top of the main bookcase, with a brass plaque */
+.cornice { position: relative; height: 40px; margin: -14px -28px 14px; background: linear-gradient(180deg, #7a5232, #5a3a22 60%, #4a2f1b);
+  box-shadow: 0 4px 0 #6b4528, 0 8px 10px rgba(0, 0, 0, 0.4); display: grid; place-items: center;
+  clip-path: polygon(0 100%, 0 30%, 2% 30%, 2% 0, 98% 0, 98% 30%, 100% 30%, 100% 100%); }
+.cornice::before { content: ""; position: absolute; left: 4%; right: 4%; top: 8px; height: 2px; background: rgba(217, 166, 64, 0.45); }
+.plaque { position: relative; padding: 0.15rem 1rem; border-radius: 3px; background: linear-gradient(180deg, #e9c877, #b88a34); color: #3a2614;
+  font-family: "Libre Caslon Text", Georgia, serif; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; box-shadow: inset 0 0 0 1px rgba(90, 58, 34, 0.5), 0 2px 3px rgba(0, 0, 0, 0.4); }
+/* side columns of the main bookcase */
+.bookcase::before, .bookcase::after { content: ""; position: absolute; top: 26px; bottom: 0; width: 14px; background: linear-gradient(90deg, #4a2f1b, #7a5232 50%, #4a2f1b); }
+.bookcase::before { left: -28px; } .bookcase::after { right: -28px; }
+/* a rolling ladder leaning on the right of the bookcase */
+.ladder { position: absolute; z-index: 2; bottom: 40px; left: calc(50% + 330px); width: 56px; height: 470px; transform: rotate(8deg); transform-origin: bottom center;
+  border-left: 7px solid #8a6038; border-right: 7px solid #8a6038; display: flex; flex-direction: column; justify-content: space-around; padding: 10px 0;
+  box-shadow: 8px 10px 14px rgba(0, 0, 0, 0.35); }
+.ladder i { height: 6px; background: #9b6e42; box-shadow: 0 2px 0 #5a3a22; }
+.ladder::before { content: ""; position: absolute; top: -12px; left: -16px; right: -16px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #8a6a2a, #e3c070, #8a6a2a); }
+/* things on the shelves */
+.curio { flex: none; display: flex; align-items: flex-end; height: 100%; padding: 0 6px; }
+.stack { display: flex; flex-direction: column-reverse; gap: 1px; }
+.stack i { display: block; width: 58px; height: 11px; border-radius: 1px; background: #6b2e2a; box-shadow: inset 0 3px 0 -1px rgba(217, 166, 64, 0.5); }
+.stack i:nth-child(2) { width: 52px; margin-left: 4px; background: #2f4a3a; } .stack i:nth-child(3) { width: 46px; margin-left: 2px; background: #7a5a2a; }
+.hourglass { position: relative; width: 26px; height: 46px; border-top: 4px solid #6b4528; border-bottom: 4px solid #6b4528;
+  background: linear-gradient(180deg, rgba(220, 230, 235, 0.25), rgba(220, 230, 235, 0.15)); clip-path: polygon(0 0, 100% 0, 100% 8%, 58% 50%, 100% 92%, 100% 100%, 0 100%, 0 92%, 42% 50%, 0 8%); }
+.hourglass i { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: #e0c38a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.shelf-apple { position: relative; display: block; width: 22px; height: 21px; border-radius: 50% 50% 46% 46%; background: radial-gradient(circle at 35% 35%, #e05a4a, #a8281e 70%); box-shadow: 0 0 10px rgba(255, 120, 90, 0.25); }
+.shelf-apple::before { content: ""; position: absolute; left: 10px; top: -6px; width: 2px; height: 7px; background: #5a3a22; }
+.shelf-apple::after { content: ""; position: absolute; left: 12px; top: -7px; width: 9px; height: 6px; border-radius: 0 80% 0 80%; background: #4e7a4e; }
+.bookend { display: block; width: 12px; height: 40px; background: linear-gradient(90deg, #6a5a3a, #b89a5a); border-radius: 2px 2px 0 0; box-shadow: -6px 0 0 -2px #4a3a22 inset; }
+.candle { position: relative; display: block; width: 14px; height: 40px; background: linear-gradient(90deg, #e8dcc0, #f6eedb, #d8caa8); border-radius: 2px; }
+.candle::before { content: ""; position: absolute; left: -6px; right: -6px; bottom: -2px; height: 6px; border-radius: 50%; background: #b88a34; }
+.candle b { position: absolute; left: 3px; top: -15px; width: 8px; height: 13px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 50% 70%, #fff5c8, #ffb84a 60%, transparent 70%); box-shadow: 0 0 18px 8px rgba(255, 180, 80, 0.35); animation: flick 2s ease-in-out infinite alternate; }
+.mini-globe { position: relative; display: block; width: 34px; height: 46px; }
+.mini-globe::before { content: ""; position: absolute; left: 2px; top: 0; width: 30px; height: 30px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #8fb2a0, #3f6a5a 60%, #24443a); box-shadow: inset -4px -3px 0 rgba(0, 0, 0, 0.2); }
+.mini-globe::after { content: ""; position: absolute; left: 9px; bottom: 0; width: 16px; height: 16px; border-top: 3px solid #b88a34; background: linear-gradient(90deg, transparent 6px, #b88a34 6px 10px, transparent 10px); }
+
+/* ---------- the reading corner on the floor ---------- */
+.lib-floor { position: relative; z-index: 2; height: 170px;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0 2px, transparent 2px 120px), linear-gradient(180deg, #4a2f1b, #2a1a0f); }
+.rug { position: absolute; left: 50%; top: 22px; width: min(560px, 50%); height: 96px; transform: translateX(-50%); border-radius: 4px;
+  background: radial-gradient(ellipse at center, #8a3a2a 0 22%, transparent 23%), repeating-linear-gradient(90deg, transparent 0 18px, rgba(217, 166, 64, 0.25) 18px 20px),
+    linear-gradient(180deg, #2f4a3a, #24382c); border: 6px solid #6b2e2a; outline: 2px solid #d9a640; outline-offset: -12px; box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4); }
+.desk { position: absolute; left: 11%; bottom: 22px; width: 220px; }
+.desk-top { height: 14px; border-radius: 2px; background: linear-gradient(180deg, #7a5232, #5a3a22); box-shadow: 0 4px 0 #3a2516; }
+.desk-legs { display: flex; justify-content: space-between; padding: 0 12px; }
+.desk-legs i { width: 10px; height: 60px; background: linear-gradient(90deg, #4a2f1b, #6b4528); }
+/* a green banker's lamp */
+.lamp { position: absolute; left: 22px; bottom: 74px; width: 70px; height: 70px; }
+.lamp .shade { position: absolute; left: 0; top: 6px; width: 70px; height: 22px; border-radius: 35px 35px 4px 4px; background: linear-gradient(180deg, #3f7a5a, #1f4a32); box-shadow: inset 0 -3px 0 #d9b45a; }
+.lamp .glow { position: absolute; left: 4px; top: 26px; width: 62px; height: 60px; background: linear-gradient(180deg, rgba(255, 220, 140, 0.45), transparent); clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
+.lamp .stem { position: absolute; left: 33px; top: 28px; width: 4px; height: 36px; background: linear-gradient(90deg, #8a6a2a, #e3c070); }
+.lamp .base { position: absolute; left: 20px; bottom: 0; width: 30px; height: 8px; border-radius: 6px 6px 0 0; background: linear-gradient(90deg, #8a6a2a, #e3c070, #8a6a2a); }
+.open-book { position: absolute; left: 110px; bottom: 74px; display: flex; transform: perspective(200px) rotateX(35deg); transform-origin: bottom; }
+.open-book span { width: 34px; height: 24px; background: repeating-linear-gradient(180deg, #f4ead2 0 3px, #d8c9a4 3px 4px); border: 1px solid #b9a77e; }
+.open-book span:first-child { border-radius: 4px 0 0 2px; } .open-book span:last-child { border-radius: 0 4px 2px 0; }
+.quill { position: absolute; left: 182px; bottom: 74px; width: 4px; height: 44px; background: linear-gradient(180deg, #f4ead2, #c8b88a); border-radius: 50% 50% 0 0; transform: rotate(18deg); transform-origin: bottom; box-shadow: -3px 0 0 #e8dcc0, 3px 0 0 #e8dcc0; }
+/* a floor globe and a leather armchair */
+.globe-stand { position: absolute; right: 17%; bottom: 18px; width: 70px; height: 120px; }
+.globe { position: absolute; left: 5px; top: 0; width: 60px; height: 60px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #c9d8b8, #7a9a72 45%, #3f5a3a 75%); box-shadow: inset -8px -6px 0 rgba(0, 0, 0, 0.18); animation: spin-globe 30s linear infinite; background-size: 140% 100%; }
+@keyframes spin-globe { to { background-position: 140% 0; } }
+.globe-ring { position: absolute; left: -2px; top: -6px; width: 70px; height: 72px; border-radius: 50%; border: 3px solid #b88a34; border-bottom-color: transparent; transform: rotate(-20deg); }
+.globe-leg { position: absolute; left: 31px; top: 62px; width: 8px; height: 50px; background: linear-gradient(90deg, #4a2f1b, #7a5232); }
+.globe-leg::after { content: ""; position: absolute; left: -18px; bottom: -6px; width: 44px; height: 8px; border-radius: 4px; background: #4a2f1b; }
+.armchair { position: absolute; right: 3%; bottom: 16px; width: 140px; height: 120px; }
+.ac-back { position: absolute; left: 14px; top: 0; width: 112px; height: 80px; border-radius: 40px 40px 8px 8px; background: radial-gradient(ellipse at 50% 30%, #8a3a2a, #5a2218); box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.15); }
+.ac-back::after { content: ""; position: absolute; inset: 14px 18px 20px; background: radial-gradient(circle, #3a120c 2px, transparent 2.5px) 0 0 / 16px 16px; opacity: 0.6; }
+.ac-arm { position: absolute; top: 46px; width: 28px; height: 52px; border-radius: 14px 14px 4px 4px; background: linear-gradient(180deg, #7a3022, #4a1a12); }
+.ac-arm.a1 { left: 0; } .ac-arm.a2 { right: 0; }
+.ac-seat { position: absolute; left: 22px; right: 22px; top: 76px; height: 24px; border-radius: 6px; background: linear-gradient(180deg, #8a3a2a, #5a2218); }
+.ac-legs { position: absolute; left: 10px; right: 10px; bottom: 0; display: flex; justify-content: space-between; }
+.ac-legs i { width: 8px; height: 18px; background: #2a1a0f; border-radius: 0 0 3px 3px; }
+.plant { position: absolute; left: 2%; bottom: 18px; width: 60px; height: 100px; }
+.plant .pot { position: absolute; left: 12px; bottom: 0; width: 36px; height: 34px; background: linear-gradient(90deg, #8a5a3a, #b47a4a, #8a5a3a); clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%); }
+.plant .leaves { position: absolute; left: 0; bottom: 30px; width: 60px; height: 70px;
+  background: radial-gradient(ellipse 10px 22px at 30% 50%, #4e7a4e 98%, transparent), radial-gradient(ellipse 10px 24px at 70% 45%, #3f6a42 98%, transparent),
+    radial-gradient(ellipse 9px 26px at 50% 40%, #5a8a52 98%, transparent), radial-gradient(ellipse 22px 9px at 22% 72%, #2f5a3f 98%, transparent), radial-gradient(ellipse 22px 9px at 78% 70%, #4e7a4e 98%, transparent); }
+.library .back { z-index: 3; left: auto; right: 1.4rem; bottom: 0.7rem; }
+@media (max-width: 1100px) { .side-case, .sconce, .ladder, .plant { display: none; } }
+@media (max-width: 700px) { .beam, .cornice { display: none; } .desk { transform: scale(0.7); transform-origin: bottom left; } .globe-stand { display: none; } .armchair { transform: scale(0.7); transform-origin: bottom right; } }
+/* on phones, keep all six journals reachable: drop the plain books on the journal shelf */
+@media (max-width: 700px) { #shelf-mid .book:not(.journal-spine), #shelf-mid .curio { display: none; } #shelf-mid { justify-content: center; } }

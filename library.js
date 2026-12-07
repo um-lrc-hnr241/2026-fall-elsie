@@ -27,5 +27,17 @@
     mid.appendChild(b);
     if (i === 3) fill(mid, 2);
   }
-  fill(mid, 14);
+  fill(mid, 6);
+  // a few things people leave on library shelves
+  const curio = (el, html) => { const d = document.createElement("span"); d.className = "curio"; d.innerHTML = html; d.setAttribute("aria-hidden", "true"); el.appendChild(d); };
+  curio(mid, '<span class="stack"><i></i><i></i><i></i></span>');
+  curio(mid, '<span class="hourglass"><i></i></span>');
+  curio(mid, '<span class="shelf-apple"></span>');
+  curio(mid, '<span class="bookend"></span>');
+  const top = document.getElementById("shelf-top");
+  top.insertBefore(Object.assign(document.createElement("span"), { className: "curio", innerHTML: '<span class="candle"><b></b></span>' }), top.children[20]);
+  const low = document.getElementById("shelf-low");
+  low.insertBefore(Object.assign(document.createElement("span"), { className: "curio", innerHTML: '<span class="mini-globe"></span>' }), low.children[14]);
+  // dim side bookcases
+  document.querySelectorAll(".shelf-sm").forEach((sh) => fill(sh, 16));
 })();

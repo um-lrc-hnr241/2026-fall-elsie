@@ -184,7 +184,7 @@ controls.addEventListener("end", () => { idleTimer = setTimeout(() => (controls.
 // ---------- Two twinkling stars that turn with the planet ----------
 // lat/lon in degrees. "team" opens the Team Elsie card; "href" goes to a page.
 const PINS = [
-  { label: "Team Elsie", lat: 39, lon: -98, team: true, campus: true },
+  { label: "Team Elsie", lat: 39, lon: -98, href: "classroom.html", campus: true },
   { label: "Dig deeper", lat: -12, lon: -58, href: "dig.html" },
   { label: "Gallery", lat: 49, lon: 10, href: "gallery.html", gallery: true },
   { label: "Library", lat: 36, lon: 100, href: "library.html", library: true },
