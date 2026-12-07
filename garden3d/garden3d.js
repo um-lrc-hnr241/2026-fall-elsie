@@ -8,12 +8,12 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 // ---------- The fruit (edit names and links here) ----------
 // x / y = where the apple sits on the front of the big tree's crown.
 const FRUIT = [ // in reading order, sweeping clockwise up and over the tree
-  { label: "Introduction", href: "../essays/introduction.html", x: -5.0, y: 8.0 },
-  { label: "Build 1", href: "../essays/build-1.html", x: -4.6, y: 10.7 },
-  { label: "Build 3", href: "../essays/build-3.html", x: -2.5, y: 12.8 },
-  { label: "Build 4", href: "../essays/build-4.html", x: 0.0, y: 14.0 },
-  { label: "Build 5", href: "../essays/build-5.html", x: 2.5, y: 12.8 },
-  { label: "Conclusion", href: "../essays/conclusion.html", x: 3.9, y: 11.1 },
+  { label: "Introduction", href: "../essays/introduction.html", x: -3.0, y: 10.2 },
+  { label: "Build 1", href: "../essays/build-1.html", x: -3.3, y: 12.0 },
+  { label: "Build 3", href: "../essays/build-3.html", x: -1.7, y: 13.4 },
+  { label: "Build 4", href: "../essays/build-4.html", x: 0.3, y: 14.3 },
+  { label: "Build 5", href: "../essays/build-5.html", x: 2.3, y: 13.3 },
+  { label: "Conclusion", href: "../essays/conclusion.html", x: 3.3, y: 11.4 },
 ];
 const FORBIDDEN = { label: "The Forbidden Fruit", x: 1.0, y: 8.7 };
 FRUIT.forEach((f) => (f.href = new URL(f.href, import.meta.url).href)); // links work from any page
