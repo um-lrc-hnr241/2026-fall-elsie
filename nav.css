@@ -100,3 +100,19 @@
 }
 .navbar .has-sub > a.link::after { right: 0.3rem; }
 .navbar a.link:hover::after, .navbar a.link[aria-current]::after { clip-path: inset(0 0 0 0); }
+
+/* ---------- Site footer: dark forest green ---------- */
+.site-footer { margin-top: 4rem; background: #1f3a2a; color: rgba(236, 240, 228, 0.82); font-family: "Inter", system-ui, sans-serif; }
+.sf-inner { max-width: 66rem; margin: 0 auto; padding: 3rem 1.5rem 2.2rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2.2rem; }
+.sf-brand a { font-family: "Libre Caslon Text", Georgia, serif; font-size: 1.35rem; color: #f3efe2; text-decoration: none; }
+.sf-brand p { margin: 0.5rem 0 0; max-width: 24rem; font-family: "Lora", Georgia, serif; font-style: italic; font-size: 0.95rem; line-height: 1.55; color: rgba(236, 240, 228, 0.7); }
+.sf-links { display: flex; gap: 3.5rem; }
+.sf-links div { display: flex; flex-direction: column; gap: 0.45rem; }
+.sf-links b { margin-bottom: 0.25rem; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #a8c39a; }
+.sf-links a { font-size: 0.88rem; color: rgba(236, 240, 228, 0.82); text-decoration: none; transition: color 0.2s; }
+.sf-links a:hover, .sf-links a:focus-visible { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.sf-base { margin: 0; padding: 1rem 1.5rem 1.4rem; text-align: center; font-size: 0.75rem; letter-spacing: 0.04em; color: rgba(236, 240, 228, 0.5); border-top: 1px solid rgba(236, 240, 228, 0.12); }
+@media (max-width: 640px) { .sf-links { gap: 2.4rem; } .sf-inner { padding-top: 2.4rem; } }
+/* the classroom's carpet already reaches the bottom */
+.classroom-page .site-footer { margin-top: 0; }
+.sf-brand p em { font-style: normal; }

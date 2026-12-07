@@ -562,3 +562,9 @@ html.jz-lock, html.jz-lock body { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .vine-stem, .vine-tendrils path { stroke-dashoffset: 0; animation: none !important; } .vine-leaf { animation: none !important; transform: rotate(var(--a)) scale(1); } }
 .build-card .num { display: none; } /* no "No. 1, No. 2" labels */
+
+/* ---------- New site footer (overrides the old one above) ---------- */
+.site-footer { display: block; padding: 0; gap: 0; background: #1f3a2a; color: rgba(236, 240, 228, 0.82); font-family: "Inter", system-ui, sans-serif; font-size: 1rem; letter-spacing: normal; text-transform: none; border: 0; }
+.site-footer .sf-links a { color: rgba(236, 240, 228, 0.82); }
+.site-footer .sf-brand a { color: #f3efe2; }
+.site-footer span:first-child::before { content: none; }
