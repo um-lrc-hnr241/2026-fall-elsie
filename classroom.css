@@ -155,3 +155,4 @@ body.classroom-page { margin: 0; background: #d9d6cf; overflow-x: hidden; }
 /* the wall keeps only the big screen and a clock, set high on the left */
 .panel-left { align-self: start; justify-content: flex-start; }
 .clock { width: 64px; height: 64px; margin-top: -0.6rem; }
+.avatar[style*="background-image"] { background-size: 165%; background-position: 50% 22%; }
