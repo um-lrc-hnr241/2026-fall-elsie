@@ -34,8 +34,28 @@
     apple(t) { tone(t, 520, 0.18, 0.28, { to: 260, wet: false }); tone(t, 1040, 0.08, 0.08, { type: "triangle", wet: false }); hiss(t, 0.05, 0.12, 3000, 1500, 2); },
     // the Forbidden Fruit: a shimmering rise of bells over a soft whoosh
     forbidden(t) {
-      hiss(t, 1.4, 0.14, 300, 2600, 0.6);
-      [523, 659, 784, 1047, 1319].forEach((f, i) => { tone(t + 0.12 + i * 0.12, f, 1.6, 0.09); tone(t + 0.12 + i * 0.12, f * 2.01, 1.0, 0.025); });
+      // a deep boom, like something enormous has happened
+      { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(32, t + 1.6);
+        g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 2); o.connect(g).connect(out); o.start(t); o.stop(t + 2.1); }
+      // a low rumble of thunder rolling underneath
+      { const s = noise(3), lp = ctx.createBiquadFilter(), g = ctx.createGain(); lp.type = "lowpass"; lp.frequency.value = 160;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + 3); s.connect(lp).connect(g).connect(out); s.start(t); }
+      // a choir-like chord that swells and hangs in the air
+      [130.8, 155.6, 196, 261.6, 311.1].forEach((f, i) => {
+        [-6, 0, 6].forEach((cents) => {
+          const o = ctx.createOscillator(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+          o.type = "sawtooth"; o.frequency.value = f; o.detune.value = cents;
+          bp.type = "bandpass"; bp.frequency.value = 700 + i * 120; bp.Q.value = 1.2; // an "ah" vowel
+          g.gain.setValueAtTime(0, t + 0.1); g.gain.linearRampToValueAtTime(0.018, t + 0.9); g.gain.setValueAtTime(0.018, t + 2); g.gain.exponentialRampToValueAtTime(0.0001, t + 4);
+          o.connect(bp).connect(g); g.connect(out); g.connect(verb); o.start(t + 0.1); o.stop(t + 4.1);
+        });
+      });
+      // a rising sweep of air, then the fall
+      hiss(t + 0.05, 1.5, 0.16, 250, 4200, 0.6);
+      hiss(t + 1.4, 1.3, 0.14, 3800, 300, 0.7);
+      // a cascade of bells climbing upward, then a final bright chime
+      [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => { tone(t + 0.25 + i * 0.1, f, 2, 0.08); tone(t + 0.25 + i * 0.1, f * 2.01, 1.2, 0.02); });
+      tone(t + 1.1, 2637, 2.6, 0.06); tone(t + 1.1, 3951, 2, 0.03);
     },
     // a gem: a bright crystal chime with a slight shimmer
     gem(t) { [1568, 2093, 2637].forEach((f, i) => { tone(t + i * 0.05, f, 1.3, 0.07); tone(t + i * 0.05, f * 1.004, 1.3, 0.05); }); tone(t, 3136, 0.5, 0.03); },
