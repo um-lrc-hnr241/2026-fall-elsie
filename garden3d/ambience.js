@@ -107,6 +107,45 @@
     src.connect(bp).connect(g).connect(master); src.start(t);
   };
 
+
+  // each animal has its own little sound when you pet it
+  window.gardenAnimal = (kind) => {
+    if (!running || !ctx) return;
+    const t = ctx.currentTime + 0.02;
+    const burst = (at, dur, vol, type, f, q, f2) => { // a shaped puff of filtered noise
+      const n = Math.floor(ctx.sampleRate * dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) { const p = i / n; d[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * Math.min(1, p * 1.6)), 1.5) * (1 - p); }
+      const s = ctx.createBufferSource(); s.buffer = b;
+      const f1 = ctx.createBiquadFilter(); f1.type = type; f1.frequency.setValueAtTime(f, at); if (f2) f1.frequency.exponentialRampToValueAtTime(f2, at + dur); f1.Q.value = q;
+      const g = ctx.createGain(); g.gain.value = vol; s.connect(f1).connect(g).connect(master); s.start(at);
+    };
+    const thud = (at, f0, f1, dur, vol) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + dur);
+      g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.0001, at + dur); o.connect(g).connect(master); o.start(at); o.stop(at + dur + 0.02); };
+    if (kind === "deer") { // a soft snort, then two light hoof taps
+      burst(t, 0.28, 0.5, "bandpass", 700, 1.2, 1300);
+      thud(t + 0.36, 320, 140, 0.06, 0.25); burst(t + 0.36, 0.03, 0.2, "highpass", 2500, 0.7);
+      thud(t + 0.5, 300, 130, 0.06, 0.2); burst(t + 0.5, 0.03, 0.16, "highpass", 2500, 0.7);
+    } else if (kind === "rabbit") { // a quick back-foot thump on the ground
+      thud(t, 110, 45, 0.16, 0.55); burst(t, 0.05, 0.22, "lowpass", 900, 0.7);
+    } else if (kind === "swan") { // a gentle honk and a little splash
+      const o = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = "sawtooth"; o2.type = "sawtooth";
+      o.frequency.setValueAtTime(430, t); o.frequency.linearRampToValueAtTime(470, t + 0.12); o.frequency.linearRampToValueAtTime(400, t + 0.34);
+      o2.frequency.setValueAtTime(434, t); o2.frequency.linearRampToValueAtTime(474, t + 0.12); o2.frequency.linearRampToValueAtTime(404, t + 0.34);
+      f.type = "bandpass"; f.frequency.value = 1100; f.Q.value = 3;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.04); g.gain.setValueAtTime(0.16, t + 0.24); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+      o.connect(f); o2.connect(f); f.connect(g).connect(master); g.connect(ctx._verb); o.start(t); o2.start(t); o.stop(t + 0.42); o2.stop(t + 0.42);
+      burst(t + 0.42, 0.35, 0.22, "bandpass", 1800, 0.8, 900);
+    } else if (kind === "horse") { // a low, friendly nicker: a quick flutter of breathy pulses
+      const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), am = ctx.createOscillator(), amg = ctx.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(150, t); o.frequency.linearRampToValueAtTime(190, t + 0.2); o.frequency.linearRampToValueAtTime(120, t + 0.7);
+      f.type = "lowpass"; f.frequency.value = 800; f.Q.value = 2;
+      am.frequency.value = 13; amg.gain.value = 0.09; am.connect(amg).connect(g.gain);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.1, t + 0.05); g.gain.setValueAtTime(0.1, t + 0.5); g.gain.linearRampToValueAtTime(0, t + 0.75);
+      o.connect(f).connect(g).connect(master); o.start(t); am.start(t); o.stop(t + 0.8); am.stop(t + 0.8);
+      burst(t, 0.5, 0.2, "bandpass", 600, 1, 400);
+    }
+  };
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     wanted = !running;

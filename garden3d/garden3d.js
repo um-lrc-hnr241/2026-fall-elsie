@@ -860,6 +860,7 @@ function showEgg(g, x, y) {
   void egg.offsetWidth; egg.classList.add("show");
   clearTimeout(eggTimer); eggTimer = setTimeout(() => { egg.classList.remove("show"); eggTimer = setTimeout(() => (egg.hidden = true), 1600); }, 5000); // reads for a few seconds, then fades away
   if (window.gardenRustle) window.gardenRustle();
+  if (window.gardenAnimal) window.gardenAnimal(kind); // its own little sound
   // a little happy hop
   const y0 = g.userData.y0 ?? (g.userData.y0 = g.position.y), t0 = performance.now();
   const hop = (now) => { const p = Math.min(1, (now - t0) / 500); if (kind !== "swan") g.position.y = y0 + Math.sin(p * Math.PI) * (kind === "horse" ? 0.4 : 0.5); if (p < 1) requestAnimationFrame(hop); else if (kind !== "swan") g.position.y = y0; };
