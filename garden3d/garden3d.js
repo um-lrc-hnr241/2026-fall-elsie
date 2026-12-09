@@ -23,6 +23,31 @@ let seed = 2024;
 const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 const pick = (a) => a[Math.floor(rand() * a.length)];
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+function appleGeometry() {
+  // a rounder, more natural apple: a deep dimple at the stem, five soft lobes at the base,
+  // and colour painted into the skin (deep crimson below, a warm blush and faint streaks near the top)
+  const g = new THREE.SphereGeometry(1, 56, 40), p = g.attributes.position, col = new Float32Array(p.count * 3);
+  const deep = new THREE.Color("#8e1612"), red = new THREE.Color("#cf2a20"), blush = new THREE.Color("#e8572c"), gold = new THREE.Color("#e9b23c"), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const r2 = x * x + z * z, a = Math.atan2(z, x);
+    if (y > 0) y -= 0.34 * Math.exp(-r2 / 0.045); else y += 0.18 * Math.exp(-r2 / 0.035);
+    const lobes = y < -0.2 ? 1 + 0.045 * Math.cos(a * 5) * (-y - 0.2) : 1; // five little bumps at the bottom
+    const k = (1 + 0.08 * y) * lobes; p.setXYZ(i, x * k, y * 0.88, z * k);
+    const streak = 0.5 + 0.5 * Math.sin(a * 22 + Math.sin(a * 5) * 2); // fine vertical streaks
+    const t = (y + 1) / 2; // 0 at the bottom, 1 at the top
+    c.copy(deep).lerp(red, Math.min(1, t * 1.6));
+    c.lerp(blush, Math.max(0, t - 0.55) * 1.4 * (0.6 + 0.4 * streak));
+    c.lerp(gold, Math.max(0, t - 0.82) * 2.2 * Math.exp(-r2 / 0.08));
+    col.set([c.r, c.g, c.b], i * 3);
+  }
+  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return g;
+}
+const APPLE_MAT = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.32, clearcoat: 0.85, clearcoatRoughness: 0.22, sheen: 0.3, sheenColor: new THREE.Color("#ffb59a") });
+const APPLE_GEO = appleGeometry();
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mats = new Map();
@@ -490,24 +515,12 @@ const crown = [];
     for (let d = 9; d > 0; d -= 0.05) { const q = mid.clone().addScaledVector(dir, d); if (crown.some(([c, r]) => q.distanceTo(c) < r * 0.98)) { p = q; break; } }
     if (!p) continue;
     if (p.z > -1.5 && [...FRUIT, FORBIDDEN].some((f) => Math.hypot(p.x - f.x, p.y - f.y) < (f === FORBIDDEN ? 1.7 : 1.15))) continue; // keep clear of the apples you can click
-    const blossom = k++ % 2 === 0; // alternate, so fruit and blossoms are evenly mixed
-    mesh(new THREE.SphereGeometry(blossom ? 0.14 : 0.2, 8, 6), mat(blossom ? (k % 4 === 1 ? "#ffffff" : "#ffc4dc") : "#d8402a", { roughness: 0.4 }), { pos: p.toArray(), shadow: false });
+    if (k++ % 2 === 0) continue; // every other spot, so the little apples stay evenly spaced
+    const m = new THREE.Mesh(APPLE_GEO, APPLE_MAT); m.position.copy(p); m.scale.setScalar(0.2); m.rotation.set(rand() * 0.4 - 0.2, rand() * 6, rand() * 0.4 - 0.2); scene.add(m);
   }
 }
 
 // ---------- Apples (clickable) ----------
-function appleGeometry() {
-  const g = new THREE.SphereGeometry(1, 40, 28), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const r2 = x * x + z * z;
-    if (y > 0) y -= 0.3 * Math.exp(-r2 / 0.04); else y += 0.15 * Math.exp(-r2 / 0.03);
-    const k = 1 + 0.07 * y; p.setXYZ(i, x * k, y * 0.9, z * k);
-  }
-  g.computeVertexNormals();
-  return g;
-}
-const APPLE_GEO = appleGeometry();
 const labels = document.getElementById("labels");
 const hitMat = new THREE.MeshBasicMaterial({ visible: false });
 const apples = [], clickable = [];
@@ -516,9 +529,10 @@ function makeApple(f, golden) {
   const g = new THREE.Group();
   const material = golden
     ? new THREE.MeshStandardMaterial({ color: "#ffc93c", metalness: 0.6, roughness: 0.25, emissive: "#ff9a00", emissiveIntensity: 0.45 })
-    : new THREE.MeshStandardMaterial({ color: "#d42a22", roughness: 0.3, emissive: "#000000" });
+    : APPLE_MAT.clone();
   const body = mesh(APPLE_GEO, material, { parent: g });
-  mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.4, 6), "#5a3a1c", { parent: body, pos: [0.04, 0.85, 0], rot: [0, 0, 0.2] });
+  { const stem = new THREE.CatmullRomCurve3([V(0, 0.55, 0), V(0.02, 0.8, 0), V(0.12, 1.02, 0)]);
+    mesh(new THREE.TubeGeometry(stem, 12, 0.035, 6), "#4a2e16", { parent: body }); }
   const leaf = new THREE.Shape(); leaf.moveTo(0, 0); leaf.quadraticCurveTo(0.25, 0.25, 0, 0.6); leaf.quadraticCurveTo(-0.25, 0.25, 0, 0);
   mesh(new THREE.ShapeGeometry(leaf), mat("#4fae3a", { side: THREE.DoubleSide }), { parent: body, pos: [0.08, 0.9, 0], rot: [0.4, 0, -1.1] });
   g.scale.setScalar(r);
