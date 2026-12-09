@@ -699,3 +699,20 @@ body.person-page::after { right: 0; box-shadow: -1px 0 0 #c9a24a, -5px 0 0 rgba(
 .bt-apple:focus-visible .bt-fruit { stroke: #f3d48a; stroke-width: 2.5; }
 .bt-sway { animation-duration: 5s; }
 @keyframes bt-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+
+/* ---- Profile builds as a row of sliced apples ---- */
+.btree.bslices { max-width: 30rem; }
+.bslices .bs-lift { transition: transform 0.25s ease; }
+.bslices .bt-apple:hover .bs-lift, .bslices .bt-apple:focus-visible .bs-lift { transform: translateY(-5px) rotate(-4deg); }
+.bslices .bs-skin { fill: #c0392b; }
+.bslices .bt-apple:hover .bs-skin { fill: #d8432f; }
+.bslices .bs-flesh { fill: #fbf1dc; }
+.bslices .bs-core { fill: none; stroke: #e6cfa0; stroke-width: 1.4; }
+.bslices .bs-seed { fill: #3a2414; }
+.bslices .bs-stem { fill: none; stroke: #4a3220; stroke-width: 3; stroke-linecap: round; }
+.bslices .bs-leaf { fill: var(--band, #2F5A3F); }
+.bslices .bs-empty { fill: none; stroke: var(--band, #2F5A3F); stroke-width: 1.6; stroke-dasharray: 4 5; opacity: 0.55; }
+.bslices .bt-lbl { font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; fill: var(--band, #2F5A3F); stroke: none; paint-order: normal; }
+.bslices .bt-apple.soon .bt-lbl { opacity: 0.5; fill: var(--band, #2F5A3F); }
+.bslices .bt-apple:focus-visible .bs-skin { stroke: #d9b45a; stroke-width: 3; }
+@media (prefers-reduced-motion: reduce) { .bslices .bs-lift { transition: none; } }
