@@ -156,3 +156,12 @@ body.classroom-page { margin: 0; background: #d9d6cf; overflow-x: hidden; }
 .panel-left { align-self: start; justify-content: flex-start; }
 .clock { width: 64px; height: 64px; margin-top: -0.6rem; }
 .avatar[style*="background-image"] { background-size: 165%; background-position: 50% 22%; }
+
+/* ---------- Bigger square photos on the seat cards ---------- */
+.profile { width: 172px; padding: 0.55rem 0.55rem 0.7rem; }
+.avatar, .avatar[style*="background-image"] { width: 100%; height: auto; aspect-ratio: 1; margin: 0 0 0.6rem; border-radius: 6px;
+  background-size: cover; background-position: 50% 32%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); font-size: 2rem; }
+@media (max-width: 860px) {
+  .profile { width: 112px; padding: 0.4rem 0.4rem 0.55rem; }
+  .avatar, .avatar[style*="background-image"] { width: 100%; height: auto; font-size: 1.3rem; margin-bottom: 0.4rem; }
+}
