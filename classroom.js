@@ -31,3 +31,21 @@
   };
   tick(); setInterval(tick, 30000);
 })();
+
+// whiteboard: draws one philosopher at a time and moves on by itself (pauses while hovered)
+(() => {
+  const slides = [...document.querySelectorAll(".wb-slide")], dots = [...document.querySelectorAll(".wb-dots button")];
+  if (!slides.length) return;
+  let i = 0, paused = false;
+  const show = (n) => {
+    slides[i].classList.remove("on"); dots[i].removeAttribute("aria-selected");
+    i = (n + slides.length) % slides.length;
+    void slides[i].getBoundingClientRect(); // restart the drawing animation
+    slides[i].classList.add("on"); dots[i].setAttribute("aria-selected", "true");
+  };
+  dots.forEach((d, n) => d.addEventListener("click", () => show(n)));
+  const board = document.querySelector(".whiteboard");
+  board.addEventListener("mouseenter", () => (paused = true));
+  board.addEventListener("mouseleave", () => (paused = false));
+  setInterval(() => { if (!paused && !document.hidden) show(i + 1); }, 6000);
+})();
