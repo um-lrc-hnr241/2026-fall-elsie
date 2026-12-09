@@ -273,6 +273,11 @@ const pins = PINS.map((d) => {
   if (d.href && /^https?:/.test(d.href)) { el.target = "_blank"; el.rel = "noopener"; }
   el.className = "pin-label"; el.innerHTML = `<span class="star" aria-hidden="true"><i></i></span><span class="pin-text">${d.label}</span>`;
   if (d.team) { el.type = "button"; el.addEventListener("click", openTeam); } else el.href = new URL(d.href, site).href;
+  // a sparkle when a star is clicked, with a beat before leaving so it can be heard
+  el.addEventListener("click", (ev) => {
+    if (window.sfx) window.sfx.play("star");
+    if (!d.team && el.target !== "_blank" && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey) { ev.preventDefault(); setTimeout(() => (location.href = el.href), 320); }
+  });
   if (g.userData.building) g.userData.building.traverse((o) => { if (o.isMesh) o.userData.pin = el; });
   pinLayer.appendChild(el);
   head.userData.pin = el;

@@ -1,5 +1,5 @@
 // Small sound effects for the site, made live with the Web Audio API (no audio files).
-// window.sfx.play("apple" | "forbidden" | "gem" | "book" | "page")
+// window.sfx.play("apple" | "forbidden" | "gem" | "book" | "page" | "click" | "star")
 // They stay quiet if the visitor turned the garden sound off.
 (() => {
   let ctx = null, out = null, verb = null;
@@ -61,6 +61,10 @@
     gem(t) { [1568, 2093, 2637].forEach((f, i) => { tone(t + i * 0.05, f, 1.3, 0.07); tone(t + i * 0.05, f * 1.004, 1.3, 0.05); }); tone(t, 3136, 0.5, 0.03); },
     // a journal opening: a soft cover thump and a flutter of pages
     book(t) { tone(t, 140, 0.16, 0.3, { to: 80, wet: false }); hiss(t, 0.09, 0.18, 900, 500, 1.2); for (let i = 0; i < 5; i++) hiss(t + 0.08 + i * 0.045, 0.06, 0.07, 3500, 2200, 1.4); },
+    // a plain, soft click
+    click(t) { tone(t, 1800, 0.035, 0.18, { type: "square", to: 900, wet: false }); hiss(t, 0.025, 0.14, 4000, 2500, 1.5); },
+    // a twinkling star: a quick sparkling glissando of tiny bells
+    star(t) { [1760, 2349, 2794, 3520, 4186].forEach((f, i) => tone(t + i * 0.045, f, 0.9 - i * 0.08, 0.06)); tone(t + 0.22, 5274, 1.2, 0.025); hiss(t, 0.5, 0.04, 6000, 9000, 2); },
     // turning a page
     page(t) { hiss(t, 0.22, 0.12, 2400, 5200, 0.8); },
   };
