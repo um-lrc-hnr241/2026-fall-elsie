@@ -194,3 +194,10 @@ body.classroom-page { margin: 0; background: #d9d6cf; overflow-x: hidden; }
 .wb-dots button { width: 9px; height: 9px; padding: 0; border-radius: 50%; border: 1.5px solid #2f7a45; background: transparent; cursor: pointer; transition: background 0.3s; }
 .wb-dots button[aria-selected="true"] { background: #2f7a45; }
 @media (prefers-reduced-motion: reduce) { .wb-slide .wb-draw path, .wb-slide .wb-draw ellipse { stroke-dasharray: none; animation: none !important; } .wb-slide .wb-words text { opacity: 1; animation: none !important; } }
+
+/* quote slides: the underline draws, then the words write themselves in */
+.wb-slide .wb-u { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.wb-slide.on .wb-u { animation: wb-draw 0.9s ease 1.6s forwards; }
+.wb-slide.on .wb-words text:nth-of-type(1) { animation-delay: 0.2s; } .wb-slide.on .wb-words text:nth-of-type(2) { animation-delay: 0.7s; }
+.wb-slide.on .wb-words text:nth-of-type(3) { animation-delay: 1.2s; } .wb-slide.on .wb-words text:nth-of-type(4) { animation-delay: 1.9s; }
+@media (prefers-reduced-motion: reduce) { .wb-slide .wb-u { stroke-dasharray: none; animation: none !important; } }

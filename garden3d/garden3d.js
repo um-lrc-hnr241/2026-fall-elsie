@@ -817,13 +817,11 @@ const QUOTES = {
   deer: [
     ["Which way I fly is Hell; myself am Hell.", "Paradise Lost, Book IV"],
     ["And reasonings, though through mazes, lead me still / But to my own conviction.", "Paradise Lost, Book X"],
-    ["I do not portray being: I portray passing.", "Montaigne, Essays"],
   ],
   rabbit: [
     ["Evil, be thou my good.", "Paradise Lost, Book IV"],
     ["Serpent, thy overpraising leaves in doubt / The virtue of that fruit, in thee first proved.", "Paradise Lost, Book IX"],
     ["Hadst thou been firm and fixed in thy dissent, / Neither had I transgressed, nor thou with me.", "Paradise Lost, Book IX"],
-    ["With practice and renunciation / it can be done.", "Bhagavad Gita"],
   ],
   swan: [
     ["The world was all before them, where to choose / Their place of rest, and Providence their guide.", "Paradise Lost, Book XII"],
