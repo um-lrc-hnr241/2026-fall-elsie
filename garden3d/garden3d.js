@@ -827,7 +827,16 @@ const NAMES = { deer: "A deer in Eden", rabbit: "A rabbit in the grass", swan: "
 const seen = { deer: 0, rabbit: 0, swan: 0, horse: 0 };
 const egg = document.createElement("div"); egg.className = "egg"; egg.setAttribute("role", "status"); egg.hidden = true;
 document.body.appendChild(egg);
-let eggTimer;
+let eggTimer, eggTarget = null;
+const eggV = new THREE.Vector3();
+animals.push(() => { // keep a swan's quote just above the swan as it swims
+  if (!eggTarget || egg.hidden) return;
+  eggTarget.getWorldPosition(eggV); eggV.y += 1.6; eggV.project(camera);
+  const r = renderer.domElement.getBoundingClientRect(), w = egg.offsetWidth || 400, h = egg.offsetHeight || 120;
+  const x = r.left + (eggV.x + 1) / 2 * r.width, y = r.top + (1 - eggV.y) / 2 * r.height;
+  egg.style.left = Math.max(12, Math.min(innerWidth - w - 12, x - w / 2)) + "px";
+  egg.style.top = Math.max(76, Math.min(innerHeight - h - 12, y - h - 8)) + "px";
+});
 function pickCritter(e) {
   const r = renderer.domElement.getBoundingClientRect();
   ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -850,6 +859,7 @@ function hearts(x, y) {
 }
 function showEgg(g, x, y) {
   const kind = g.userData.critter, list = QUOTES[kind], [q, src] = list[seen[kind]++ % list.length];
+  eggTarget = kind === "swan" ? g : null; // a swan keeps swimming, so its quote floats along with it
   const lines = q.split(" / ").map((l) => l.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]))).join("<br>");
   const cite = src.replace("Paradise Lost", "<em>Paradise Lost</em>").replace("Bhagavad Gita", "<em>Bhagavad Gita</em>").replace("Essays", "<em>Essays</em>");
   egg.innerHTML = `<span class="egg-k">${NAMES[kind]}</span><span class="egg-q">“${lines}”</span><span class="egg-s">${cite}</span>`;
@@ -858,7 +868,7 @@ function showEgg(g, x, y) {
   egg.style.left = Math.max(12, Math.min(innerWidth - w - 12, x - w / 2)) + "px";
   egg.style.top = Math.max(76, Math.min(innerHeight - 190, y - 190)) + "px";
   void egg.offsetWidth; egg.classList.add("show");
-  clearTimeout(eggTimer); eggTimer = setTimeout(() => { egg.classList.remove("show"); eggTimer = setTimeout(() => (egg.hidden = true), 1600); }, 5000); // reads for a few seconds, then fades away
+  clearTimeout(eggTimer); eggTimer = setTimeout(() => { egg.classList.remove("show"); eggTimer = setTimeout(() => { egg.hidden = true; eggTarget = null; }, 1600); }, 5000); // reads for a few seconds, then fades away
   if (window.gardenRustle) window.gardenRustle();
   if (window.gardenAnimal) window.gardenAnimal(kind); // its own little sound
   // a little happy hop
