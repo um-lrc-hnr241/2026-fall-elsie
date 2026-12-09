@@ -854,7 +854,6 @@ function showEgg(g, x, y) {
   const hop = (now) => { const p = Math.min(1, (now - t0) / 500); if (kind !== "swan") g.position.y = y0 + Math.sin(p * Math.PI) * (kind === "horse" ? 0.4 : 0.5); if (p < 1) requestAnimationFrame(hop); else if (kind !== "swan") g.position.y = y0; };
   requestAnimationFrame(hop);
 }
-window.__garden = { critters, camera }; // used by tests to find the animals on screen
 renderer.domElement.addEventListener("pointermove", (e) => { if (!hovered && pickCritter(e)) renderer.domElement.classList.add("hot"); });
 renderer.domElement.addEventListener("click", (e) => {
   if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;

@@ -198,6 +198,7 @@ function campusBuilding() {
   const copper = M("#9a5a36", { metalness: 0.3, emissive: "#3a1d0c", emissiveIntensity: 0.4 }), roofM = M("#8c8a85");
   const box = (w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); b.add(o); return o; };
   box(0.44, 0.012, 0.3, 0, 0.006, 0, M("#cfc8bb"));                    // plaza
+  box(0.42, 0.07, 0.28, 0, -0.03, 0, M("#bfb6a6"));                    // a base under the plaza, so it meets the curved ground with no gap
   box(0.34, 0.16, 0.22, 0.03, 0.09, 0, stone);                          // limestone block
   box(0.34, 0.006, 0.22, 0.03, 0.173, 0, roofM);                        // roof
   box(0.2, 0.05, 0.13, 0.05, 0.2, -0.02, beige);                        // rooftop penthouse
@@ -265,7 +266,7 @@ const pins = PINS.map((d) => {
   // an invisible anchor just above the surface; the twinkling star itself is drawn in the page
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), pinHeadMat); head.position.y = d.gallery || d.campus || d.library ? 0.62 : 0.06; head.visible = false; g.add(head);
   if (d.library) { const bld = libraryBuilding(); bld.scale.setScalar(1.9); bld.position.y = -0.045; /* sits flush, a touch sunk into the curve */ g.add(bld); g.userData.building = bld; }
-  if (d.campus) { const bld = campusBuilding(); bld.scale.setScalar(1.9); bld.position.y = -0.045; /* sits flush, a touch sunk into the curve */ g.add(bld); g.userData.building = bld; }
+  if (d.campus) { const bld = campusBuilding(); bld.scale.setScalar(1.9); bld.position.y = -0.008; bld.rotation.y = 0.55; /* turned a little and raised so the curve of the globe doesn’t swallow its ends */ g.add(bld); g.userData.building = bld; }
   if (d.gallery) { const bld = galleryBuilding(); bld.scale.setScalar(1.9); bld.position.y = -0.045; /* sits flush, a touch sunk into the curve */ g.add(bld); bld.traverse((o) => { if (o.isMesh) o.userData.pin = true; }); g.userData.building = bld; }
   planet.add(g);
   const el = document.createElement(d.team ? "button" : "a");
