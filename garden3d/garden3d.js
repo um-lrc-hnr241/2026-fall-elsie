@@ -558,7 +558,11 @@ function makeApple(f, golden) {
   hit.userData.apple = apple; clickable.push(hit); apples.push(apple);
   label.addEventListener("mouseenter", () => (hovered = apple));
   label.addEventListener("mouseleave", () => (hovered = null));
-  if (golden) label.addEventListener("click", () => pluck());
+  if (golden) label.addEventListener("click", () => { window.sfx?.play("forbidden"); pluck(); });
+  else label.addEventListener("click", (e) => { // same little pop as clicking the apple itself
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault(); window.sfx?.play("apple"); setTimeout(() => (window.location.href = f.href), 220);
+  });
   return apple;
 }
 function glowTex() {
@@ -787,7 +791,8 @@ renderer.domElement.addEventListener("click", (e) => {
   if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return; // that was a drag
   const a = pickApple(e);
   if (!a) return;
-  if (a.golden) pluck(); else window.location.href = a.f.href;
+  if (a.golden) { window.sfx?.play("forbidden"); pluck(); }
+  else { window.sfx?.play("apple"); setTimeout(() => (window.location.href = a.f.href), 220); } // let the little pop play before leaving
 });
 
 

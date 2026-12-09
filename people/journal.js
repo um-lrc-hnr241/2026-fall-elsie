@@ -13,6 +13,7 @@
 
   // ---------- the open book, in a full-screen view ----------
   function openJournal(id, fromEl, inlineBox) {
+    window.sfx?.play("book");
     const j = (window.JOURNALS || {})[id]; if (!j) return;
     const entries = j.entries || [], first = j.name.split(" ")[0], color = "p-" + C[(id - 1) % 6];
     const here = location.pathname.endsWith(`person-${id}.html`);
@@ -46,8 +47,8 @@
       const on = items[at]; if (on) on.scrollIntoView({ block: "nearest" });
       if (dir && !reduce) { spread.classList.remove("turn-l", "turn-r"); void spread.offsetWidth; spread.classList.add(dir > 0 ? "turn-r" : "turn-l"); }
     };
-    prev.onclick = () => { at -= per(); render(-1); };
-    next.onclick = () => { at += per(); render(1); };
+    prev.onclick = () => { at -= per(); render(-1); window.sfx?.play("page"); };
+    next.onclick = () => { at += per(); render(1); window.sfx?.play("page"); };
     items.forEach((b) => (b.onclick = () => { const i = +b.dataset.i, d = i >= at ? 1 : -1; at = i; render(d); }));
     render();
 

@@ -36,6 +36,7 @@
     poly.setAttribute("points", `${gx - 6},${gy} ${gx + 6},${gy} ${s.right - o.left - 10},${s.bottom - o.top - 4} ${s.left - o.left + 10},${s.bottom - o.top - 4}`);
   }
   function choose(i) {
+    window.sfx?.play("gem");
     current = i; const q = Q[i];
     buttons.forEach((b, k) => b.classList.toggle("on", k === i));
     ground.style.setProperty("--g", q.color); screen.style.setProperty("--g", q.color); beam.style.setProperty("--g", q.color);
