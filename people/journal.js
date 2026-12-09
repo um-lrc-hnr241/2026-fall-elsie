@@ -37,18 +37,37 @@
     const prev = ov.querySelector(".j-prev"), next = ov.querySelector(".j-next"), items = [...ov.querySelectorAll(".jz-list button")];
     let at = 0;
     const per = () => (matchMedia("(max-width: 700px)").matches ? 1 : 2);
+    let flipping = null;
     const render = (dir) => {
+      if (flipping) flipping.finish(); // a quick second click finishes the last flip first
       const n = per(); at = Math.max(0, Math.floor(at / n) * n);
+      const oldL = left.innerHTML, oldR = right.innerHTML;
       left.innerHTML = pageHTML(entries[at]); right.innerHTML = n === 2 ? pageHTML(entries[at + 1]) : ""; right.hidden = n === 1;
       const last = Math.min(entries.length, at + n);
       count.textContent = !entries.length ? "No entries yet" : (last > at + 1 ? `Entries ${at + 1}–${last} of ${entries.length}` : `Entry ${at + 1} of ${entries.length}`);
       prev.disabled = at === 0; next.disabled = at + n >= entries.length;
+      left.classList.toggle("can-turn", !prev.disabled); right.classList.toggle("can-turn", !next.disabled);
       items.forEach((b, i) => b.classList.toggle("on", i >= at && i < at + n));
       const on = items[at]; if (on) on.scrollIntoView({ block: "nearest" });
-      if (dir && !reduce) { spread.classList.remove("turn-l", "turn-r"); void spread.offsetWidth; spread.classList.add(dir > 0 ? "turn-r" : "turn-l"); }
+      if (!dir || reduce) return;
+      if (n === 1) { spread.classList.remove("turn-l", "turn-r"); void spread.offsetWidth; spread.classList.add(dir > 0 ? "turn-r" : "turn-l"); return; }
+      // a real page turn: a leaf lifts off one page and swings over the spine to the other
+      const fwd = dir > 0, newL = left.innerHTML, newR = right.innerHTML;
+      if (fwd) left.innerHTML = oldL; else right.innerHTML = oldR; // the page underneath stays put until the leaf lands on it
+      const leaf = document.createElement("div");
+      leaf.className = "j-leaf " + (fwd ? "fwd" : "back");
+      leaf.innerHTML = `<div class="j-face front j-page">${fwd ? oldR : oldL}</div><div class="j-face back j-page">${fwd ? newL : newR}</div>`;
+      spread.appendChild(leaf);
+      const anim = leaf.animate([{ transform: "rotateY(0deg)" }, { transform: `rotateY(${fwd ? -180 : 180}deg)` }], { duration: 750, easing: "cubic-bezier(.45,.05,.35,1)" });
+      const done = () => { if (fwd) left.innerHTML = newL; else right.innerHTML = newR; leaf.remove(); flipping = null; };
+      flipping = { finish() { anim.cancel(); done(); } };
+      anim.onfinish = done;
     };
     prev.onclick = () => { at -= per(); render(-1); window.sfx?.play("page"); };
     next.onclick = () => { at += per(); render(1); window.sfx?.play("page"); };
+    const pageClick = (btn) => (e) => { if (btn.disabled || e.target.closest("a, button") || !getSelection().isCollapsed) return; btn.click(); };
+    left.dataset.hint = "← Back"; right.dataset.hint = "Next →";
+    left.addEventListener("click", pageClick(prev)); right.addEventListener("click", pageClick(next));
     items.forEach((b) => (b.onclick = () => { const i = +b.dataset.i, d = i >= at ? 1 : -1; at = i; render(d); }));
     render();
 

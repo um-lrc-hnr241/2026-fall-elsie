@@ -590,3 +590,24 @@ html::after { -webkit-mask-image: linear-gradient(to left, #000 65%, transparent
 .jz .j-page { padding: 2.2rem 2.8rem; }
 .journal .jz-inline { width: min(72rem, calc(100vw - 3rem)); flex: none; } /* on a person's page it spreads wider than the text column */
 @media (max-width: 760px) { .journal .jz-inline { width: 100%; } .jz .j-page { padding: 1.6rem 1.4rem; } }
+
+/* ---------- Journals: real page turns, and the pages themselves turn the page ---------- */
+.j-spread { position: relative; perspective: 2200px; }
+.j-page { position: relative; }
+.j-page.can-turn { cursor: pointer; }
+.j-page.can-turn::after { content: attr(data-hint); position: absolute; bottom: 0.9rem; font-family: var(--sans); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--pc, var(--green)); opacity: 0; transform: translateY(4px); transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; }
+.j-page.right.can-turn::after { right: 1.4rem; } .j-page.left.can-turn::after { left: 1.4rem; }
+.j-page.can-turn:hover::after { opacity: 0.85; transform: none; }
+.j-page.right.can-turn:hover { box-shadow: inset -18px 0 24px -20px rgba(40, 50, 35, 0.35); }
+.j-page.left.can-turn:hover { box-shadow: inset 18px 0 24px -20px rgba(40, 50, 35, 0.35); }
+/* the turning leaf */
+.j-leaf { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 3; transform-style: preserve-3d; pointer-events: none; }
+.j-leaf.fwd { left: 50%; transform-origin: left center; }
+.j-leaf.back { left: 0; transform-origin: right center; }
+.j-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: inherit;
+  background-color: color-mix(in srgb, var(--pt, #eef3e6) 55%, #FFFDF7); box-shadow: 0 0 22px rgba(30, 40, 25, 0.18); }
+.j-face.back { transform: rotateY(180deg); }
+.j-leaf.fwd .j-face.front { background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.08), transparent 12%); }
+.j-leaf.back .j-face.front { background-image: linear-gradient(270deg, rgba(0, 0, 0, 0.08), transparent 12%); }
+@media (max-width: 700px) { .j-page.can-turn::after { bottom: 0.6rem; } }
