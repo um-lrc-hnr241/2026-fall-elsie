@@ -1,5 +1,5 @@
 // Small sound effects for the site, made live with the Web Audio API (no audio files).
-// window.sfx.play("apple" | "forbidden" | "gem" | "book" | "page" | "click" | "star")
+// window.sfx.play("apple" | "forbidden" | "gem" | "book" | "page" | "click" | "star" | "knock")
 // They stay quiet if the visitor turned the garden sound off.
 (() => {
   let ctx = null, out = null, verb = null;
@@ -30,8 +30,10 @@
     s.connect(bp).connect(g).connect(out); s.start(t);
   }
   const SOUNDS = {
-    // picking an apple: a round little "pop" with a woody snap
-    apple(t) { tone(t, 520, 0.18, 0.28, { to: 260, wet: false }); tone(t, 1040, 0.08, 0.08, { type: "triangle", wet: false }); hiss(t, 0.05, 0.12, 3000, 1500, 2); },
+    // picking an apple (in the garden or a build): a short, bright harp pluck
+    apple(t) { [1, 2, 3, 4].forEach((h, i) => tone(t, 587 * h, 1.2 / h, 0.14 / (h * h) + 0.01, { type: i ? "sine" : "triangle" })); },
+    // an animal in the garden: a warm wooden knock-knock
+    knock(t) { tone(t, 210, 0.12, 0.45, { to: 140, wet: false, type: "triangle" }); hiss(t, 0.03, 0.2, 1200, 600, 3); tone(t + 0.13, 230, 0.12, 0.38, { to: 150, wet: false, type: "triangle" }); hiss(t + 0.13, 0.03, 0.16, 1200, 600, 3); },
     // the Forbidden Fruit: a shimmering rise of bells over a soft whoosh
     forbidden(t) {
       // a deep boom, like something enormous has happened

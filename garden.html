@@ -71,23 +71,12 @@
     </div>
   </section>
 
-  <div class="welcome-scroll" id="welcome-scroll" hidden aria-hidden="true">
-    <span class="ws-rod"></span><div class="ws-paper"><p>Welcome to the Garden</p></div><span class="ws-rod"></span>
-  </div>
   <script>
-    // the scroll only unrolls when you arrive through the arch on the title page
-    (function () {
-      try { sessionStorage.setItem("garden-entered", "1"); } catch (e) {}
-      var show = false;
-      try { show = sessionStorage.getItem("garden-welcome") === "1"; sessionStorage.removeItem("garden-welcome"); } catch (e) {}
-      if (!show) return;
-      var w = document.getElementById("welcome-scroll");
-      w.hidden = false;
-      setTimeout(function () { w.remove(); }, 5600); // gone even if the animation never runs
-    })();
+    // remember that the garden has been entered, so the title page skips straight here next time
+    try { sessionStorage.setItem("garden-entered", "1"); } catch (e) {}
   </script>
-  <script type="module" src="garden3d/garden3d.js?v=87"></script>
+  <script type="module" src="garden3d/garden3d.js?v=88"></script>
   <script src="garden3d/ambience.js?v=7"></script>
-  <script src="sfx.js?v=4"></script>
+  <script src="sfx.js?v=5"></script>
 </body>
 </html>
