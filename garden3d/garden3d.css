@@ -348,3 +348,25 @@ h1 {
 .hd-b button { padding: 0.55rem 1rem; border-radius: 999px; border: 1px solid #2f4a3a; background: transparent; color: #1f3a2a; font-family: "Inter", system-ui, sans-serif; font-size: 0.82rem; font-weight: 500; cursor: pointer; }
 .hd-b .hd-stay { background: #2f4a3a; color: #fbf7ea; }
 .hd-b button:hover, .hd-b button:focus-visible { outline: 2px solid #d9b45a; outline-offset: 2px; }
+
+/* ---------- Welcome scroll: unrolls, says hello, rolls back up and disappears ---------- */
+.welcome-scroll { position: fixed; left: 50%; top: 22%; z-index: 55; display: flex; align-items: center; pointer-events: none;
+  transform: translateX(-50%); animation: ws-fade 5s ease forwards; }
+.welcome-scroll[hidden] { display: none; }
+.ws-rod { position: relative; width: 22px; height: 150px; border-radius: 11px; z-index: 2;
+  background: linear-gradient(90deg, #5a3a1e, #a8743e 35%, #d9a95e 50%, #8a5a2a 75%, #4a2e16); box-shadow: 0 8px 16px rgba(0, 0, 0, 0.35); }
+.ws-rod::before, .ws-rod::after { content: ""; position: absolute; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f3d48a, #b8862e 60%, #7a5418); }
+.ws-rod::before { top: -9px; } .ws-rod::after { bottom: -9px; }
+.ws-paper { width: 0; height: 128px; overflow: hidden; display: grid; place-items: center;
+  background: linear-gradient(180deg, rgba(120, 80, 30, 0.12), transparent 18%, transparent 82%, rgba(120, 80, 30, 0.14)),
+    repeating-linear-gradient(90deg, rgba(150, 110, 60, 0.05) 0 2px, transparent 2px 9px), #f4e8c8;
+  box-shadow: inset 0 0 22px rgba(140, 100, 40, 0.3), 0 12px 26px rgba(0, 0, 0, 0.28);
+  animation: ws-unroll 5s cubic-bezier(.45,.05,.35,1) forwards; }
+.ws-paper p { width: min(520px, 76vw); margin: 0; padding: 0 1.4rem; white-space: nowrap; text-align: center;
+  font-family: "Libre Caslon Text", Georgia, serif; font-style: italic; font-size: clamp(1.6rem, 4vw, 2.5rem); color: #2f3a22; letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); opacity: 0; animation: ws-text 5s ease forwards; }
+@keyframes ws-unroll { 0%, 6% { width: 0; } 26% { width: min(520px, 76vw); } 74% { width: min(520px, 76vw); } 94%, 100% { width: 0; } }
+@keyframes ws-text { 0%, 20% { opacity: 0; } 32% { opacity: 1; } 66% { opacity: 1; } 76%, 100% { opacity: 0; } }
+@keyframes ws-fade { 0% { opacity: 0; transform: translateX(-50%) translateY(-10px); } 6% { opacity: 1; transform: translateX(-50%); } 94% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; transform: translateX(-50%) translateY(-14px); } }
+@media (max-width: 600px) { .ws-rod { height: 110px; } .ws-paper { height: 92px; } }
+@media (prefers-reduced-motion: reduce) { .welcome-scroll, .ws-paper, .ws-paper p { animation-duration: 3s; } }

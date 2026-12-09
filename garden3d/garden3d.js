@@ -825,11 +825,11 @@ function pickCritter(e) {
   return o || null;
 }
 function hearts(x, y) {
-  for (let i = 0; i < 3; i++) {
+  for (let i = 1; i < 2; i++) { // just one heart
     const h = document.createElement("span");
     h.className = "pet-heart"; h.setAttribute("aria-hidden", "true");
     h.innerHTML = '<svg viewBox="0 0 24 22"><path d="M12 21s-8.5-5.3-10.6-10.4C-.2 6.4 2.6 1.5 7 1.5c2.3 0 3.9 1.2 5 2.9 1.1-1.7 2.7-2.9 5-2.9 4.4 0 7.2 4.9 5.6 9.1C20.5 15.7 12 21 12 21z"/></svg>';
-    h.style.left = x + (i - 1) * 16 + (Math.random() * 10 - 5) + "px"; h.style.top = y - 10 + "px";
+    h.style.left = x + "px"; h.style.top = y - 10 + "px";
     h.classList.add("abc"[i]);
     h.style.animationDelay = i * 0.16 + "s";
     document.body.appendChild(h);

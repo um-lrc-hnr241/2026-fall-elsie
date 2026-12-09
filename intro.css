@@ -73,3 +73,30 @@ body.leaving .stage { transition: opacity 0.9s ease, filter 0.9s ease; opacity: 
 /* no painting: the title simply fades and the garden opens */
 .going .vision, .going .flash { animation: none; opacity: 0; }
 .going .stage { transition: opacity 0.6s ease, filter 0.6s ease; opacity: 0; filter: blur(3px); }
+
+/* ---------- Entering: the arch fills with light, leaves drift out, and we pass through ---------- */
+.going .stage { opacity: 1; filter: none; transition: none; }
+.enter-text { transition: opacity 0.35s ease, letter-spacing 0.6s ease; }
+.going .enter-text { opacity: 0; letter-spacing: 0.3em; }
+.going .enter .glow { opacity: 1; fill: rgba(255, 226, 150, 0.9); transform-box: fill-box; transform-origin: center; animation: gate-glow 1.2s ease forwards; }
+@keyframes gate-glow { 0% { transform: scale(1); } 100% { transform: scale(1.35); fill: rgba(255, 244, 210, 1); } }
+.going .arch { animation: gate-zoom 1.45s cubic-bezier(.6,0,.85,.4) 0.35s forwards; transform-origin: 50% 60%; }
+@keyframes gate-zoom { 0% { transform: scale(1); } 100% { transform: scale(22); opacity: 0.2; } }
+.gate-light { position: fixed; inset: 0; z-index: 12; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 48%, #fff8e0 0%, #f3ecd0 30%, #dfe8d2 70%, #cfdcc4 100%); }
+.going .gate-light { animation: gate-light 1.5s ease-in forwards; }
+@keyframes gate-light { 0%, 45% { opacity: 0; } 100% { opacity: 1; } }
+.gate-leaves { position: absolute; left: 50%; top: 38%; width: 0; height: 0; pointer-events: none; }
+.gate-leaves i { position: absolute; width: 12px; height: 7px; border-radius: 0 100% 0 100%; background: #6b8f5a; opacity: 0; }
+.gate-leaves i:nth-child(2n) { background: #A8B5A0; } .gate-leaves i:nth-child(3n) { background: #2F4A3A; }
+.going .gate-leaves i { animation: gate-leaf 1.3s cubic-bezier(.2,.7,.3,1) forwards; }
+.going .gate-leaves i:nth-child(1) { --x: -120px; --y: -60px; --r: -160deg; animation-delay: 0.05s; }
+.going .gate-leaves i:nth-child(2) { --x: 110px; --y: -80px; --r: 200deg; animation-delay: 0.1s; }
+.going .gate-leaves i:nth-child(3) { --x: -70px; --y: -130px; --r: -90deg; animation-delay: 0.15s; }
+.going .gate-leaves i:nth-child(4) { --x: 80px; --y: -140px; --r: 120deg; animation-delay: 0.08s; }
+.going .gate-leaves i:nth-child(5) { --x: -150px; --y: 20px; --r: -220deg; animation-delay: 0.2s; }
+.going .gate-leaves i:nth-child(6) { --x: 150px; --y: 10px; --r: 240deg; animation-delay: 0.12s; }
+.going .gate-leaves i:nth-child(7) { --x: 10px; --y: -170px; --r: 300deg; animation-delay: 0.18s; }
+@keyframes gate-leaf { 0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(0.5); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1.3); } }
+@media (prefers-reduced-motion: reduce) { .going .arch, .going .gate-leaves i { animation: none; } .going .gate-light { animation-duration: 0.4s; } }
+.enter { position: relative; }

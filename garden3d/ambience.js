@@ -97,17 +97,14 @@
   // a soft rustle of leaves, used when you pet an animal (only while sound is on)
   window.gardenRustle = () => {
     if (!running || !ctx) return;
-    const t = ctx.currentTime, len = ctx.sampleRate * 0.9, b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < len; i++) { // crackly, uneven noise like leaves brushing together
-      const env = Math.pow(Math.sin(Math.PI * i / len), 1.4), crackle = Math.random() < 0.06 ? 2.2 : 0.6;
-      d[i] = (Math.random() * 2 - 1) * env * crackle * (0.6 + 0.4 * Math.sin(i / len * 40 + Math.random()));
-    }
+    // one soft brush of leaves: a single smooth swell of filtered noise
+    const t = ctx.currentTime, len = Math.floor(ctx.sampleRate * 0.5), b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) { const p = i / len, env = Math.sin(Math.PI * Math.pow(p, 0.7)); d[i] = (Math.random() * 2 - 1) * env * env; }
     const src = ctx.createBufferSource(); src.buffer = b;
-    const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1800;
-    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 4200; bp.Q.value = 0.6;
-    const g = ctx.createGain(); g.gain.value = 0.22;
-    const p = ctx.createStereoPanner(); p.pan.value = -0.3 + Math.random() * 0.6;
-    src.connect(hp).connect(bp).connect(g).connect(p).connect(master); src.start(t);
+    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 0.8;
+    bp.frequency.setValueAtTime(2200, t); bp.frequency.linearRampToValueAtTime(4200, t + 0.25); bp.frequency.linearRampToValueAtTime(3000, t + 0.5); // a single sweep
+    const g = ctx.createGain(); g.gain.value = 0.3;
+    src.connect(bp).connect(g).connect(master); src.start(t);
   };
 
   // a soft bell-like chime when you find a golden apple (a little arpeggio for the last one)
