@@ -683,3 +683,19 @@ body.person-page::before, body.person-page::after { content: ""; position: fixed
 body.person-page::before { left: 0; box-shadow: 1px 0 0 #c9a24a, 5px 0 0 rgba(201, 162, 74, 0.25); }
 body.person-page::after { right: 0; box-shadow: -1px 0 0 #c9a24a, -5px 0 0 rgba(201, 162, 74, 0.25); }
 @media (min-width: 1180px) { body.person-page::before, body.person-page::after { display: block; } }
+
+/* ---------- Simpler, sleeker profile tree ---------- */
+.btree { max-width: 24rem; }
+.bt-crown { fill: var(--band, #2F5A3F); }
+.bt-crown-hi { fill: url(#none); fill: rgba(255, 255, 255, 0.06); clip-path: inset(0 50% 0 0); }
+.bt-trunk { fill: #6b4f3a; }
+.bt-ground { fill: rgba(47, 74, 58, 0.25); }
+.bt-fruit { fill: #d8432f; transition: fill 0.2s ease; }
+.bt-stem { stroke: #3b2a1c; stroke-width: 2; stroke-linecap: round; fill: none; }
+.bt-empty { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.bt-lbl { font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; fill: rgba(255, 255, 255, 0.9); stroke: none; paint-order: normal; }
+.bt-apple.soon .bt-lbl { fill: rgba(255, 255, 255, 0.55); }
+.bt-apple:hover .bt-fruit, .bt-apple:focus-visible .bt-fruit { fill: #ee5a43; }
+.bt-apple:focus-visible .bt-fruit { stroke: #f3d48a; stroke-width: 2.5; }
+.bt-sway { animation-duration: 5s; }
+@keyframes bt-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
