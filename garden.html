@@ -78,6 +78,7 @@
   <script>
     // the scroll only unrolls when you arrive through the arch on the title page
     (function () {
+      try { sessionStorage.setItem("garden-entered", "1"); } catch (e) {}
       var show = false;
       try { show = sessionStorage.getItem("garden-welcome") === "1"; sessionStorage.removeItem("garden-welcome"); } catch (e) {}
       if (!show) return;
