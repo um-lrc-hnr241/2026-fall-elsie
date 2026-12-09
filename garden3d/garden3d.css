@@ -339,3 +339,29 @@ h1 {
 @media (prefers-reduced-motion: reduce) { .welcome-scroll, .ws-paper, .ws-paper p { animation-duration: 3s; } }
 
 .egg.show { transition: opacity 0.4s ease, transform 0.4s ease; } /* appears quickly, fades slowly */
+
+/* ---- Gold "Welcome to the Garden" that glimmers in and fades away (first entry only) ---- */
+.gold-welcome { position: fixed; left: 50%; top: 24%; z-index: 55; transform: translateX(-50%); pointer-events: none; text-align: center;
+  width: min(760px, 92vw); opacity: 0; }
+.gold-welcome.go { animation: gw-in 6s ease forwards; }
+.gold-welcome[hidden] { display: none; }
+.gold-welcome::before { content: ""; position: absolute; inset: -30% -12%; z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(20, 30, 18, 0.55), rgba(20, 30, 18, 0.25) 60%, transparent); }
+.gw-text { position: relative; }
+.gw-text::after { content: attr(data-t); position: absolute; inset: 0; z-index: -1; color: transparent;
+  text-shadow: 0 2px 6px rgba(40, 24, 4, 0.7), 0 0 24px rgba(243, 212, 138, 0.45); }
+.gw-text { margin: 0.1em 0; font-family: "Pinyon Script", "Cormorant Garamond", cursive; font-size: clamp(3rem, 8vw, 6rem); line-height: 1.2; white-space: nowrap;
+  background: linear-gradient(100deg, #8a6420 0%, #e9c46a 30%, #fff6d0 45%, #e9c46a 55%, #a87a28 75%, #f3d48a 100%);
+  background-size: 250% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.go .gw-text { animation: gw-shine 2.6s ease-in-out 0.6s 2 alternate; }
+.gw-flourish { display: block; width: min(420px, 70vw); margin: 0 auto; overflow: visible;
+  stroke-dasharray: 520; stroke-dashoffset: 520; }
+.go .gw-flourish { animation: gw-draw 1.6s ease-out 0.2s forwards; }
+.gw-flourish path { fill: none; stroke: #e2bd62; stroke-width: 1.6; stroke-linecap: round; }
+.gw-flourish circle { fill: #f3d48a; }
+.gw-low { transform: scaleY(-1); }
+@keyframes gw-in { 0% { opacity: 0; transform: translateX(-50%) translateY(10px); } 15% { opacity: 1; transform: translateX(-50%) translateY(0); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-6px); } }
+@keyframes gw-shine { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+@keyframes gw-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .gw-text, .gw-flourish { animation: none; stroke-dashoffset: 0; } }

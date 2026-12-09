@@ -7,13 +7,13 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 // ---------- The fruit (edit names and links here) ----------
 // x / y = where the apple sits on the front of the big tree's crown.
-const FRUIT = [ // in reading order, sweeping clockwise up and over the tree
-  { label: "Introduction", href: "../essays/introduction.html", x: -3.19, y: 10.42 },
-  { label: "Build 1", href: "../essays/build-1.html", x: -2.76, y: 12.68 },
-  { label: "Build 3", href: "../essays/build-3.html", x: -0.85, y: 14.15 },
-  { label: "Build 4", href: "../essays/build-4.html", x: 1.65, y: 14.15 },
-  { label: "Build 5", href: "../essays/build-5.html", x: 3.56, y: 12.68 },
-  { label: "Conclusion", href: "../essays/conclusion.html", x: 3.99, y: 10.42 },
+const FRUIT = [ // scattered through the crown at different heights, the way real apples hang
+  { label: "Introduction", href: "../essays/introduction.html", x: -3.8, y: 10.6 },
+  { label: "Build 1", href: "../essays/build-1.html", x: -2.3, y: 12.9 },
+  { label: "Build 3", href: "../essays/build-3.html", x: -1.4, y: 10.3 },
+  { label: "Build 4", href: "../essays/build-4.html", x: 1.2, y: 13.4 },
+  { label: "Build 5", href: "../essays/build-5.html", x: 3.0, y: 11.6 },
+  { label: "Conclusion", href: "../essays/conclusion.html", x: 4.3, y: 9.3 },
 ];
 const FORBIDDEN = { label: "The Forbidden Fruit", x: 0.9, y: 9.7 };
 FRUIT.forEach((f) => (f.href = new URL(f.href, import.meta.url).href)); // links work from any page
@@ -555,6 +555,7 @@ function makeApple(f, golden) {
     front += 0.1;
   }
   g.position.set(f.x, f.y, golden ? front : front - r * 0.7); // nestled a little into the leaves
+  if (!golden) { g.rotation.z = (rand() - 0.5) * 0.5; g.rotation.x = (rand() - 0.5) * 0.3; } // each hangs at its own slight angle
   scene.add(g);
   const hit = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 8), hitMat); g.add(hit);
   if (golden) {
