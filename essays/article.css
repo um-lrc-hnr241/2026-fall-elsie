@@ -568,3 +568,9 @@ html.jz-lock, html.jz-lock body { overflow: hidden; }
 .site-footer .sf-links a { color: rgba(236, 240, 228, 0.82); }
 .site-footer .sf-brand a { color: #f3efe2; }
 .site-footer span:first-child::before { content: none; }
+
+/* a passage of verse quoted at the top of an essay */
+.prose blockquote.passage { margin: 0 auto 2.4rem; padding: 1.2rem 1.6rem; max-width: 30rem; border-left: 2px solid var(--sage, #7E9A72); background: rgba(47, 74, 58, 0.04); border-radius: 0 6px 6px 0; }
+.prose blockquote.passage p { margin: 0; font-style: italic; font-size: 1rem; line-height: 1.75; text-indent: 0; }
+.prose blockquote.passage footer { margin-top: 0.8rem; font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.06em; color: var(--ink-soft); }
+.prose blockquote.passage cite { font-style: italic; }
