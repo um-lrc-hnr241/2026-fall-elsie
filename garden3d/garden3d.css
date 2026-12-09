@@ -282,3 +282,36 @@ h1 {
 .label.hover, .label:hover, .label:focus-visible { background: rgba(22, 34, 24, 0.55) !important; color: #fff !important; }
 .label.golden { font-size: 1.06rem !important; color: #f6dc8c !important; background: rgba(40, 30, 8, 0.4) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6) !important; }
 @media (max-width: 700px) { .label { font-size: 0.82rem !important; padding: 0.12rem 0.45rem !important; } .label.golden { font-size: 0.86rem !important; } }
+
+/* ---------- Sound toggle for the garden ambience ---------- */
+.sound-toggle { position: fixed; left: 1rem; bottom: 1rem; z-index: 40; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.85rem 0.45rem 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; background: rgba(22, 38, 28, 0.55); color: #f4f0e2;
+  font-family: "Inter", system-ui, sans-serif; font-size: 0.78rem; font-weight: 500; letter-spacing: 0.02em; cursor: pointer;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background 0.2s, border-color 0.2s; }
+.sound-toggle:hover, .sound-toggle:focus-visible { background: rgba(22, 38, 28, 0.75); border-color: rgba(255, 255, 255, 0.6); outline: none; }
+.sound-toggle svg { width: 18px; height: 18px; }
+.sound-toggle svg path:not(:first-child) { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.sound-toggle .x { display: inline; } .sound-toggle .w1, .sound-toggle .w2 { display: none; }
+.sound-toggle.on .x { display: none; } .sound-toggle.on .w1, .sound-toggle.on .w2 { display: inline; }
+.sound-toggle.on .w2 { animation: sound-pulse 2.4s ease-in-out infinite; }
+@keyframes sound-pulse { 50% { opacity: 0.35; } }
+
+/* ---------- Animal quotes: plain white text ---------- */
+.egg { position: fixed; z-index: 40; width: min(460px, calc(100vw - 24px)); padding: 0.4rem 0.6rem; pointer-events: none;
+  display: flex; flex-direction: column; gap: 0.45rem; text-align: center;
+  opacity: 0; transform: translateY(8px); transition: opacity 0.4s ease, transform 0.4s ease; }
+.egg.show { opacity: 1; transform: none; }
+.egg[hidden] { display: none; }
+.egg-k { font-family: "Inter", system-ui, sans-serif; font-size: 0.62rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255, 255, 255, 0.85); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+.egg-q { font-family: "Lora", Georgia, serif; font-style: italic; font-size: 1.15rem; line-height: 1.55; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 2px 12px rgba(0, 0, 0, 0.6); }
+.egg-s { font-family: "Libre Caslon Text", Georgia, serif; font-size: 0.82rem; color: rgba(255, 255, 255, 0.9); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); }
+.egg-s em { font-style: italic; }
+/* little hearts that float up into the sky when you pet an animal */
+.pet-heart { position: fixed; z-index: 39; width: 20px; height: 18px; margin-left: -10px; pointer-events: none; opacity: 0; will-change: transform, opacity;
+  animation: heart-rise-b 2.6s cubic-bezier(.25,.6,.35,1) forwards; }
+.pet-heart.a { animation-name: heart-rise-a; } .pet-heart.c { animation-name: heart-rise-c; }
+.pet-heart svg { width: 100%; height: 100%; fill: #ff6f8e; filter: drop-shadow(0 1px 3px rgba(120, 20, 40, 0.45)); }
+@keyframes heart-rise-a { 0% { opacity: 0; transform: translate(0, 0) scale(0.4); } 15% { opacity: 1; transform: translate(-4px, -18px) scale(1); } 100% { opacity: 0; transform: translate(-28px, -190px) scale(0.85) rotate(-12deg); } }
+@keyframes heart-rise-b { 0% { opacity: 0; transform: translate(0, 0) scale(0.4); } 15% { opacity: 1; transform: translate(0, -20px) scale(1.15); } 100% { opacity: 0; transform: translate(4px, -210px) scale(0.95); } }
+@keyframes heart-rise-c { 0% { opacity: 0; transform: translate(0, 0) scale(0.4); } 15% { opacity: 1; transform: translate(4px, -16px) scale(0.9); } 100% { opacity: 0; transform: translate(26px, -180px) scale(0.8) rotate(12deg); } }
+@media (prefers-reduced-motion: reduce) { .pet-heart { animation-duration: 1.2s; } }
