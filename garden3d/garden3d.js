@@ -9,9 +9,10 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 // x / y = where the apple sits on the front of the big tree's crown.
 const FRUIT = [ // in reading order, sweeping clockwise up and over the tree
   { label: "Introduction", href: "../essays/introduction.html", x: -3.35, y: 10.9 },
-  { label: "Build 3", href: "../essays/build-3.html", x: -2.1, y: 13.3 },
-  { label: "Build 4", href: "../essays/build-4.html", x: 0.45, y: 14.4 },
-  { label: "Build 5", href: "../essays/build-5.html", x: 2.85, y: 13.2 },
+  { label: "Build 1", href: "../essays/build-1.html", x: -2.8, y: 12.8 },
+  { label: "Build 3", href: "../essays/build-3.html", x: -1.2, y: 13.9 },
+  { label: "Build 4", href: "../essays/build-4.html", x: 1.15, y: 14.5 },
+  { label: "Build 5", href: "../essays/build-5.html", x: 2.95, y: 13.1 },
   { label: "Conclusion", href: "../essays/conclusion.html", x: 3.6, y: 11.05 },
 ];
 const FORBIDDEN = { label: "The Forbidden Fruit", x: 0.9, y: 9.7 };
