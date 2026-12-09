@@ -858,8 +858,7 @@ function showEgg(g, x, y) {
   egg.style.left = Math.max(12, Math.min(innerWidth - w - 12, x - w / 2)) + "px";
   egg.style.top = Math.max(76, Math.min(innerHeight - 190, y - 190)) + "px";
   void egg.offsetWidth; egg.classList.add("show");
-  clearTimeout(eggTimer); eggTimer = setTimeout(() => egg.classList.remove("show"), 7000);
-  hearts(x, y);
+  clearTimeout(eggTimer); eggTimer = setTimeout(() => { egg.classList.remove("show"); eggTimer = setTimeout(() => (egg.hidden = true), 1600); }, 5000); // reads for a few seconds, then fades away
   if (window.gardenRustle) window.gardenRustle();
   // a little happy hop
   const y0 = g.userData.y0 ?? (g.userData.y0 = g.position.y), t0 = performance.now();
