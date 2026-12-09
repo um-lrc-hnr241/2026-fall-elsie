@@ -316,39 +316,6 @@ h1 {
 @keyframes heart-rise-c { 0% { opacity: 0; transform: translate(0, 0) scale(0.4); } 15% { opacity: 1; transform: translate(4px, -16px) scale(0.9); } 100% { opacity: 0; transform: translate(26px, -180px) scale(0.8) rotate(12deg); } }
 @media (prefers-reduced-motion: reduce) { .pet-heart { animation-duration: 1.2s; } }
 
-/* ---------- Golden apple hunt ---------- */
-.hunt { position: fixed; left: 1rem; top: calc(64px + 0.9rem); z-index: 30; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.85rem 0.4rem 0.55rem;
-  border-radius: 999px; background: rgba(22, 38, 28, 0.55); border: 1px solid rgba(242, 194, 48, 0.45); color: #f4f0e2;
-  font-family: "Inter", system-ui, sans-serif; font-size: 0.78rem; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); pointer-events: none; }
-.hunt svg { width: 18px; height: 18px; filter: drop-shadow(0 0 4px rgba(242, 194, 48, 0.7)); }
-.hunt-n { font-weight: 600; color: #ffd65a; font-variant-numeric: tabular-nums; }
-.hunt-hint { color: rgba(244, 240, 226, 0.8); }
-.hunt.complete .hunt-hint { display: none; }
-.hunt.bump { animation: hunt-bump 0.5s ease; }
-@keyframes hunt-bump { 40% { transform: scale(1.12); } }
-@media (max-width: 640px) { .hunt-hint { display: none; } }
-.hunt-spark { position: fixed; z-index: 41; width: 8px; height: 8px; margin: -4px 0 0 -4px; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle, #fff6c8 0 30%, #ffd65a 45%, transparent 70%); animation: spark-0 1.1s ease-out forwards; }
-.hunt-spark.sp1 { animation-name: spark-1; } .hunt-spark.sp2 { animation-name: spark-2; } .hunt-spark.sp3 { animation-name: spark-3; }
-@keyframes spark-0 { 0% { opacity: 1; transform: translate(0, 0) scale(1.4); } 100% { opacity: 0; transform: translate(0, -70px) scale(0.4); } }
-@keyframes spark-1 { 0% { opacity: 1; transform: translate(0, 0) scale(1.2); } 100% { opacity: 0; transform: translate(55px, -40px) scale(0.4); } }
-@keyframes spark-2 { 0% { opacity: 1; transform: translate(0, 0) scale(1.3); } 100% { opacity: 0; transform: translate(-55px, -40px) scale(0.4); } }
-@keyframes spark-3 { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(10px, 45px) scale(0.3); } }
-.hunt-done { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(10, 20, 14, 0.35); opacity: 0; transition: opacity 0.4s ease; }
-.hunt-done[hidden] { display: none; }
-.hunt-done.show { opacity: 1; }
-.hd-card { width: min(420px, calc(100vw - 2rem)); padding: 1.8rem 1.6rem 1.5rem; text-align: center; border-radius: 14px;
-  background: #fbf7ea; border: 1px solid #d9b45a; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.55), 0 0 60px rgba(242, 194, 48, 0.3);
-  transform: translateY(10px) scale(0.97); transition: transform 0.45s cubic-bezier(.2,.8,.2,1); }
-.hunt-done.show .hd-card { transform: none; }
-.hd-k { margin: 0; font-family: "Inter", system-ui, sans-serif; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #a87a14; }
-.hd-q { margin: 0.8rem 0 0.4rem; font-family: "Lora", Georgia, serif; font-style: italic; font-size: 1.45rem; line-height: 1.35; color: #1f3a2a; }
-.hd-s { margin: 0; font-family: "Libre Caslon Text", Georgia, serif; font-size: 0.85rem; color: #6a5a3a; }
-.hd-b { display: flex; justify-content: center; gap: 0.6rem; margin-top: 1.3rem; }
-.hd-b button { padding: 0.55rem 1rem; border-radius: 999px; border: 1px solid #2f4a3a; background: transparent; color: #1f3a2a; font-family: "Inter", system-ui, sans-serif; font-size: 0.82rem; font-weight: 500; cursor: pointer; }
-.hd-b .hd-stay { background: #2f4a3a; color: #fbf7ea; }
-.hd-b button:hover, .hd-b button:focus-visible { outline: 2px solid #d9b45a; outline-offset: 2px; }
-
 /* ---------- Welcome scroll: unrolls, says hello, rolls back up and disappears ---------- */
 .welcome-scroll { position: fixed; left: 50%; top: 22%; z-index: 55; display: flex; align-items: center; pointer-events: none;
   transform: translateX(-50%); animation: ws-fade 5s ease forwards; }

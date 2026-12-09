@@ -145,3 +145,10 @@ body { background: #120f0c; }
 @media (prefers-reduced-motion: reduce) { .sculpture { animation: none; } }
 .plinth { width: 112px; }
 .plinth-label { white-space: normal; width: 84%; text-align: center; line-height: 1.5; font-size: 0.52rem; top: 40px; color: #5a4e3c; }
+
+/* the pedestal stands right on top of the brown ledge, with a small base; no label */
+.plinth-wrap { z-index: 3; margin-bottom: -31px; }
+.plinth { height: 165px; box-shadow: 0 6px 8px -4px rgba(0, 0, 0, 0.55); }
+.plinth-wrap::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 128px; height: 12px; margin-left: -64px; z-index: 2;
+  background: linear-gradient(90deg, #b4ab9b, #f1ece2 40%, #a89f8f); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.45); }
+.plinth-label { display: none; }
