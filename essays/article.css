@@ -650,3 +650,6 @@ html::after { -webkit-mask-image: linear-gradient(to left, #000 65%, transparent
 .build-list .go { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); }
 .build-list a:hover .go { transform: translate(4px, -50%); }
 .build-list li.soon .bn { color: #8a948d; }
+/* on a person's own page, the open journal doesn't repeat their name */
+.jz-inline .jz-name { display: none; }
+.jz-inline .jz-head { justify-content: flex-end; }
