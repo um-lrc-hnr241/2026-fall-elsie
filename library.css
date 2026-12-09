@@ -146,3 +146,16 @@ body.library-page { background: #2a1d14; overflow-x: hidden; }
 @media (max-width: 700px) { .beam, .cornice { display: none; } .desk { transform: scale(0.7); transform-origin: bottom left; } .globe-stand { display: none; } .armchair { transform: scale(0.7); transform-origin: bottom right; } }
 /* on phones, keep all six journals reachable: drop the plain books on the journal shelf */
 @media (max-width: 700px) { #shelf-mid .book:not(.journal-spine), #shelf-mid .curio { display: none; } #shelf-mid { justify-content: center; } }
+
+/* ---------- Spotify "now playing" panel ---------- */
+.now-playing { position: fixed; left: 1.2rem; bottom: 1.2rem; z-index: 6; width: min(340px, calc(100vw - 2.4rem)); padding: 0.6rem 0.6rem 0.5rem;
+  border-radius: 16px; background: rgba(28, 18, 10, 0.82); border: 1px solid rgba(217, 166, 64, 0.35);
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.7), 0 0 30px rgba(255, 190, 90, 0.08); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.np-label { display: flex; align-items: center; gap: 0.5rem; margin: 0.1rem 0.3rem 0.5rem; font-family: "Inter", system-ui, sans-serif; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #e6c878; }
+.np-dot { width: 7px; height: 7px; border-radius: 50%; background: #d9a640; box-shadow: 0 0 8px #d9a640; animation: np-pulse 2s ease-in-out infinite; }
+@keyframes np-pulse { 50% { opacity: 0.35; } }
+.now-playing iframe { display: block; border: 0; }
+@media (max-width: 1100px) { .now-playing { position: relative; left: auto; bottom: auto; margin: 1.2rem auto 4rem; } }
+/* sit on the wall beside the window, clear of the journals */
+.now-playing { position: absolute; left: 1.4rem; top: 5.6rem; bottom: auto; width: 300px; }
+@media (max-width: 1100px) { .now-playing { position: relative; left: auto; top: auto; margin: 1.2rem auto 4rem; width: min(340px, calc(100vw - 2.4rem)); } }
