@@ -109,6 +109,20 @@
     const p = ctx.createStereoPanner(); p.pan.value = -0.3 + Math.random() * 0.6;
     src.connect(hp).connect(bp).connect(g).connect(p).connect(master); src.start(t);
   };
+
+  // a soft bell-like chime when you find a golden apple (a little arpeggio for the last one)
+  window.gardenChime = (last) => {
+    if (!running || !ctx) return;
+    const t = ctx.currentTime, notes = last ? [784, 988, 1175, 1568] : [988, 1319];
+    notes.forEach((f, i) => {
+      const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = f; o2.type = "sine"; o2.frequency.value = f * 2.01;
+      const s = t + i * 0.11;
+      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.09, s + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, s + 1.1);
+      o.connect(g); o2.connect(g); g.connect(master); g.connect(ctx._verb);
+      o.start(s); o2.start(s); o.stop(s + 1.2); o2.stop(s + 1.2);
+    });
+  };
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     wanted = !running;

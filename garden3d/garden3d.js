@@ -862,6 +862,84 @@ renderer.domElement.addEventListener("click", (e) => {
   if (g) showEgg(g, e.clientX, e.clientY); else egg.classList.remove("show");
 });
 
+
+// ---------- Golden apple hunt: five little golden apples hidden around the garden ----------
+const HUNT_SPOTS = [ // [x, z, lift] — where each one hides
+  [-7.2, 9.4, 0.3],     // in the grass near the deer
+  [-13.2, 0.6, 0.3],    // at the foot of the orange tree on the left
+  [11.4, 6.2, 0.3],     // on the riverbank
+  [19.6, -5.2, 0.3],    // across the river, near the white horse
+  [2.4, -2.6, 0.3],     // peeking out from behind the big tree
+];
+const HUNT_KEY = "garden-golden-apples";
+let huntFound = [];
+try { huntFound = JSON.parse(localStorage.getItem(HUNT_KEY) || "[]"); } catch (e) {}
+const goldMat = new THREE.MeshStandardMaterial({ color: "#f2c230", emissive: "#d99a10", emissiveIntensity: 0.55, metalness: 0.55, roughness: 0.28 });
+const goldens = HUNT_SPOTS.map(([x, z, lift], i) => {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 16), goldMat); body.scale.set(1, 0.92, 1); body.castShadow = true; g.add(body);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.16, 6), new THREE.MeshStandardMaterial({ color: "#5a3a22" })); stem.position.y = 0.32; stem.rotation.z = 0.2; g.add(stem);
+  const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshStandardMaterial({ color: "#4e8a3e" })); leaf.scale.set(1.6, 0.35, 0.8); leaf.position.set(0.1, 0.36, 0); leaf.rotation.z = -0.4; g.add(leaf);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: "#ffd65a", transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+  halo.scale.setScalar(1.5); g.add(halo);
+  const y0 = height(x, z) + lift; g.position.set(x, y0, z);
+  g.userData.golden = i; g.visible = !huntFound.includes(i);
+  scene.add(g);
+  animals.push((t) => { if (!g.visible) return; g.position.y = y0 + Math.sin(t * 1.6 + i) * 0.06; g.rotation.y = t * 0.6 + i; halo.material.opacity = 0.35 + 0.25 * Math.sin(t * 2.4 + i * 1.3); });
+  return g;
+});
+const huntUI = document.createElement("div");
+huntUI.className = "hunt"; huntUI.setAttribute("role", "status");
+huntUI.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11.5" r="7" fill="#f2c230"/><path d="M10 4.5v-3" stroke="#5a3a22" stroke-width="1.4"/><ellipse cx="13" cy="3.6" rx="2.6" ry="1.1" fill="#4e8a3e" transform="rotate(-25 13 3.6)"/></svg><span class="hunt-n"></span><span class="hunt-hint">golden apples are hidden in the garden</span>`;
+document.body.appendChild(huntUI);
+const huntDone = document.createElement("div");
+huntDone.className = "hunt-done"; huntDone.hidden = true; huntDone.setAttribute("role", "dialog"); huntDone.setAttribute("aria-label", "You found every golden apple");
+huntDone.innerHTML = `<div class="hd-card"><p class="hd-k">All five golden apples found</p><p class="hd-q">“A paradise within thee, happier far.”</p><p class="hd-s"><em>Paradise Lost</em>, Book XII</p><div class="hd-b"><button type="button" class="hd-stay">Keep exploring</button><button type="button" class="hd-again">Hunt again</button></div></div>`;
+document.body.appendChild(huntDone);
+function huntCount() { huntUI.querySelector(".hunt-n").textContent = `${huntFound.length} / ${goldens.length}`; huntUI.classList.toggle("complete", huntFound.length === goldens.length); }
+huntCount();
+function sparkle(x, y) {
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement("span"); s.className = "hunt-spark sp" + (i % 4); s.setAttribute("aria-hidden", "true");
+    s.style.left = x + "px"; s.style.top = y + "px"; s.style.animationDelay = (i * 0.04).toFixed(2) + "s";
+    s.style.rotate = i * 45 + "deg";
+    document.body.appendChild(s); setTimeout(() => s.remove(), 1400);
+  }
+}
+function pickGolden(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  raycaster.setFromCamera(ptr, camera);
+  let o = raycaster.intersectObjects(goldens.filter((g) => g.visible), true).find((h) => !h.object.isSprite)?.object;
+  while (o && o.userData.golden === undefined) o = o.parent;
+  return o || null;
+}
+function findGolden(g, x, y) {
+  const i = g.userData.golden;
+  if (huntFound.includes(i)) return;
+  huntFound.push(i);
+  try { localStorage.setItem(HUNT_KEY, JSON.stringify(huntFound)); } catch (e) {}
+  sparkle(x, y);
+  if (window.gardenChime) window.gardenChime(huntFound.length === goldens.length);
+  const t0 = performance.now(), s0 = g.scale.x;
+  const pop = (now) => { const p = Math.min(1, (now - t0) / 450); g.scale.setScalar(s0 * (1 + p * 0.8) * (1 - p)); if (p < 1) requestAnimationFrame(pop); else g.visible = false; };
+  requestAnimationFrame(pop);
+  huntCount(); huntUI.classList.remove("bump"); void huntUI.offsetWidth; huntUI.classList.add("bump");
+  if (huntFound.length === goldens.length) setTimeout(() => { huntDone.hidden = false; requestAnimationFrame(() => huntDone.classList.add("show")); }, 700);
+}
+huntDone.querySelector(".hd-stay").addEventListener("click", () => { huntDone.classList.remove("show"); setTimeout(() => (huntDone.hidden = true), 400); });
+huntDone.querySelector(".hd-again").addEventListener("click", () => {
+  huntFound = []; try { localStorage.removeItem(HUNT_KEY); } catch (e) {}
+  goldens.forEach((g) => { g.visible = true; g.scale.setScalar(1); });
+  huntCount(); huntDone.classList.remove("show"); setTimeout(() => (huntDone.hidden = true), 400);
+});
+renderer.domElement.addEventListener("pointermove", (e) => { if (!hovered && pickGolden(e)) renderer.domElement.classList.add("hot"); });
+renderer.domElement.addEventListener("click", (e) => {
+  if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  const g = pickGolden(e);
+  if (g) { e.stopImmediatePropagation(); findGolden(g, e.clientX, e.clientY); }
+}, true);
+
 // ---------- The Forbidden Fruit falls, and carries you to Earth ----------
 const earth = document.getElementById("earth"), flash = document.getElementById("flash");
 let falling = null, busy = false, camPush = 0, camStart = null;
