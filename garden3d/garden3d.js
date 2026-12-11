@@ -8,12 +8,13 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 // ---------- The fruit (edit names and links here) ----------
 // x / y = where the apple sits on the front of the big tree's crown.
 const FRUIT = [ // scattered through the crown at different heights, the way real apples hang
-  { label: "Introduction", href: "../essays/introduction.html", x: -3.8, y: 10.6 },
-  { label: "Build 1", href: "../essays/build-1.html", x: -2.3, y: 12.9 },
-  { label: "Build 3", href: "../essays/build-3.html", x: -1.4, y: 10.3 },
-  { label: "Build 4", href: "../essays/build-4.html", x: 1.2, y: 13.4 },
-  { label: "Build 5", href: "../essays/build-5.html", x: 3.0, y: 11.6 },
-  { label: "Conclusion", href: "../essays/conclusion.html", x: 4.3, y: 9.3 },
+  { label: "Introduction", href: "../essays/introduction.html", x: -4.0, y: 10.4 },
+  { label: "Build 1", href: "../essays/build-1.html", x: -2.6, y: 12.9 },
+  { label: "Build 3", href: "../essays/build-3.html", x: -1.5, y: 10.0 },
+  { label: "Build 4", href: "../essays/build-4.html", x: 0.4, y: 13.6 },
+  { label: "Build 5", href: "../essays/build-5.html", x: 2.3, y: 12.1 },
+  { label: "Build 7", href: "../essays/build-7.html", x: 4.1, y: 12.9 },
+  { label: "Conclusion", href: "../essays/conclusion.html", x: 4.3, y: 10.1 },
 ];
 const FORBIDDEN = { label: "The Forbidden Fruit", x: 0.9, y: 9.7 };
 FRUIT.forEach((f) => (f.href = new URL(f.href, import.meta.url).href)); // links work from any page
