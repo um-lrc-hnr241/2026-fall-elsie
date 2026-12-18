@@ -78,7 +78,7 @@
   };
   // opening a build (an apple on a profile tree, or a build card): the apple "pop", then go
   document.addEventListener("click", (e) => {
-    const a = e.target.closest && e.target.closest("a.bt-apple, a.bt-go, .bt-t a, a.build-card");
+    const a = e.target.closest && e.target.closest("a.bt-apple, a.bt-go, .bt-t a, a.build-card, .build-list a");
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const href = a.getAttribute("href"); if (!href) return;
     window.sfx.play("apple");
